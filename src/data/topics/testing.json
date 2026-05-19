@@ -1,0 +1,321 @@
+{
+  "id": "testing",
+  "title": "Testing",
+  "icon": "test-tube",
+  "description": "Unit, integration, E2E — testing pyramid, RTL, Vitest, Playwright, what to mock and what not.",
+  "color": "from-green-500 to-emerald-600",
+  "accent": "emerald",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "test-pyramid",
+      "topicId": "testing",
+      "title": "The testing pyramid",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 5,
+      "tags": ["strategy"],
+      "answer": "Many unit tests at the base (cheap, fast, narrow). Fewer integration tests (multiple modules, real-ish dependencies). Few E2E tests at the top (full app, browser, slow). Modern variant: 'testing trophy' (Kent C. Dodds) — fewer pure unit tests, more integration/component tests that exercise behavior. The goal: maximize confidence per minute of test maintenance.",
+      "codeSnippet": "// Unit — pure function\ntest('slugify removes special chars', () => {\n  expect(slugify('Hello, World!')).toBe('hello-world');\n});\n\n// Integration — RTL\ntest('login form shows error on bad creds', async () => {\n  render(<LoginForm onSubmit={async () => { throw new Error('bad'); }} />);\n  await userEvent.type(screen.getByLabelText(/email/i), 'a@b.c');\n  await userEvent.type(screen.getByLabelText(/password/i), 'x');\n  await userEvent.click(screen.getByRole('button', { name: /sign in/i }));\n  expect(await screen.findByRole('alert')).toHaveTextContent(/incorrect/);\n});",
+      "realWorldUsage": "Every codebase. The mix depends on UI complexity and risk — content sites lean integration; safety-critical leans heavy E2E.",
+      "commonMistakes": [
+        "Too many unit tests that verify implementation, not behavior — break on refactor.",
+        "Too many E2E that flake, are slow, and block CI.",
+        "Mocking everything in 'integration' tests — they're units in disguise."
+      ],
+      "followUps": [
+        {
+          "question": "Unit vs integration vs E2E?",
+          "answer": "Unit: one module, isolated. Integration: multiple modules together (component + its children + state). E2E: full app in a browser, real or near-real backend. Boundaries are blurry; what matters is confidence/cost ratio."
+        },
+        {
+          "question": "What is the testing trophy?",
+          "answer": "Kent Dodds' model: tons of static analysis (TS, lint), lots of integration (RTL), some E2E, few units. Reflects that integration tests catch most real bugs while staying maintainable."
+        },
+        {
+          "question": "What is 'flaky' test?",
+          "answer": "Sometimes passes, sometimes fails for the same code. Usually timing (race), shared state, external deps, real network. Fix by stabilizing; never by retry-until-pass without understanding."
+        }
+      ]
+    },
+    {
+      "id": "test-rtl",
+      "topicId": "testing",
+      "title": "React Testing Library philosophy",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 7,
+      "tags": ["react"],
+      "answer": "RTL pushes you toward testing what users see, not implementation. Query by accessibility (`getByRole`, `getByLabelText`), simulate user actions with `@testing-library/user-event`, assert on visible outcomes. If your test fails after a refactor that didn't change behavior, the test was too tightly coupled. Never test internal state; test what the user can observe.",
+      "codeSnippet": "import { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\n\ntest('toggles theme', async () => {\n  render(<App />);\n  const toggle = screen.getByRole('button', { name: /dark mode/i });\n  await userEvent.click(toggle);\n  expect(screen.getByRole('button', { name: /light mode/i })).toBeInTheDocument();\n});",
+      "realWorldUsage": "Default React component testing. Most teams pair with Vitest or Jest.",
+      "commonMistakes": [
+        "Querying by class name or test-id when role/label would do.",
+        "Using `fireEvent` instead of `userEvent` — misses keyboard interaction nuances.",
+        "Snapshot testing entire components — fragile, low value."
+      ],
+      "followUps": [
+        {
+          "question": "Why prefer queries by role?",
+          "answer": "Forces accessible markup — if you can't query by role, screen reader users can't navigate it. Catches accessibility regressions in CI."
+        },
+        {
+          "question": "fireEvent vs userEvent?",
+          "answer": "`fireEvent` dispatches a single DOM event. `userEvent` simulates the full sequence (focus, blur, click, keypresses) closer to real interaction. Always prefer userEvent."
+        },
+        {
+          "question": "getBy vs queryBy vs findBy?",
+          "answer": "getBy: throws if not found. queryBy: returns null if not found (use for negative assertions). findBy: async — waits up to a timeout. Use the right one for the situation."
+        }
+      ]
+    },
+    {
+      "id": "test-mocking",
+      "topicId": "testing",
+      "title": "What and how to mock",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["mocking"],
+      "answer": "Mock network requests (MSW), time (vi.useFakeTimers), randomness (seed or spy on Math.random). Don't mock the thing you're testing. Don't mock React (it's the system). For modules: prefer dependency injection over auto-mocking — passing fakes in is more honest than re-wiring imports. MSW intercepts at the network layer so tests use the real fetch/axios code path.",
+      "codeSnippet": "// MSW handler\nimport { http, HttpResponse } from 'msw';\nimport { setupServer } from 'msw/node';\n\nconst server = setupServer(\n  http.get('/api/user/:id', ({ params }) =>\n    HttpResponse.json({ id: params.id, name: 'Test' })\n  )\n);\n\nbeforeAll(() => server.listen());\nafterEach(() => server.resetHandlers());\nafterAll(() => server.close());",
+      "realWorldUsage": "API-driven apps, time-sensitive code (debounce, timeouts), animations, randomized features.",
+      "commonMistakes": [
+        "Mocking implementation details — tests pass even when the code is wrong.",
+        "Over-mocking — test becomes 'did the mock get called' instead of 'does the feature work'.",
+        "Forgetting to restore mocks between tests."
+      ],
+      "followUps": [
+        {
+          "question": "Why MSW over fetch mock?",
+          "answer": "MSW intercepts at the network layer, so your real fetch/axios runs. Catches more bugs (URL formatting, header propagation). Same handler works in Node tests and browser dev."
+        },
+        {
+          "question": "How to test debounce?",
+          "answer": "`vi.useFakeTimers()`, trigger calls, `vi.advanceTimersByTime(300)`, assert. Don't sleep real time — slow and flaky."
+        },
+        {
+          "question": "Should you mock the database?",
+          "answer": "Depends. Unit-style: mock or use an in-memory variant. Integration-style: use a real test DB (Testcontainers, SQLite). Real DB catches schema bugs but is slower."
+        }
+      ]
+    },
+    {
+      "id": "test-playwright",
+      "topicId": "testing",
+      "title": "E2E testing with Playwright",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["e2e"],
+      "answer": "Playwright drives real browsers (Chromium, Firefox, WebKit). Auto-waits for elements (no manual sleeps). Parallel execution, trace viewer for debugging, codegen for recording. Locator API is robust against minor DOM changes. Cypress is the alternative — single-runtime, more opinionated; Playwright is more flexible.",
+      "codeSnippet": "import { test, expect } from '@playwright/test';\n\ntest('user can sign up', async ({ page }) => {\n  await page.goto('/signup');\n  await page.getByLabel('Email').fill('a@b.c');\n  await page.getByLabel('Password').fill('hunter22');\n  await page.getByRole('button', { name: 'Create account' }).click();\n  await expect(page).toHaveURL(/\\/dashboard/);\n  await expect(page.getByText('Welcome')).toBeVisible();\n});",
+      "realWorldUsage": "Critical user journeys (signup, checkout, payment), pre-deploy smoke tests, cross-browser checks.",
+      "commonMistakes": [
+        "Too many E2E — slow CI, flaky failures.",
+        "Hardcoded waits (`sleep(2000)`) — fragile.",
+        "Selectors by class/id instead of by role/text — break on minor edits."
+      ],
+      "followUps": [
+        {
+          "question": "How to handle auth?",
+          "answer": "`storageState` — log in once, save cookies/localStorage, reuse across tests. Skip the login flow in every test. Built-in support for fixture-based session reuse."
+        },
+        {
+          "question": "Playwright vs Cypress?",
+          "answer": "Playwright: multi-browser, full browser features, parallelism out of the box. Cypress: simpler API, runs in the browser, better debugging UI. Playwright has caught up and surpassed in capability; Cypress still has loyalists."
+        },
+        {
+          "question": "Visual regression?",
+          "answer": "`expect(page).toHaveScreenshot()`. Catches visual diffs. Maintains golden images per OS — tricky to keep updated. Use sparingly for critical pages."
+        }
+      ]
+    },
+    {
+      "id": "test-coverage",
+      "topicId": "testing",
+      "title": "Test coverage — useful or vanity?",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["metrics"],
+      "answer": "Coverage measures lines/branches executed by tests. Useful to find untested code. Not a quality metric — 100% coverage with weak assertions catches nothing. Set a floor (e.g., 70-80%) to prevent regressions; chasing 100% rarely pays. Focus on critical paths: payment, auth, data integrity. Use coverage diffs to require tests on new code.",
+      "codeSnippet": "// vitest.config.ts\nexport default {\n  test: {\n    coverage: {\n      provider: 'v8',\n      reporter: ['text', 'html'],\n      thresholds: {\n        lines: 80,\n        functions: 80,\n        branches: 75,\n      },\n    },\n  },\n};",
+      "realWorldUsage": "CI gates, PR diff coverage, identifying neglected modules.",
+      "commonMistakes": [
+        "Pursuing 100% by writing tests that don't actually verify behavior.",
+        "Ignoring coverage entirely and shipping untested code.",
+        "Treating types (TS) as covering branches — they don't catch runtime errors."
+      ],
+      "followUps": [
+        {
+          "question": "Statement vs branch coverage?",
+          "answer": "Statement: how many lines ran. Branch: how many decision paths covered. Branch is stricter — a line with `if (a || b)` has two branches. Aim for branch coverage."
+        },
+        {
+          "question": "What about mutation testing?",
+          "answer": "Tools (Stryker) mutate your code (flip operators, return null) and run tests. If tests still pass, your tests aren't really testing. Reveals weak assertions. Slow but eye-opening."
+        },
+        {
+          "question": "Should generated code have coverage?",
+          "answer": "Usually exclude from coverage (codegen, migrations, types). They're not your code in any meaningful sense."
+        }
+      ]
+    },
+    {
+      "id": "test-async",
+      "topicId": "testing",
+      "title": "Testing async code",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["async"],
+      "answer": "Use async/await in test bodies. For DOM updates: `findBy*` queries wait. For state that's not visible: use `waitFor(() => expect(...))`. Fake timers (`vi.useFakeTimers()`) for code with setTimeout/setInterval. Always await user actions in RTL (`await userEvent.click(...)`). Don't use real setTimeout in tests — slow and flaky.",
+      "codeSnippet": "test('fetches user', async () => {\n  render(<UserCard id=\"1\" />);\n  expect(screen.getByText('Loading')).toBeInTheDocument();\n  expect(await screen.findByText('Test User')).toBeInTheDocument();\n});\n\ntest('debounced save', async () => {\n  vi.useFakeTimers();\n  const onSave = vi.fn();\n  render(<Editor onSave={onSave} />);\n  await userEvent.type(screen.getByRole('textbox'), 'hi');\n  vi.advanceTimersByTime(500);\n  expect(onSave).toHaveBeenCalledWith('hi');\n  vi.useRealTimers();\n});",
+      "realWorldUsage": "Data fetching, debounced inputs, lazy loading, animations.",
+      "commonMistakes": [
+        "Forgetting `await` on async assertions — false pass.",
+        "Mixing real and fake timers without restoring.",
+        "Using setTimeout in test code (`setTimeout(() => done(), 1000)`) — slow, fragile."
+      ],
+      "followUps": [
+        {
+          "question": "What does waitFor do?",
+          "answer": "Retries an assertion until it passes or times out. Use for state changes that don't trigger an immediate DOM change (e.g., `expect(mock).toHaveBeenCalled`)."
+        },
+        {
+          "question": "Fake timers with setImmediate?",
+          "answer": "Some libraries use setImmediate (Promise resolution adjacent). Vitest's fake timers cover it; configure if not. Otherwise tests using Promises with fake timers can hang."
+        },
+        {
+          "question": "Testing race conditions?",
+          "answer": "Hard. Force order with controlled promises (`deferred = new Promise(resolve => ...)` and resolve at specific points). MSW + delays to simulate slow responses."
+        }
+      ]
+    },
+    {
+      "id": "test-snapshot",
+      "topicId": "testing",
+      "title": "Snapshot tests — when good, when bad",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 5,
+      "tags": ["strategy"],
+      "answer": "Snapshot tests serialize output and compare on subsequent runs. Useful for: pure data transforms (markdown → HTML), large config outputs, regression catches where the exact output matters. Bad for: React components rendering — they encourage 'just update the snapshot' on every PR. Use targeted assertions instead; snapshots for what you'd actually copy-paste in a bug report.",
+      "codeSnippet": "// Good\ntest('markdown to HTML', () => {\n  expect(toHtml('# Hello')).toMatchInlineSnapshot('\"<h1>Hello</h1>\"');\n});\n\n// Bad — fragile\ntest('button renders', () => {\n  expect(render(<Button />)).toMatchSnapshot(); // dozens of lines, updated thoughtlessly\n});",
+      "realWorldUsage": "Markdown/HTML transformers, config generation, code generators, error messages.",
+      "commonMistakes": [
+        "Snapshots of huge component trees — no one reviews them.",
+        "Treating snapshot 'update' as the fix — defeats the test.",
+        "Big snapshots in repo cluttering reviews."
+      ],
+      "followUps": [
+        {
+          "question": "Inline vs external snapshots?",
+          "answer": "Inline: lives in the test file (`toMatchInlineSnapshot`). External: in a `.snap` file. Inline keeps tests self-contained, easier to review."
+        },
+        {
+          "question": "When are snapshots good for React?",
+          "answer": "For very small, focused outputs (e.g., a single SVG component, an error message). Rarely for full components."
+        },
+        {
+          "question": "Visual regression vs snapshot?",
+          "answer": "Snapshots: serialized DOM/object. Visual regression: actual image. Visual catches CSS bugs invisible to DOM snapshot. Use Playwright's `toHaveScreenshot` or Chromatic/Percy."
+        }
+      ]
+    },
+    {
+      "id": "test-tdd-bdd",
+      "topicId": "testing",
+      "title": "TDD vs BDD vs whatever works",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 5,
+      "tags": ["strategy"],
+      "answer": "TDD (Test-Driven Development): red-green-refactor — write failing test, make it pass, clean up. Forces design clarity, catches regressions early. BDD (Behavior-Driven): describe behavior in product language (Given/When/Then). In practice, most teams write tests AFTER coding for new work, before fixing bugs (regression test first). The discipline matters more than the brand name.",
+      "codeSnippet": "// BDD-style with describe\ndescribe('Cart', () => {\n  describe('when adding the same item twice', () => {\n    it('increments quantity, does not duplicate', () => {\n      const cart = new Cart();\n      cart.add(item);\n      cart.add(item);\n      expect(cart.items).toHaveLength(1);\n      expect(cart.items[0].quantity).toBe(2);\n    });\n  });\n});",
+      "realWorldUsage": "Any disciplined team. Bug fixes especially benefit from regression-test-first.",
+      "commonMistakes": [
+        "Dogmatic TDD that produces over-tested under-designed code.",
+        "Writing tests after the fact that don't actually fail when the code is wrong.",
+        "BDD ceremony (Cucumber, Gherkin) for solo or small teams — overhead exceeds benefit."
+      ],
+      "followUps": [
+        {
+          "question": "What does 'test first' actually buy you?",
+          "answer": "Forces you to think about the API before writing it. Catches untestable designs (hidden side effects, tight coupling). Easier to ensure the test actually fails for the right reason."
+        },
+        {
+          "question": "Cucumber/Gherkin?",
+          "answer": "BDD with plain-text scenarios in 'Given/When/Then' format. Idea: non-engineers (PMs, QA) author them. In practice, eng usually writes them anyway, adding friction. Good for some teams, overhead for others."
+        },
+        {
+          "question": "How to test legacy code?",
+          "answer": "Add 'characterization tests' that pin current behavior (right or wrong). Then refactor safely. Then improve. Michael Feathers' 'Working Effectively with Legacy Code' is the canonical reference."
+        }
+      ]
+    },
+    {
+      "id": "test-vitest-vs-jest",
+      "topicId": "testing",
+      "title": "Vitest vs Jest",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["tooling"],
+      "answer": "Vitest is the modern default — Vite-native, ESM-first, fast watch mode, Jest-compatible API. Jest still the most installed but slower for ESM, more config for new tooling. Pick Vitest for new projects unless you have Jest expertise + plugins that don't have Vitest equivalents. Both run in Node by default; both support jsdom/happy-dom for browser-like tests.",
+      "codeSnippet": "// vitest.config.ts\nimport { defineConfig } from 'vitest/config';\nexport default defineConfig({\n  test: {\n    environment: 'jsdom',\n    globals: true,  // describe, it, expect without imports\n    setupFiles: './test/setup.ts',\n  },\n});",
+      "realWorldUsage": "Every new JS/TS project. Replacing Jest in major OSS projects.",
+      "commonMistakes": [
+        "Slow Vitest by not using watch mode efficiently.",
+        "Mixing Jest globals expecting them to work in Vitest (mostly do, some quirks).",
+        "Not enabling `globals` and importing `describe`/`it` in every file."
+      ],
+      "followUps": [
+        {
+          "question": "Why is Vitest faster?",
+          "answer": "Reuses Vite's transformer (no separate test bundle). ESM-native. Parallel by default. Smarter watch — only re-runs affected tests. Often 5-10× Jest speed."
+        },
+        {
+          "question": "What about jsdom vs happy-dom?",
+          "answer": "jsdom: mature, complete-ish DOM. happy-dom: faster, lighter, less complete. happy-dom is fine for most component tests; switch to jsdom when you hit a missing API."
+        },
+        {
+          "question": "Browser-based testing?",
+          "answer": "Vitest browser mode runs tests in a real browser via Playwright. Catches CSS-dependent issues, real layouts. Slower than jsdom; useful for visual logic."
+        }
+      ]
+    },
+    {
+      "id": "test-component-vs-integration",
+      "topicId": "testing",
+      "title": "Component vs integration tests in React",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["react", "strategy"],
+      "answer": "Component test: render a component (often with mocked deps) and verify behavior. Integration test: render a larger slice of the app (page + components + state + maybe MSW for APIs). The line is fuzzy. Trend: write more integration tests, fewer component-in-isolation tests. They catch more real bugs and are less affected by refactors.",
+      "codeSnippet": "// Component test\nrender(<Button onClick={fn}>Save</Button>);\nuserEvent.click(screen.getByRole('button'));\nexpect(fn).toHaveBeenCalled();\n\n// Integration test\nrender(<TodoApp />, { wrapper: AllProviders });\nawait userEvent.type(screen.getByLabelText('New todo'), 'Buy milk');\nawait userEvent.click(screen.getByText('Add'));\nexpect(screen.getByText('Buy milk')).toBeInTheDocument();",
+      "realWorldUsage": "Every React app. The mix shapes how brittle your test suite is.",
+      "commonMistakes": [
+        "Mocking every child component — tests that lie.",
+        "Testing implementation details (`expect(useState).toHaveBeenCalled`) — wrong layer.",
+        "Skipping Provider setup, then surprised when context-using children explode."
+      ],
+      "followUps": [
+        {
+          "question": "What about Storybook tests?",
+          "answer": "Storybook + play function = interaction tests in component stories. Combines visual review with assertion-based testing. Composable with Playwright for E2E reuse."
+        },
+        {
+          "question": "How big should an integration test be?",
+          "answer": "Big enough to exercise meaningful flow; small enough to fail clearly. A whole page is often the right unit. Avoid 'one mega test covering signup, login, purchase'."
+        },
+        {
+          "question": "Testing with Suspense?",
+          "answer": "RTL handles it via `findBy*` queries. Pair with MSW for fetch mocking. Wrap in `<Suspense>` if your component throws (RSC patterns)."
+        }
+      ]
+    }
+  ]
+}

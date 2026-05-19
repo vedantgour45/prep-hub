@@ -1,0 +1,228 @@
+{
+  "id": "seo",
+  "title": "SEO",
+  "icon": "search",
+  "description": "Technical SEO, structured data, Core Web Vitals — making your site discoverable.",
+  "color": "from-emerald-400 to-green-600",
+  "accent": "emerald",
+  "defaultPlayground": "html",
+  "questions": [
+    {
+      "id": "seo-fundamentals",
+      "topicId": "seo",
+      "title": "Technical SEO fundamentals",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["fundamentals"],
+      "answer": "Make sure pages are crawlable (robots.txt allows, no excessive JS-only content), indexable (no `noindex` on important pages), have unique meta titles/descriptions, canonical URLs, structured data, fast Core Web Vitals, mobile-friendly, HTTPS. Modern crawlers execute JS but it's a 'second wave' — server-rendered or pre-rendered content indexes faster.",
+      "codeSnippet": "<head>\n  <title>Page title (50-60 chars) — Brand</title>\n  <meta name=\"description\" content=\"Concise summary (150-160 chars).\" />\n  <link rel=\"canonical\" href=\"https://site.com/page\" />\n  <meta name=\"robots\" content=\"index, follow\" />\n</head>",
+      "realWorldUsage": "Every public-facing site. Marketing pages, content sites, e-commerce.",
+      "commonMistakes": [
+        "Client-only SPA with empty initial HTML — crawlers see nothing.",
+        "Duplicate titles across pages.",
+        "Missing canonical → duplicate content penalties on query-string variants."
+      ],
+      "followUps": [
+        {
+          "question": "SPA vs SSR for SEO?",
+          "answer": "Google can render JS but slowly. SSR/SSG indexes faster, ranks better, gives social previews real content. For SEO-critical sites: server-render."
+        },
+        {
+          "question": "What is canonical?",
+          "answer": "`<link rel=canonical href=...>` declares the canonical URL. Search engines consolidate duplicates (query params, tracking, paginated). Without it, ranking signal splits."
+        },
+        {
+          "question": "Crawl budget?",
+          "answer": "Googlebot allocates limited crawls per site. Large sites: avoid wasting it on duplicate URLs (paginated facets, calendar pages forever). robots.txt + canonical + clean sitemap."
+        }
+      ]
+    },
+    {
+      "id": "seo-structured-data",
+      "topicId": "seo",
+      "title": "Structured data (schema.org)",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["schema"],
+      "answer": "JSON-LD blocks describe entities on your page (Article, Product, Recipe, Event, BreadcrumbList) using schema.org vocabulary. Search engines use it for rich snippets (star ratings, prices, FAQ accordions). Test with Google's Rich Results Test. Required for many SERP features.",
+      "codeSnippet": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Article\",\n  \"headline\": \"How JWT auth works\",\n  \"author\": { \"@type\": \"Person\", \"name\": \"Alice\" },\n  \"datePublished\": \"2026-05-01\",\n  \"image\": \"https://site.com/article.jpg\"\n}\n</script>",
+      "realWorldUsage": "Blog articles, product pages, recipe sites, event listings, FAQ pages.",
+      "commonMistakes": [
+        "Invalid JSON-LD — silently ignored. Test with rich results validator.",
+        "Adding schema for things not visible on the page — Google may flag spam.",
+        "Stale data (price in JSON-LD different from page HTML)."
+      ],
+      "followUps": [
+        {
+          "question": "JSON-LD vs Microdata?",
+          "answer": "JSON-LD: separate script block, cleaner, Google's recommendation. Microdata: inline attributes on HTML. JSON-LD won — easier to manage, works with dynamic apps."
+        },
+        {
+          "question": "Most useful schemas?",
+          "answer": "BreadcrumbList (breadcrumbs in SERP), Article (news), Product (e-commerce), FAQPage (accordion in results), Organization (knowledge panel), HowTo, Recipe."
+        },
+        {
+          "question": "Does it boost ranking?",
+          "answer": "Not directly. Enables rich results (visual SERP features), which boost CTR. The indirect effect is significant."
+        }
+      ]
+    },
+    {
+      "id": "seo-sitemap-robots",
+      "topicId": "seo",
+      "title": "Sitemap and robots.txt",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["crawling"],
+      "answer": "robots.txt: tell crawlers which paths to skip (`Disallow: /admin/`). Sitemap.xml: list of crawlable URLs with priority + last-modified. Submit sitemap to Google Search Console. robots.txt does not block indexing of pages with backlinks — use `noindex` meta for that.",
+      "codeSnippet": "# robots.txt\nUser-agent: *\nDisallow: /admin/\nDisallow: /api/\nAllow: /\n\nSitemap: https://site.com/sitemap.xml\n\n<!-- sitemap.xml entry -->\n<url>\n  <loc>https://site.com/post-1</loc>\n  <lastmod>2026-05-01</lastmod>\n  <changefreq>weekly</changefreq>\n</url>",
+      "realWorldUsage": "Every public site. Sitemaps especially valuable for content-heavy or deep sites.",
+      "commonMistakes": [
+        "robots.txt to block indexing — wrong tool. Use noindex.",
+        "Sitemap with stale URLs — confuses crawlers.",
+        "No sitemap on a large site — slow discovery."
+      ],
+      "followUps": [
+        {
+          "question": "noindex vs robots.txt?",
+          "answer": "noindex: page can be crawled but won't be indexed (definitive). robots.txt: page won't be crawled (but might still appear if linked elsewhere). For 'don't show', use noindex."
+        },
+        {
+          "question": "Dynamic sitemaps?",
+          "answer": "Generate from your DB. Next.js: `app/sitemap.ts`. Update on content change. Split into multiple sitemaps if over 50K URLs (limit per file)."
+        },
+        {
+          "question": "What is sitemap index?",
+          "answer": "Parent file listing multiple sitemaps. Used when one sitemap exceeds the limit. Sub-sitemaps split by section (e.g., posts, products, pages)."
+        }
+      ]
+    },
+    {
+      "id": "seo-cwv-seo",
+      "topicId": "seo",
+      "title": "Core Web Vitals and ranking",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["performance"],
+      "answer": "Google uses Core Web Vitals (LCP, INP, CLS) as ranking signals. Measured at the 75th percentile of real users (CrUX). 'Good' thresholds: LCP < 2.5s, INP < 200ms, CLS < 0.1. Small ranking boost individually; bigger when you go from 'poor' to 'good' across many pages. Improving them also improves conversions independently.",
+      "codeSnippet": "// Measure & report\nimport { onLCP, onINP, onCLS } from 'web-vitals';\nonLCP(m => analytics.send('cwv', m));\nonINP(m => analytics.send('cwv', m));\nonCLS(m => analytics.send('cwv', m));",
+      "realWorldUsage": "Every public-facing site competing for organic traffic.",
+      "commonMistakes": [
+        "Optimizing lab (Lighthouse) but real users still slow.",
+        "Ignoring CLS in dev — looks fine; production has shifts.",
+        "Hero image not preloaded — LCP suffers."
+      ],
+      "followUps": [
+        {
+          "question": "Mobile vs desktop ranking?",
+          "answer": "Google indexes mobile-first. Mobile CWV usually drives ranking even for desktop searches. Test on mid-range mobile + 4G."
+        },
+        {
+          "question": "What is CrUX?",
+          "answer": "Chrome User Experience Report — public dataset of real Chrome users' metrics. PageSpeed Insights uses it. Available in BigQuery for deep analysis."
+        },
+        {
+          "question": "How long for changes to reflect?",
+          "answer": "CrUX rolls 28-day windows. Improvements take ~4-6 weeks to fully reflect in 'good' classification. Quick wins still visible in dashboards immediately."
+        }
+      ]
+    },
+    {
+      "id": "seo-meta-og",
+      "topicId": "seo",
+      "title": "Open Graph and Twitter Cards",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["social"],
+      "answer": "Tags for social previews. OG (`og:title`, `og:image`, `og:description`) used by Facebook, LinkedIn, Slack, Discord. Twitter Card (`twitter:card`, `twitter:image`) used by Twitter/X. Image: 1200×630 (1.91:1) under 5MB, absolute URL. Test with Open Graph Debugger, Twitter Card Validator.",
+      "codeSnippet": "<meta property=\"og:title\" content=\"Page title\">\n<meta property=\"og:description\" content=\"Summary\">\n<meta property=\"og:image\" content=\"https://site.com/og.png\">\n<meta property=\"og:url\" content=\"https://site.com/page\">\n<meta property=\"og:type\" content=\"article\">\n\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:image\" content=\"https://site.com/og.png\">",
+      "realWorldUsage": "Marketing pages, blog articles, product pages — anywhere shared on social drives traffic.",
+      "commonMistakes": [
+        "Relative URLs for images — fail in previews.",
+        "Missing og:image — bland default preview, lower CTR.",
+        "Image too big / wrong aspect — cropped weirdly."
+      ],
+      "followUps": [
+        {
+          "question": "How to generate OG images dynamically?",
+          "answer": "Next.js's `next/og`, satori, og-image services. Generate per-article with title + author overlay. Cached at edge."
+        },
+        {
+          "question": "What's a good fallback?",
+          "answer": "Site-wide og:image (logo + tagline) for pages without custom. Better than nothing. Per-page custom is best for high-value pages."
+        },
+        {
+          "question": "Does Slack use OG?",
+          "answer": "Yes — Slack scrapes OG when you paste a link. Also LinkedIn, Discord, Telegram. Open Graph is broadly used; design once, used everywhere."
+        }
+      ]
+    },
+    {
+      "id": "seo-international-seo",
+      "topicId": "seo",
+      "title": "International SEO",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 7,
+      "tags": ["international"],
+      "answer": "Use `hreflang` tags to tell search engines you have translated/regional versions. Pattern: each page lists all language alternates (including itself). URL structure: ccTLD (`.de`), subdomain (`de.site.com`), or subdirectory (`/de/`). Subdirectory is easiest — single domain authority. Add `x-default` for the unspecified-locale fallback.",
+      "codeSnippet": "<link rel=\"alternate\" hreflang=\"en\" href=\"https://site.com/en/\" />\n<link rel=\"alternate\" hreflang=\"es\" href=\"https://site.com/es/\" />\n<link rel=\"alternate\" hreflang=\"de\" href=\"https://site.com/de/\" />\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://site.com/\" />",
+      "realWorldUsage": "Multi-region products. Without hreflang, Google may show the wrong locale's page in regional results.",
+      "commonMistakes": [
+        "hreflang missing return links — must be reciprocal.",
+        "Incorrect codes (`en-uk` instead of `en-GB`).",
+        "Translating only navigation, not content — hurts relevance + UX."
+      ],
+      "followUps": [
+        {
+          "question": "ccTLD vs subdomain vs subdirectory?",
+          "answer": "ccTLD (.de, .fr): strongest regional signal but each domain starts from zero authority. Subdomain: medium. Subdirectory: easiest, shares main domain authority. Most teams: subdirectory."
+        },
+        {
+          "question": "Language vs locale codes?",
+          "answer": "`en` (language only), `en-GB` (UK English specifically). Use locale when content differs by region (price in £ vs $)."
+        },
+        {
+          "question": "What is x-default?",
+          "answer": "hreflang value for the unspecified-language fallback URL. Often the language picker or geo-detection page. Tells Google 'this is where to send users we can't match to a locale'."
+        }
+      ]
+    },
+    {
+      "id": "seo-spa-ssr",
+      "topicId": "seo",
+      "title": "SPA SEO challenges",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["ssr"],
+      "answer": "Plain SPAs serve empty HTML; content fills in via JS. Google can render but it's a slower second-pass crawl. Other crawlers (Bing, social bots) often don't execute JS. Solutions: SSR (Next.js, Remix), SSG (build-time prerender), dynamic rendering (serve prerendered to bots only — discouraged), or hybrid. For SEO-critical content: render on the server.",
+      "codeSnippet": "// Next.js — server component\nexport default async function Page({ params }) {\n  const post = await getPost(params.slug);\n  return <Article {...post} />;\n  // Sent as HTML; crawlers see content immediately\n}",
+      "realWorldUsage": "Content sites, e-commerce, marketing — SEO-critical. SPAs okay for behind-login dashboards (no SEO need).",
+      "commonMistakes": [
+        "Marketing site as pure SPA — invisible to crawlers.",
+        "Dynamic rendering (cloaking-adjacent) — flagged by Google if detected.",
+        "Heavy SSR with no caching — slow servers + bad LCP."
+      ],
+      "followUps": [
+        {
+          "question": "What about prerendering services?",
+          "answer": "Prerender.io etc. cache rendered HTML and serve to bots. Works but adds infrastructure complexity. Native SSR/SSG usually cleaner."
+        },
+        {
+          "question": "When is pure SPA okay?",
+          "answer": "Authenticated dashboards, admin tools, internal apps. No SEO need, JS-heavy interactivity. Use the right tool — SSR adds complexity."
+        },
+        {
+          "question": "Hydration mismatch SEO impact?",
+          "answer": "If server HTML differs from client first render, React throws warnings and re-renders. Search engines see the server HTML and that's what gets indexed. Just don't break user UX."
+        }
+      ]
+    }
+  ]
+}

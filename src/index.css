@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@layer base {
+  :root {
+    --background: 40 20% 97%;
+    --foreground: 230 20% 14%;
+
+    --surface: 0 0% 100%;
+    --surface-muted: 240 14% 96%;
+
+    --border: 230 12% 88%;
+    --border-soft: 230 12% 92%;
+
+    --muted-foreground: 230 10% 42%;
+    --subtle-foreground: 230 8% 56%;
+
+    --primary: 258 72% 56%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 258 65% 95%;
+
+    --accent: 258 72% 56%;
+    --accent-soft: 258 65% 95%;
+
+    --success: 152 55% 40%;
+    --warning: 38 80% 45%;
+    --danger:  0 70% 50%;
+
+    --radius: 14px;
+
+    --shadow-sm: 0 1px 2px hsl(230 20% 14% / 0.04);
+    --shadow-md: 0 4px 12px -2px hsl(230 20% 14% / 0.06), 0 2px 4px -1px hsl(230 20% 14% / 0.04);
+    --shadow-lg: 0 12px 28px -8px hsl(230 20% 14% / 0.10), 0 4px 8px -2px hsl(230 20% 14% / 0.05);
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html, body, #root { height: 100%; }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv11', 'ss01';
+    line-height: 1.55;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      radial-gradient(ellipse at top, hsl(258 60% 96%) 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, hsl(258 50% 97%) 0%, transparent 50%);
+    background-attachment: fixed;
+    background-size: 160px 160px, 100% 100%, 100% 100%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: hsl(var(--foreground));
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.875em;
+  }
+}
+
+@layer components {
+  .surface {
+    background: hsl(var(--surface));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+  .surface-soft {
+    background: hsl(var(--surface-muted));
+    border: 1px solid hsl(var(--border-soft));
+    border-radius: var(--radius);
+  }
+  .focus-ring {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .focus-ring:focus-visible {
+    outline-color: hsl(var(--primary) / 0.6);
+  }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.dark-code-snippet ::selection,
+.dark-code-snippet::selection {
+  background-color: hsl(258 55% 45%);
+  color: hsl(40 30% 96%);
+}
+
+@keyframes accordion-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+.animate-accordion-down { animation: accordion-down 200ms ease-out; }
+.animate-accordion-up { animation: accordion-up 180ms ease-in; }

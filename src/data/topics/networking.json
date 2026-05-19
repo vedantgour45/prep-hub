@@ -1,0 +1,263 @@
+{
+  "id": "networking",
+  "title": "Networking",
+  "icon": "wifi",
+  "description": "HTTP, REST, GraphQL, WebSockets, CORS — how the frontend talks to the world.",
+  "color": "from-blue-400 to-indigo-500",
+  "accent": "blue",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "net-http-lifecycle",
+      "topicId": "networking",
+      "title": "Lifecycle of an HTTP request",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 7,
+      "tags": ["http"],
+      "answer": "DNS lookup → TCP handshake → TLS handshake (HTTPS) → request sent → server processes → response streamed → connection reused (HTTP/2 multiplexes) or closed. Each step adds latency. CDNs shorten DNS+TCP+TLS by being closer. HTTP/3 (QUIC) merges TLS and transport for 1-RTT, even faster than HTTP/2.",
+      "codeSnippet": "// Inspect timing\nperformance.getEntriesByType('resource')\n  .forEach(r => console.log(r.name, {\n    dns: r.domainLookupEnd - r.domainLookupStart,\n    tcp: r.connectEnd - r.connectStart,\n    ttfb: r.responseStart - r.requestStart,\n    download: r.responseEnd - r.responseStart,\n  }));",
+      "realWorldUsage": "Diagnosing slow requests, understanding why first-time visitors see latency, optimizing TTFB.",
+      "commonMistakes": [
+        "Multiple DNS lookups to many third-party origins (preconnect helps).",
+        "Mixing HTTP/1.1 (max 6 connections per origin) with many small requests.",
+        "No keep-alive — TLS handshake per request."
+      ],
+      "followUps": [
+        {
+          "question": "HTTP/1.1 vs HTTP/2 vs HTTP/3?",
+          "answer": "1.1: text protocol, one request per connection (6 max per origin). 2: binary, multiplexed (many requests share one connection), header compression. 3: same as 2 over QUIC (UDP) — faster connection, no head-of-line blocking."
+        },
+        {
+          "question": "What is TTFB?",
+          "answer": "Time to First Byte — time from request start to first byte of response. Combines network + server processing. Optimize server-side (caching, fast DB) and use CDN edges close to users."
+        },
+        {
+          "question": "When use preconnect?",
+          "answer": "When you know you'll request from a domain soon. `<link rel=preconnect href=//api.site.com>` opens TCP+TLS in advance. Limit to 4-6 origins."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/networking/http-req-res"
+    },
+    {
+      "id": "net-rest-graphql",
+      "topicId": "networking",
+      "title": "REST vs GraphQL",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["api"],
+      "answer": "REST: resource-oriented endpoints, HTTP verbs, cache-friendly via HTTP semantics. GraphQL: single endpoint, client picks fields, fewer round-trips. REST is simpler ops and HTTP-cache-friendly; GraphQL excels when many clients (mobile, web, partner) need different fields. Most teams: REST + a fetch library (React Query) works fine. GraphQL shines at scale with multiple clients and schema evolution.",
+      "codeSnippet": "// REST\nGET /users/123          → { id, name, email, ... }\nGET /users/123/posts   → [...]\n\n// GraphQL\nPOST /graphql\nquery { user(id: 123) { name posts { title } } }\n// returns exactly what was asked, in one round trip",
+      "realWorldUsage": "REST: most public APIs (Stripe, GitHub). GraphQL: Shopify, GitHub v4, internal at large orgs.",
+      "commonMistakes": [
+        "Choosing GraphQL because trendy — overkill for small CRUD.",
+        "REST with many round-trips for one screen — should batch or co-design.",
+        "GraphQL without depth limits — DoS via deep queries."
+      ],
+      "followUps": [
+        {
+          "question": "What is tRPC?",
+          "answer": "TypeScript RPC — server defines procedures, client gets typed calls. No schema language. Great DX for full-TS teams. Locks you to TS on both ends."
+        },
+        {
+          "question": "REST conventions?",
+          "answer": "Plural nouns (`/users`), HTTP verbs (GET/POST/PUT/PATCH/DELETE), status codes (2xx success, 4xx client error, 5xx server), JSON body. Cache GET; mutations are POST/PUT/DELETE."
+        },
+        {
+          "question": "GraphQL caching?",
+          "answer": "Harder than REST — single POST endpoint, response varies by query. Solutions: Apollo Client / Relay normalize cache by ID. CDN caching needs persisted queries (hash the query, send hash)."
+        }
+      ]
+    },
+    {
+      "id": "net-websockets",
+      "topicId": "networking",
+      "title": "WebSockets vs SSE vs polling",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["realtime"],
+      "answer": "Polling: HTTP request every N seconds — simple, wasteful. Long polling: server holds the request until data — workable, complex. Server-Sent Events (SSE): one-way streaming over HTTP — great for read-only realtime. WebSockets: bidirectional, full-duplex over single TCP connection — chat, multiplayer. Pick based on direction and update frequency.",
+      "codeSnippet": "// WebSocket\nconst ws = new WebSocket('wss://api.example.com/ws');\nws.onmessage = e => handle(JSON.parse(e.data));\nws.send(JSON.stringify({ type: 'subscribe', channel: 'updates' }));\n\n// SSE — server pushes\nconst es = new EventSource('/api/stream');\nes.onmessage = e => handle(JSON.parse(e.data));",
+      "realWorldUsage": "Chat (WS), live dashboards (SSE), collaborative editors (WS + CRDT), notifications (SSE).",
+      "commonMistakes": [
+        "WebSocket for one-way notification stream — SSE simpler.",
+        "No reconnection logic — drops happen.",
+        "Sending massive payloads — WS allows any size; networks have limits."
+      ],
+      "followUps": [
+        {
+          "question": "When use SSE over WebSocket?",
+          "answer": "One-way push (server → client), simple use cases (notifications, live counters). Works over HTTP, automatic reconnect, easier to scale. WS needed when client also pushes (chat)."
+        },
+        {
+          "question": "Scaling WebSockets?",
+          "answer": "Each connection holds a server resource. Sticky sessions or stateless brokers (Redis pub/sub between servers). Managed services: Pusher, Ably, Vercel + Inngest. Self-host with care."
+        },
+        {
+          "question": "What is WebTransport?",
+          "answer": "Newer protocol (over HTTP/3) for low-latency bidirectional. Streams and datagrams. Use cases: games, live media. Chromium-only currently."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/networking/websockets"
+    },
+    {
+      "id": "net-cors-deep",
+      "topicId": "networking",
+      "title": "CORS preflight in detail",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["cors"],
+      "answer": "Simple requests (GET/HEAD/POST with safelisted Content-Type, no custom headers) skip preflight. Non-simple requests trigger OPTIONS preflight with `Access-Control-Request-Method` and `Access-Control-Request-Headers`. Server responds with allowed methods/headers/origins. Browser then sends the real request. Cache preflight with `Access-Control-Max-Age` so it's not OPTIONS every time.",
+      "codeSnippet": "// Server preflight response\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Credentials: true\nAccess-Control-Max-Age: 86400  // cache 24h",
+      "realWorldUsage": "Any frontend on different origin than its API. Stripe, third-party APIs, multi-domain enterprises.",
+      "commonMistakes": [
+        "`Access-Control-Allow-Origin: *` with credentials — browsers reject combo.",
+        "Forgetting to handle OPTIONS in your API.",
+        "Setting Allow-Origin dynamically without proper Vary header — cache pollution."
+      ],
+      "followUps": [
+        {
+          "question": "Why preflight?",
+          "answer": "Legacy servers might not understand new methods/headers. Preflight asks 'are you okay with this?' before sending the real request. Catches misconfigurations safely."
+        },
+        {
+          "question": "Wildcard Allow-Origin with credentials?",
+          "answer": "Browsers block it. With credentials: send exact origin echoed back, AND `Vary: Origin` for caching. List allowed origins server-side."
+        },
+        {
+          "question": "Avoiding CORS altogether?",
+          "answer": "Same-origin: serve API and app from same domain (subdomain via reverse proxy). BFF pattern. Removes CORS complexity entirely."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/security/cors"
+    },
+    {
+      "id": "net-status-codes",
+      "topicId": "networking",
+      "title": "HTTP status codes that matter",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["http"],
+      "answer": "200 OK. 201 Created. 204 No Content. 301 Moved Permanently / 302 Found / 304 Not Modified. 400 Bad Request. 401 Unauthorized (no/bad token). 403 Forbidden (token okay, no permission). 404 Not Found. 409 Conflict. 422 Unprocessable Entity (validation). 429 Too Many Requests. 500 Internal Server Error. 502 Bad Gateway. 503 Service Unavailable.",
+      "codeSnippet": "// API response patterns\nif (res.status === 401) await refreshToken();\nif (res.status === 429) {\n  const retry = res.headers.get('Retry-After');\n  await wait(retry * 1000);\n}",
+      "realWorldUsage": "Every API integration. Picking the right code matters for client error handling.",
+      "commonMistakes": [
+        "Returning 200 with `{ error: ... }` body — clients have to inspect every response.",
+        "401 vs 403 confusion.",
+        "500 for client errors (invalid input should be 400/422)."
+      ],
+      "followUps": [
+        {
+          "question": "401 vs 403?",
+          "answer": "401: unauthenticated (no credentials or invalid). 403: authenticated but not allowed (admin-only resource). Common mistake: 'forbidden' when 'unauthorized' was meant."
+        },
+        {
+          "question": "When 422?",
+          "answer": "Validation errors — request well-formed but semantically invalid (e.g., 'age must be > 0'). 400 is the broader 'bad request'. Pick by convention; most APIs treat them similarly."
+        },
+        {
+          "question": "What is 304?",
+          "answer": "Conditional GET hit cache. Server compares ETag/If-Modified-Since, returns 304 with empty body. Browser uses its cached version."
+        }
+      ]
+    },
+    {
+      "id": "net-caching-http",
+      "topicId": "networking",
+      "title": "HTTP caching layers",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["caching"],
+      "answer": "Browser cache (per user), CDN edge cache (per region), origin cache (server-side). Headers: `Cache-Control` (max-age, s-maxage, immutable, no-cache, no-store), `ETag`/`Last-Modified` for conditional requests, `Vary` to key cache by header. Pattern: hash filenames (`app.a3f.js`) + `immutable, max-age=31536000`. HTML: `no-cache` so updates ship fast.",
+      "codeSnippet": "// Static asset with hashed name\nCache-Control: public, max-age=31536000, immutable\n\n// HTML — must revalidate\nCache-Control: no-cache\n\n// API responses — short TTL with stale-while-revalidate\nCache-Control: max-age=60, stale-while-revalidate=300",
+      "realWorldUsage": "Every web asset. Hosting platforms (Vercel, Netlify) handle most defaults; understanding lets you tune.",
+      "commonMistakes": [
+        "Caching HTML for hours — stuck deploys.",
+        "max-age without immutable on hashed assets — browsers revalidate unnecessarily.",
+        "No Vary: Accept-Encoding — serves wrong compression to clients."
+      ],
+      "followUps": [
+        {
+          "question": "What is stale-while-revalidate?",
+          "answer": "`max-age=60, stale-while-revalidate=300` — serve from cache for 60s; for next 300s, serve stale + refresh in background. Users always get fast response; content stays fresh within 5 min."
+        },
+        {
+          "question": "ETag vs Last-Modified?",
+          "answer": "ETag: opaque hash, strong. Last-Modified: timestamp, weak. Server returns 304 if matched. ETag preferred for accuracy."
+        },
+        {
+          "question": "Service Worker caching?",
+          "answer": "Programmatic — Cache API + fetch interception. Different from HTTP cache. Used for offline PWAs. Workbox helps."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/web-api/caching"
+    },
+    {
+      "id": "net-fetch-cancel-retry",
+      "topicId": "networking",
+      "title": "Cancellation, retries, timeouts",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["fetch"],
+      "answer": "Cancellation: AbortController, pass signal to fetch. Timeout: AbortController + setTimeout. Retry: exponential backoff with jitter for 5xx and network errors; don't retry 4xx (client's fault). Don't retry POST without idempotency — server may have processed it. React Query and ky / ofetch handle these well; rolling your own is doable but tedious.",
+      "codeSnippet": "async function withRetry(fn, max = 3) {\n  for (let i = 0; ; i++) {\n    try { return await fn(); }\n    catch (e) {\n      if (i >= max) throw e;\n      const wait = (2 ** i) * 1000 + Math.random() * 200;\n      await new Promise(r => setTimeout(r, wait));\n    }\n  }\n}",
+      "realWorldUsage": "Every production fetch path. React Query embeds these patterns; manual code if you don't use a fetcher.",
+      "commonMistakes": [
+        "Retrying POST/PUT without idempotency keys — double charges, double records.",
+        "Retrying 400/401/404 — wastes calls, harasses APIs.",
+        "Exponential backoff without jitter — thundering herd."
+      ],
+      "followUps": [
+        {
+          "question": "What's an idempotency key?",
+          "answer": "Client-generated UUID sent in `Idempotency-Key` header. Server stores result; same key → same response. Lets you safely retry mutations. Stripe and other APIs require it."
+        },
+        {
+          "question": "When NOT to retry?",
+          "answer": "4xx (except 429), validation errors, business-logic failures. User input is bad; retrying won't help."
+        },
+        {
+          "question": "Circuit breakers?",
+          "answer": "After N consecutive failures, stop trying for a window — let the downstream service recover. Common on server; less common but valuable on client too."
+        }
+      ]
+    },
+    {
+      "id": "net-server-push",
+      "topicId": "networking",
+      "title": "Server-Sent Events (SSE)",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["realtime"],
+      "answer": "Server pushes events over a long-lived HTTP connection. One-way: server → client. Built into browsers as `EventSource`. Automatic reconnect. Text-only, line-formatted. Simpler than WebSockets when you don't need client→server messages. Great for notifications, live dashboards, AI streaming responses.",
+      "codeSnippet": "// Client\nconst es = new EventSource('/api/notifications');\nes.onmessage = e => console.log(e.data);\nes.addEventListener('alert', e => alert(e.data));\nes.onerror = () => console.log('reconnecting…');\n\n// Server response\nContent-Type: text/event-stream\n\ndata: hello\\n\\n\nevent: alert\\ndata: warning!\\n\\n",
+      "realWorldUsage": "ChatGPT-style streaming responses, dashboards, Sentry-like log streams.",
+      "commonMistakes": [
+        "Using SSE for bidirectional — wrong tool, use WS.",
+        "Sending binary — SSE is text only; use base64 or switch to WS.",
+        "Not handling reconnection state on server (client reconnects, server has no memory)."
+      ],
+      "followUps": [
+        {
+          "question": "SSE vs WebSocket?",
+          "answer": "SSE: one-way, simpler, works on existing HTTP infra, auto-reconnect. WS: two-way, lower overhead per message, more flexible. Pick SSE for notifications, WS for chat."
+        },
+        {
+          "question": "How does SSE work behind proxies?",
+          "answer": "Long-lived HTTP connection. Some proxies/CDNs cap connection duration; configure or use 'heartbeat' events. CDN may not support — check with provider."
+        },
+        {
+          "question": "Last-Event-ID?",
+          "answer": "Server sends `id: 123\\n` with each event. Browser tracks last seen; on reconnect, sends `Last-Event-ID` header. Server resumes from there. Built-in resumability."
+        }
+      ]
+    }
+  ]
+}

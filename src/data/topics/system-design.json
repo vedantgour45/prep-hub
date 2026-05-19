@@ -1,0 +1,447 @@
+{
+  "id": "system-design",
+  "title": "System Design",
+  "icon": "layers",
+  "description": "Frontend architecture, state management at scale, design systems, micro-frontends.",
+  "color": "from-purple-500 to-indigo-600",
+  "accent": "purple",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "sd-component-architecture",
+      "topicId": "system-design",
+      "title": "Component composition patterns",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["architecture"],
+      "answer": "Build components for composition, not configuration. Prefer compound components (`<Tabs><TabList><Tab/></TabList></Tabs>`) over prop-heavy wrappers (`<Tabs items={[...]} />`). Use the children prop for slots, polymorphic `as` for tag swapping, and headless components (Radix, React Aria) for behavior without enforced styling. The win: composable APIs scale across teams; monolithic props break under edge cases.",
+      "codeSnippet": "// Compound components\n<Tabs defaultValue=\"a\">\n  <Tabs.List>\n    <Tabs.Trigger value=\"a\">A</Tabs.Trigger>\n    <Tabs.Trigger value=\"b\">B</Tabs.Trigger>\n  </Tabs.List>\n  <Tabs.Content value=\"a\">A content</Tabs.Content>\n  <Tabs.Content value=\"b\">B content</Tabs.Content>\n</Tabs>",
+      "realWorldUsage": "Every design system. Radix, React Aria, Headless UI, and Mantine all lean composition-first.",
+      "commonMistakes": [
+        "Adding props for every variant — combinatorial explosion.",
+        "Forcing all variants through one component when two would be clearer.",
+        "Tight coupling between parent and child via prop drilling."
+      ],
+      "followUps": [
+        {
+          "question": "What are render props vs hooks?",
+          "answer": "Render props pass a function as children. Hooks (custom hooks like `useToggle`) extract logic. Hooks have largely replaced render props in modern React for sharing logic; render props still useful for sharing JSX patterns."
+        },
+        {
+          "question": "Compound vs slot APIs?",
+          "answer": "Compound: child components communicate via Context (e.g., shadcn/ui). Slots: pass JSX through named props (Vue slots, React-ish via children-by-name). Compound feels more React-y; slots can be more strict."
+        },
+        {
+          "question": "How do headless libraries help?",
+          "answer": "They provide behavior + accessibility (focus management, ARIA) without dictating styling. Pair with Tailwind/CSS Modules to build a custom design system without reinventing combobox keyboard handling."
+        }
+      ]
+    },
+    {
+      "id": "sd-state-strategy",
+      "topicId": "system-design",
+      "title": "State management strategy",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 9,
+      "tags": ["state"],
+      "answer": "Classify state: server state (data from APIs), URL state (filters, pagination in querystring), client state (UI toggles), and form state. Use the right tool per kind. Server state: React Query / RTK Query / Apollo / SWR. URL state: route params, search params, nuqs. Client UI state: local useState, Context for theme/auth, Zustand/Jotai for shared. Form state: react-hook-form. Don't put server state in Redux; don't put UI state in URL.",
+      "codeSnippet": "// Each state type, the right tool\nconst { data: user } = useQuery(['user', id], fetchUser); // server\nconst [search, setSearch] = useSearchParams();             // URL\nconst [open, setOpen] = useState(false);                   // local UI\nconst theme = useContext(ThemeContext);                    // app UI\nconst form = useForm({ resolver: zodResolver(schema) });   // form",
+      "realWorldUsage": "Every non-trivial React app. The biggest source of accidental complexity is putting state in the wrong place.",
+      "commonMistakes": [
+        "Everything in Redux — including server state that needs caching and refetching.",
+        "Local state for cross-page data (lost on navigation when it should persist).",
+        "Putting filter state in client state when URL would make pages shareable."
+      ],
+      "followUps": [
+        {
+          "question": "Why isn't Redux enough?",
+          "answer": "Redux is great at one thing (predictable client state). Server state needs caching/dedupe/retry. Form state needs validation/dirty tracking. URL state needs sync with location. Specialized libraries are simpler than Redux + middleware."
+        },
+        {
+          "question": "Zustand vs Jotai vs Redux?",
+          "answer": "Zustand: single store, hook-based, minimal. Jotai: atomic state (à la Recoil). Redux/RTK: opinionated, time-travel, middleware ecosystem. For most apps, Zustand or Jotai is enough."
+        },
+        {
+          "question": "URL state library?",
+          "answer": "`nuqs` (Next/React) or `useSearchParams`. Types params, keeps them in sync with URL, debounces. Makes filters and pagination shareable, back-button friendly."
+        }
+      ]
+    },
+    {
+      "id": "sd-monorepo",
+      "topicId": "system-design",
+      "title": "Monorepo: when and why",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["tooling"],
+      "answer": "Monorepo: multiple packages in one repo (Turborepo, Nx, pnpm workspaces). Pros: atomic cross-package changes, shared tooling, easier refactors. Cons: bigger checkout, longer CI without good caching, requires discipline (boundaries, ownership). Best when teams ship related products (multi-app company, design system + apps) or want shared infra. Polyrepo when teams are independent and rarely cross.",
+      "codeSnippet": "// turbo.json — task pipeline\n{\n  \"tasks\": {\n    \"build\": { \"dependsOn\": [\"^build\"], \"outputs\": [\"dist/**\"] },\n    \"test\": { \"dependsOn\": [\"build\"] },\n    \"lint\": {}\n  }\n}\n\n// pnpm-workspace.yaml\npackages:\n  - 'apps/*'\n  - 'packages/*'",
+      "realWorldUsage": "Vercel, Shopify, Google, large startups with web + mobile + shared libs.",
+      "commonMistakes": [
+        "Monorepo without caching — slow CI, devs hate the repo.",
+        "Mixing too many unrelated projects — no real benefit, just clutter.",
+        "Skipping ownership / CODEOWNERS — chaos at scale."
+      ],
+      "followUps": [
+        {
+          "question": "Turborepo vs Nx?",
+          "answer": "Turborepo: simpler, task-based caching, minimal config. Nx: richer (generators, project graph, plugins) but heavier. Most JS teams pick Turbo for less ceremony; Nx for enterprise patterns."
+        },
+        {
+          "question": "How to share code between apps?",
+          "answer": "Workspace packages (`@my-org/ui`). Apps import them; workspaces symlink in dev. CI builds packages first, apps depend on builds. Versioning via Changesets if publishing externally."
+        },
+        {
+          "question": "Pnpm vs Yarn vs npm?",
+          "answer": "pnpm: hardlinked content-addressable store, faster, stricter resolution. Yarn Berry: similar benefits, PnP (no node_modules). npm: ubiquitous. Most modern monorepos pick pnpm."
+        }
+      ]
+    },
+    {
+      "id": "sd-micro-frontends",
+      "topicId": "system-design",
+      "title": "Micro-frontends",
+      "difficulty": "Hard",
+      "frequency": 2,
+      "timeToComplete": 9,
+      "tags": ["architecture"],
+      "answer": "Splitting a frontend into independent apps owned by different teams. Common approaches: build-time composition (npm packages), iframe, server-side composition (Edge Includes), client-side via Module Federation (Webpack 5, Vite federation). Pros: independent deployment, smaller blast radius. Cons: bundle duplication, shared design system tension, debugging across boundaries. Often more pain than benefit for under-100-engineer orgs.",
+      "codeSnippet": "// Webpack Module Federation — host\nmodule.exports = {\n  plugins: [new ModuleFederationPlugin({\n    name: 'host',\n    remotes: { cart: 'cart@https://cart.example.com/remoteEntry.js' },\n    shared: { react: { singleton: true }, 'react-dom': { singleton: true } },\n  })],\n};\n\n// In host\nconst Cart = React.lazy(() => import('cart/App'));",
+      "realWorldUsage": "Large orgs (Spotify, IKEA), platforms hosting independent teams' products.",
+      "commonMistakes": [
+        "Choosing micro-frontends to solve a 'we don't talk' problem — fix the org first.",
+        "Each MF shipping its own React version — bloat and bugs.",
+        "No shared design system — visually fragmented product."
+      ],
+      "followUps": [
+        {
+          "question": "What is Module Federation?",
+          "answer": "Webpack 5 / Rspack feature: bundles can import modules from other bundles at runtime. Host loads remote bundles, shares React etc. The most common MF tech in JS."
+        },
+        {
+          "question": "When NOT to do micro-frontends?",
+          "answer": "Small team (< 30 engineers usually). Tight design coherence required. Don't need independent deploys. Most apps don't need this."
+        },
+        {
+          "question": "What about iframe-based MFs?",
+          "answer": "Strong isolation (CSS, JS), terrible UX (history, modals, focus). Works for embedding totally unrelated apps (e.g., embedded report from another product), not for cohesive UX."
+        }
+      ]
+    },
+    {
+      "id": "sd-design-system",
+      "topicId": "system-design",
+      "title": "Building a design system",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["design"],
+      "answer": "Tokens (colors, spacing, typography) → primitives (Button, Input) → composites (Card, Modal) → patterns (Sign-in, Settings). Tokens live in JSON or CSS variables; primitives consume them. Document with Storybook. Version with Changesets. The product is the design system: ergonomics, docs, contribution model determine adoption more than visual style.",
+      "codeSnippet": "// Tokens (style-dictionary input)\n{\n  \"color\": {\n    \"primary\": { \"value\": \"oklch(70% 0.2 280)\" },\n    \"bg\": { \"value\": \"#fff\" }\n  },\n  \"space\": {\n    \"1\": { \"value\": \"4px\" },\n    \"2\": { \"value\": \"8px\" }\n  }\n}\n\n// Build outputs to CSS, JS, iOS, Android",
+      "realWorldUsage": "Every multi-team org. Examples: Material UI, Polaris (Shopify), Carbon (IBM), Primer (GitHub).",
+      "commonMistakes": [
+        "Building components no one uses (premature abstraction).",
+        "Ad-hoc tokens that contradict the brand.",
+        "No documentation — devs reinvent components."
+      ],
+      "followUps": [
+        {
+          "question": "Tokens via JSON or CSS?",
+          "answer": "JSON (style-dictionary) generates outputs for web/iOS/Android. CSS variables are simpler if web-only. Most large systems use JSON as source of truth + generated outputs."
+        },
+        {
+          "question": "Headless + styled or full kit?",
+          "answer": "Headless (Radix, React Aria) + your styles for full control. Full kits (Mantine, MUI) for speed when brand isn't critical. shadcn/ui hybrid: copy-paste components built on Radix."
+        },
+        {
+          "question": "How to drive adoption?",
+          "answer": "Treat it like a product. Office hours, contribution docs, easy migration paths, polished website. Most failed design systems failed at marketing, not engineering."
+        }
+      ]
+    },
+    {
+      "id": "sd-error-boundaries-arch",
+      "topicId": "system-design",
+      "title": "Error and loading architecture",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["architecture"],
+      "answer": "Define error and loading boundaries at meaningful UI levels. Whole-page boundary catches catastrophic errors; per-section boundaries isolate failures (sidebar fails, main still works). Loading: route-level skeleton, then per-section. Use Suspense + Error Boundaries together. Centralize error reporting (Sentry) — boundaries also act as report points.",
+      "codeSnippet": "<RootErrorBoundary fallback={<FatalError />}>\n  <Layout>\n    <Sidebar />\n    <ErrorBoundary fallback={<SectionError />}>\n      <Suspense fallback={<Skeleton />}>\n        <MainContent />\n      </Suspense>\n    </ErrorBoundary>\n  </Layout>\n</RootErrorBoundary>",
+      "realWorldUsage": "Every production app. Without boundaries, one bad fetch crashes the whole tree.",
+      "commonMistakes": [
+        "Only one top-level boundary — every error blanks the page.",
+        "Boundaries that swallow errors silently — no Sentry report, no user signal.",
+        "Loading skeletons that don't match layout — CLS at hydration."
+      ],
+      "followUps": [
+        {
+          "question": "Where to place boundaries?",
+          "answer": "At UI sections that can independently fail without breaking the rest: route, sidebar, widget, list section. One per logical 'isolated thing'."
+        },
+        {
+          "question": "Retry logic?",
+          "answer": "Error boundary with reset prop + a 'Retry' button. For data fetching, React Query handles retry automatically. For unrecoverable errors, a refresh link."
+        },
+        {
+          "question": "Streaming errors?",
+          "answer": "React 18+ streams partial HTML. Errors mid-stream surface in the nearest boundary. Helps debug SSR issues that used to be silent."
+        }
+      ]
+    },
+    {
+      "id": "sd-feature-flags",
+      "topicId": "system-design",
+      "title": "Feature flags",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["architecture"],
+      "answer": "Flags decouple deploy from release. Ship code behind a flag, enable for specific users/percentages, roll out gradually. Use cases: A/B test, kill switch, gradual rollouts, internal-only previews. Tools: LaunchDarkly, ConfigCat, GrowthBook (OSS), Posthog. Two failure modes: forgetting to remove flags (dead branches), and flag changes that need a code update (defeats the purpose).",
+      "codeSnippet": "import { useFlag } from '@/flags';\n\nfunction CheckoutButton() {\n  const newCheckoutEnabled = useFlag('new-checkout');\n  return newCheckoutEnabled ? <NewCheckout /> : <LegacyCheckout />;\n}",
+      "realWorldUsage": "Any team shipping multiple times a week. Gradual rollouts, kill switches for risky changes.",
+      "commonMistakes": [
+        "Flags that stay forever (years-old flags).",
+        "No cleanup process — codebase becomes a graveyard.",
+        "Flags evaluated on every render — performance hit."
+      ],
+      "followUps": [
+        {
+          "question": "Static (build-time) vs dynamic flags?",
+          "answer": "Static: env vars, removed at build, zero runtime cost. Dynamic: fetched from a service, can change without deploy. Use static for permanent splits (env), dynamic for rollouts."
+        },
+        {
+          "question": "How to handle flag flicker (UI changing after fetch)?",
+          "answer": "Server-side or edge evaluation: include flags in the initial HTML so first paint is correct. Client-only flags cause flicker."
+        },
+        {
+          "question": "Self-host vs SaaS?",
+          "answer": "SaaS (LaunchDarkly): polished UI, expensive at scale. Self-host (Unleash, GrowthBook): control + cheaper, more ops. Start SaaS, switch if cost gets crazy."
+        }
+      ]
+    },
+    {
+      "id": "sd-perf-budgets",
+      "topicId": "system-design",
+      "title": "Performance budgets",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["performance"],
+      "answer": "Set thresholds for metrics (bundle size, LCP, INP). CI fails or warns on regression. Stops 'small additions' from compounding. Common budgets: JS < 200KB gzipped per route, LCP < 2.5s p75, CLS < 0.1. Pair with bundle analyzer in PRs so authors see what they added.",
+      "codeSnippet": "// vite-plugin-bundle-budget config (illustrative)\n{\n  budgets: [\n    { type: 'bundle', maximumWarning: '180kb', maximumError: '250kb' },\n    { type: 'lcp', maximumError: 2500 },\n  ],\n}",
+      "realWorldUsage": "Mature web orgs (Google, Shopify, Wix). Solo projects often skip but lose performance steadily.",
+      "commonMistakes": [
+        "Budgets too loose — never trip, ignored.",
+        "Budgets without ownership — nobody fixes failures.",
+        "Per-module budgets without page-level (death by a thousand cuts)."
+      ],
+      "followUps": [
+        {
+          "question": "Where to enforce?",
+          "answer": "Lighthouse CI on PR. Bundle size checks via size-limit. Real User Monitoring (RUM) for production. Belt-and-suspenders for catching regressions early AND in production."
+        },
+        {
+          "question": "How to track historical trends?",
+          "answer": "Performance dashboard pulling from RUM (e.g., Vercel Analytics, Datadog RUM). Watch p75 weekly. Spike investigation when something jumps."
+        },
+        {
+          "question": "What if perf is regressing?",
+          "answer": "Performance retros: pull a week of regression PRs, analyze. Often a few patterns (heavy lib added, image not optimized) explain most of it."
+        }
+      ]
+    },
+    {
+      "id": "sd-multi-tenant",
+      "topicId": "system-design",
+      "title": "Multi-tenant frontends",
+      "difficulty": "Hard",
+      "frequency": 2,
+      "timeToComplete": 8,
+      "tags": ["architecture"],
+      "answer": "Same codebase serving multiple tenants (white-label SaaS, per-customer themes). Architecture choices: subdomain (`tenant.app.com`), path-prefix (`app.com/tenant`), or query param. Tenant config lives in DB or static config; CSS variables for theming; feature flags per tenant. Edge logic identifies tenant from request; injects config into the app.",
+      "codeSnippet": "// middleware.ts — Next.js\nimport { NextResponse } from 'next/server';\nexport function middleware(req) {\n  const host = req.headers.get('host');\n  const tenant = host?.split('.')[0];\n  const res = NextResponse.next();\n  res.headers.set('x-tenant', tenant);\n  return res;\n}",
+      "realWorldUsage": "SaaS platforms with white-labeling, education apps with per-school theming, e-commerce platforms.",
+      "commonMistakes": [
+        "Loading all tenants' configs in every bundle.",
+        "Hard-coding tenant logic in components — spaghetti.",
+        "Forgetting cache keys per tenant — one tenant sees another's data."
+      ],
+      "followUps": [
+        {
+          "question": "Per-tenant theming?",
+          "answer": "CSS variables from tenant config: `--brand: #f00`. Components use vars. Pull tenant on edge, inject `<style>` in the HTML. Avoids JS-driven theming flicker."
+        },
+        {
+          "question": "Domain vs subdomain vs path?",
+          "answer": "Domain (vanity): tenant.com — best for white-label. Subdomain (tenant.app.com) — standard. Path (app.com/tenant): simplest, weaker brand isolation. Pick based on positioning."
+        },
+        {
+          "question": "What about per-tenant feature flags?",
+          "answer": "Flag evaluation includes tenant ID. LaunchDarkly etc. support segmentation by tenant attribute. Some tenants pay for features others don't get."
+        }
+      ]
+    },
+    {
+      "id": "sd-data-fetching-arch",
+      "topicId": "system-design",
+      "title": "Data fetching architecture",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["data"],
+      "answer": "Three layers: transport (fetch/axios), cache + state (React Query / Apollo / SWR), domain logic (services that map API → app types). Co-locate fetches with components when possible; lift to layout/route loaders when data is shared. Prefer optimistic updates for snappy UX. Treat the cache as the source of truth — don't duplicate into local state.",
+      "codeSnippet": "// Service layer — keeps fetch details out of components\nasync function getUser(id: string): Promise<User> {\n  const r = await fetch(`/api/users/${id}`);\n  if (!r.ok) throw new ApiError(r.status);\n  return UserSchema.parse(await r.json()); // runtime validation\n}\n\n// Hook layer — React Query manages cache\nfunction useUser(id: string) {\n  return useQuery({ queryKey: ['user', id], queryFn: () => getUser(id) });\n}",
+      "realWorldUsage": "Every data-driven React app. The architecture compounds — bad layering means every screen reinvents fetching.",
+      "commonMistakes": [
+        "Components calling fetch directly — no caching, retries, dedupe.",
+        "Putting server state in Redux/Zustand instead of a fetcher library.",
+        "Mixing local optimistic updates with server cache without reconciling."
+      ],
+      "followUps": [
+        {
+          "question": "GraphQL vs REST?",
+          "answer": "GraphQL: client picks fields, fewer round-trips, types end-to-end. REST: simpler ops, HTTP-cache-friendly, easier to evolve. Most teams: REST + React Query is enough. GraphQL shines on complex client + many teams shipping schema."
+        },
+        {
+          "question": "tRPC?",
+          "answer": "TS-only RPC. Server defines procedures; client gets typed calls. No schema language. Great DX for full-stack TS teams. Locks you to TS for both sides."
+        },
+        {
+          "question": "Where to validate API responses?",
+          "answer": "At the boundary, in service functions. Zod schemas describe expected shape; failures surface as proper errors. Downstream code can trust the data."
+        }
+      ]
+    },
+    {
+      "id": "sd-oauth-flow",
+      "topicId": "system-design",
+      "title": "Design an OAuth + JWT auth flow",
+      "difficulty": "Hard",
+      "frequency": 4,
+      "timeToComplete": 10,
+      "tags": ["auth", "system-design"],
+      "answer": "Standard flow: (1) User clicks 'Sign in with Google'. (2) Redirect to Google's /authorize with client_id, redirect_uri, state, code_challenge (PKCE). (3) Google authenticates the user and redirects back to our /callback with an authorization code. (4) Our server exchanges the code + client_secret + code_verifier for an access token (and refresh token). (5) Server creates its OWN session — short-lived access JWT in an HttpOnly cookie + long-lived refresh token in a separate HttpOnly cookie. (6) On every API call, the access JWT identifies the user; if expired, the client hits /refresh to get a new one. (7) Logout = invalidate the refresh token server-side + clear cookies.",
+      "codeSnippet": "// Step 5: server creates its own session after exchanging the code\nres.cookie('access', accessJwt, {\n  httpOnly: true, secure: true, sameSite: 'lax',\n  maxAge: 15 * 60 * 1000,                // 15 min\n});\nres.cookie('refresh', refreshToken, {\n  httpOnly: true, secure: true, sameSite: 'strict',\n  path: '/auth/refresh',\n  maxAge: 30 * 24 * 60 * 60 * 1000,      // 30 days\n});\n\n// Refresh endpoint\napp.post('/auth/refresh', async (req, res) => {\n  const refresh = req.cookies.refresh;\n  const session = await db.session.findValid(refresh);\n  if (!session) return res.status(401).end();\n  const newJwt = sign({ sub: session.userId }, SECRET, { expiresIn: '15m' });\n  res.cookie('access', newJwt, /* ... */);\n  res.json({ ok: true });\n});",
+      "realWorldUsage": "Every consumer app with social login. Auth0, Clerk, Supabase, NextAuth implement this so you don't have to — but you should understand it.",
+      "commonMistakes": [
+        "Storing JWT in localStorage — readable by XSS. Use HttpOnly cookies.",
+        "Skipping PKCE for SPAs — implicit flow is deprecated; PKCE prevents code interception.",
+        "Long-lived access tokens with no revocation — leaked tokens are usable until expiry."
+      ],
+      "followUps": [
+        {
+          "question": "What is PKCE?",
+          "answer": "Proof Key for Code Exchange. The client generates a random verifier and sends its SHA-256 hash (challenge) with the /authorize request. At /token, the client sends the verifier. Server checks SHA-256(verifier) == challenge. Prevents an attacker intercepting the code from exchanging it."
+        },
+        {
+          "question": "Why a refresh token instead of one long-lived JWT?",
+          "answer": "JWTs can't be revoked (no server check on each request). A short-lived JWT limits blast radius — if leaked, it's invalid in minutes. The refresh token IS server-checked, so you can revoke a stolen one."
+        },
+        {
+          "question": "What's the BFF pattern's role here?",
+          "answer": "Backend-for-Frontend: a tiny server holds the OAuth tokens; the SPA talks to BFF via same-site cookies. The SPA never touches access tokens — XSS-safe and cross-origin-friendly."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/security/jwt-auth"
+    },
+    {
+      "id": "sd-rate-limiter",
+      "topicId": "system-design",
+      "title": "Design a rate limiter (client-side)",
+      "difficulty": "Hard",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["system-design", "performance"],
+      "answer": "On the client, the goal is to avoid hammering an API that has its own server-side limits (and to give the server cooperative breathing room). Three common algorithms: (1) Fixed window — count calls in the current second/minute, reset on rollover. Simple, bursty at boundaries. (2) Sliding window — count in a rolling N-second window. Smoother. (3) Token bucket — bucket holds N tokens, refilled at rate R; each call takes a token, blocks/queues if empty. Most flexible. For typing-driven UIs (search), debounce as a first defense; throttle as a second.",
+      "codeSnippet": "// Token bucket\nfunction tokenBucket({ capacity, refillPerSec }) {\n  let tokens = capacity;\n  let last = Date.now();\n  return async function take() {\n    const now = Date.now();\n    tokens = Math.min(capacity, tokens + ((now - last) / 1000) * refillPerSec);\n    last = now;\n    if (tokens < 1) {\n      const wait = ((1 - tokens) / refillPerSec) * 1000;\n      await new Promise(r => setTimeout(r, wait));\n      tokens = 0;\n    } else {\n      tokens -= 1;\n    }\n  };\n}\n\nconst limit = tokenBucket({ capacity: 5, refillPerSec: 1 });\nasync function callApi(url) {\n  await limit();\n  return fetch(url);\n}",
+      "realWorldUsage": "Search-as-you-type, typeahead, autosave, batch uploads, anywhere a rapid user action could storm the API.",
+      "commonMistakes": [
+        "Rate-limiting client-side and assuming server is safe — server MUST enforce its own limits. Client is for UX, not security.",
+        "Forgetting to handle 429 Too Many Requests responses with backoff + Retry-After.",
+        "Mixing debounce and rate-limit confusingly — debounce is for typing pauses; rate-limit is for sustained call cap."
+      ],
+      "followUps": [
+        {
+          "question": "Difference vs debounce/throttle?",
+          "answer": "Debounce/throttle gate event handlers (UI-triggered calls). Rate limiter gates network calls — your code might already debounce input, but a sync loop could still fire 100 calls. Rate limit guards the network."
+        },
+        {
+          "question": "How handle Retry-After?",
+          "answer": "Parse the header (seconds or HTTP-date), wait, retry. Exponential backoff with jitter for additional retries. Cap total retry count; surface a clear error if all retries fail."
+        },
+        {
+          "question": "What about a request queue?",
+          "answer": "Pair with a queue when order matters or when concurrent requests need to be serialized (e.g., undo/redo state mutations). Token bucket + FIFO queue is a common pattern."
+        }
+      ]
+    },
+    {
+      "id": "sd-infinite-scroll",
+      "topicId": "system-design",
+      "title": "Design an infinite scrolling feed",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 9,
+      "tags": ["system-design", "performance"],
+      "answer": "Three layers. (1) Data: cursor-based pagination from the API (cursor + limit) — offset pagination breaks on inserts/deletes. (2) Loading: IntersectionObserver on a sentinel at the bottom; when it enters the viewport, request the next page. Use React Query / SWR's `useInfiniteQuery` to manage pages, dedupe, cache. (3) Rendering: virtualize (TanStack Virtual, react-window) so the DOM only holds ~30 visible items even when the dataset is 10k. Add 'restore scroll on back-navigation' via a scroll position stored in route state.",
+      "codeSnippet": "// React Query + IntersectionObserver + virtualization\nconst { data, fetchNextPage, hasNextPage } = useInfiniteQuery({\n  queryKey: ['feed'],\n  queryFn: ({ pageParam }) => fetchFeed({ cursor: pageParam }),\n  getNextPageParam: (lastPage) => lastPage.nextCursor,\n});\n\nconst items = useMemo(() => data?.pages.flatMap(p => p.items) ?? [], [data]);\nconst virtual = useVirtualizer({ count: items.length, ... });\n\nuseEffect(() => {\n  const sentinel = document.getElementById('sentinel');\n  const io = new IntersectionObserver(([e]) => {\n    if (e.isIntersecting && hasNextPage) fetchNextPage();\n  });\n  io.observe(sentinel);\n  return () => io.disconnect();\n}, [hasNextPage, fetchNextPage]);",
+      "realWorldUsage": "Social feeds (LinkedIn, Twitter), product listings, search results, chat history.",
+      "commonMistakes": [
+        "Offset pagination — inserts shift offsets; users see duplicates or skipped items.",
+        "Skipping virtualization on long lists — 10k DOM nodes = scroll jank.",
+        "Loading on the scroll event itself — heavy and not throttled. Use IntersectionObserver on a sentinel.",
+        "No 'restore on back' behavior — users hate losing their position."
+      ],
+      "followUps": [
+        {
+          "question": "Why cursor over offset?",
+          "answer": "Cursor encodes 'where you are' (e.g., last id seen). Inserts and deletes elsewhere don't shift the cursor. Offset breaks: if 5 items insert at the top while you scroll, page 2 starts where page 1 ended — but page 1 was offset 0-19, now item 19 is at offset 24."
+        },
+        {
+          "question": "How handle scroll restoration?",
+          "answer": "On back-navigation, restore (a) the scroll position, (b) the page data, (c) the virtualization range. React Query's cache + a small scroll-position map in route state covers it."
+        },
+        {
+          "question": "When pagination vs infinite scroll?",
+          "answer": "Search results, content discovery → infinite scroll. Reference content (admin tables, settings) → pagination — users need to find specific items by URL."
+        }
+      ]
+    },
+    {
+      "id": "sd-collab-editor",
+      "topicId": "system-design",
+      "title": "Design a real-time collaborative editor",
+      "difficulty": "Hard",
+      "frequency": 2,
+      "timeToComplete": 12,
+      "tags": ["system-design", "realtime"],
+      "answer": "Three big choices. (1) Conflict resolution: OT (operational transforms — what Google Docs uses) vs CRDT (conflict-free replicated data types — Yjs, Automerge). CRDTs are easier to reason about, no central server required, ideal for offline-first. OT needs a central transform server. (2) Transport: WebSocket for low-latency bidirectional sync, with WebRTC for peer-to-peer fallback. (3) Presence: per-user cursors, selections, awareness state — broadcast via the same channel. Persistence: snapshot the document periodically to durable storage; replay ops to rebuild.",
+      "codeSnippet": "// Yjs (CRDT) skeleton\nimport * as Y from 'yjs';\nimport { WebsocketProvider } from 'y-websocket';\n\nconst doc = new Y.Doc();\nconst provider = new WebsocketProvider('wss://sync.example.com', 'doc-42', doc);\nconst ytext = doc.getText('content');\n\n// All connected clients observe the same Y.Text\nytext.observe(event => render(ytext.toString()));\n\n// Local insert — propagates automatically\nytext.insert(cursor, 'hello');\n\n// Awareness (cursors / selections)\nprovider.awareness.setLocalStateField('user', {\n  name: 'Ada', color: '#7c3aed', cursor: { line: 3, ch: 5 },\n});",
+      "realWorldUsage": "Google Docs, Figma, Linear, Notion. All have collaborative editing as a core feature.",
+      "commonMistakes": [
+        "Building OT from scratch — it's notoriously easy to get wrong. Use a library.",
+        "Forgetting offline: CRDTs sync automatically when reconnecting; users expect this.",
+        "Single source of truth being client-side without conflict resolution — last-write-wins clobbers user work."
+      ],
+      "followUps": [
+        {
+          "question": "OT vs CRDT in practice?",
+          "answer": "OT needs a central server to transform ops in a canonical order — Google Docs scale. CRDT is peer-friendly: any two replicas converge to the same state given the same ops, no central authority needed. Modern teams default to CRDT (Yjs)."
+        },
+        {
+          "question": "How handle authentication?",
+          "answer": "Auth on the WebSocket handshake (token in the URL or first frame). Per-doc ACL checks before joining. Sign and verify awareness messages if needed."
+        },
+        {
+          "question": "Persistence model?",
+          "answer": "Append-only ops log + periodic snapshots. On open, load snapshot + replay ops since the snapshot. CRDT libraries (Yjs) provide built-in encode/decode for this."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,906 @@
+{
+  "id": "css",
+  "title": "HTML & CSS",
+  "icon": "palette",
+  "description": "Semantic markup, flexbox, grid, the cascade, accessibility-first layouts.",
+  "color": "from-pink-500 to-rose-600",
+  "accent": "rose",
+  "defaultPlayground": "html",
+  "questions": [
+    {
+      "id": "css-box-model",
+      "topicId": "css",
+      "title": "The CSS box model",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "Every element renders as a rectangle with four layers: content, padding, border, margin. By default (`box-sizing: content-box`), `width` only refers to the content box — padding and border are added on top. Most teams set `box-sizing: border-box` globally, so `width` includes padding+border, making layouts predictable. Margins collapse vertically between block siblings; padding and borders do not.",
+      "codeSnippet": "*, *::before, *::after { box-sizing: border-box; }\n\n.card {\n  width: 200px;        /* total width = 200 */\n  padding: 16px;\n  border: 1px solid;\n  /* content area shrinks accordingly */\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  * { box-sizing: border-box; }\n  .box { width: 200px; padding: 20px; margin: 10px; border: 4px solid #6d28d9; background: #ede9fe; }\n</style>\n<div class=\"box\">\n  border-box: total width stays 200px even with padding + border.\n</div>"
+        }
+      },
+      "realWorldUsage": "Predictable grid columns, consistent card widths, avoiding ‘why does my element overflow by 32px?’ bugs.",
+      "commonMistakes": [
+        "Mixing `content-box` and `border-box` in a codebase — layouts drift.",
+        "Not knowing margins collapse — two stacked siblings with 20px margin top/bottom equal one 20px gap, not 40.",
+        "Setting width and adding padding without border-box — overflow."
+      ],
+      "followUps": [
+        {
+          "question": "What is margin collapsing?",
+          "answer": "Adjacent vertical margins between block-level siblings merge into the larger of the two. Padding, borders, or `display: flex/grid` on the parent prevent it. Horizontal margins never collapse."
+        },
+        {
+          "question": "Why prefer `border-box`?",
+          "answer": "Padding and borders no longer expand the box. Mental math for grid layouts, card sizes, and form controls becomes trivial. Every modern CSS reset enables it."
+        },
+        {
+          "question": "What does `outline` do differently than `border`?",
+          "answer": "Outline doesn't take up space (no layout shift), can be non-rectangular, and is drawn outside the element. Used heavily for `:focus-visible` states without breaking layout."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/box-model"
+    },
+    {
+      "id": "css-flexbox",
+      "topicId": "css",
+      "title": "Flexbox basics",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["layout"],
+      "answer": "Flexbox is a one-dimensional layout system. `display: flex` on a parent makes children arrange along the main axis (default: row). Key parent properties: `justify-content` (main axis alignment), `align-items` (cross axis), `gap` (spacing), `flex-wrap`. Key child properties: `flex-grow`, `flex-shrink`, `flex-basis` (`flex: 1` is the shorthand for all three). Use it for navbars, toolbars, anything linear.",
+      "codeSnippet": ".row { display: flex; gap: 16px; align-items: center; justify-content: space-between; }\n.row > .grow { flex: 1; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  .row { display: flex; gap: 12px; align-items: center; padding: 16px; background: #f5f3ff; border-radius: 12px; }\n  .row > div { background: #c4b5fd; padding: 12px 16px; border-radius: 8px; }\n  .grow { flex: 1; }\n</style>\n<div class=\"row\">\n  <div>A</div>\n  <div class=\"grow\">B (flex: 1)</div>\n  <div>C</div>\n</div>"
+        }
+      },
+      "realWorldUsage": "Navbars, toolbars, form rows, card grids that wrap, centering with `place-items: center`.",
+      "commonMistakes": [
+        "Setting `width: 100%` on flex items when `flex: 1` is intended.",
+        "Forgetting `flex-wrap: wrap` and watching items shrink past readability.",
+        "Confusing `align-items` (cross axis) with `justify-content` (main axis)."
+      ],
+      "followUps": [
+        {
+          "question": "What is `flex: 1` shorthand for?",
+          "answer": "`flex-grow: 1; flex-shrink: 1; flex-basis: 0%`. The item grows to fill available space and starts from zero size. `flex: auto` keeps initial size; `flex: none` prevents flex behavior."
+        },
+        {
+          "question": "When use flexbox vs grid?",
+          "answer": "Flexbox: one-dimensional rows or columns, content-driven sizing. Grid: two-dimensional layouts with explicit rows AND columns, layout-first sizing. Most apps use both."
+        },
+        {
+          "question": "How does `gap` work on flex?",
+          "answer": "Sets spacing between items along both axes when wrapping. Replaced ugly margin tricks (`> * + * { margin-left: 16px }`). Supported in all evergreen browsers."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/flexbox"
+    },
+    {
+      "id": "css-grid",
+      "topicId": "css",
+      "title": "CSS Grid",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 10,
+      "tags": ["layout"],
+      "answer": "Grid is a two-dimensional layout — explicit rows AND columns. `display: grid` + `grid-template-columns: 1fr 2fr 1fr` lays children across a track grid. `fr` units distribute remaining space. `repeat()`, `minmax()`, and `auto-fit`/`auto-fill` build responsive grids without media queries. Place items with line numbers (`grid-column: 1 / 3`) or named areas (`grid-template-areas`).",
+      "codeSnippet": ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: 16px;\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; padding: 16px; }\n  .grid > div { background: #c4b5fd; padding: 24px; border-radius: 8px; text-align: center; }\n</style>\n<div class=\"grid\">\n  <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>\n</div>"
+        }
+      },
+      "realWorldUsage": "Dashboards, photo galleries, product cards, app shells with header/sidebar/main/footer areas.",
+      "commonMistakes": [
+        "Using `fr` and `auto` mixed without understanding — `auto` columns shrink to content, `fr` competes for remaining space.",
+        "Forgetting `minmax(0, 1fr)` for tracks with long content — by default `1fr` won't shrink below content size.",
+        "Reaching for floats/positioning for a layout that's a one-line Grid."
+      ],
+      "followUps": [
+        {
+          "question": "What's `auto-fit` vs `auto-fill`?",
+          "answer": "Both create as many tracks as fit. With items: `auto-fill` keeps empty tracks, `auto-fit` collapses empty tracks so existing items stretch. Use `auto-fit` for responsive card grids; `auto-fill` when you want consistent column widths."
+        },
+        {
+          "question": "How does Grid handle responsive layouts without media queries?",
+          "answer": "`grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))` automatically wraps and resizes. At narrow widths, fewer columns; at wide, more — all without breakpoints."
+        },
+        {
+          "question": "Grid vs flexbox: which is more performant?",
+          "answer": "Both are fast and similar. Grid can be marginally heavier on deeply nested layouts because the algorithm is more complex. Pick by semantics, not perf."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/css-grid"
+    },
+    {
+      "id": "css-specificity",
+      "topicId": "css",
+      "title": "CSS specificity and the cascade",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["fundamentals"],
+      "answer": "Specificity decides which rule wins when multiple target the same element. It's a four-part score: inline (1,0,0,0), IDs (0,1,0,0), classes/attrs/pseudo-classes (0,0,1,0), elements/pseudo-elements (0,0,0,1). Higher score wins. Equal specificity? Order of appearance wins (later overrides earlier). `!important` overrides specificity (avoid). `:is`/`:where` adjust specificity intentionally: `:where` keeps it zero, `:is` takes the highest of its arguments.",
+      "codeSnippet": "#nav .item { color: red; }       /* 0,1,1,0 */\n.menu .item { color: blue; }     /* 0,0,2,0 */\n/* The red wins — ID outweighs two classes */\n\n:where(.deeply.nested .selector) { color: green; } /* 0,0,0,0 */",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  p { color: black; }                /* 0,0,0,1 */\n  .text { color: blue; }              /* 0,0,1,0 */\n  #unique { color: green; }           /* 0,1,0,0 */\n  p.text { color: orange; }           /* 0,0,1,1 */\n  /* Cascade: inline > #unique > p.text > .text > p */\n</style>\n<p>plain</p>\n<p class=\"text\">.text</p>\n<p id=\"unique\">#unique</p>\n<p class=\"text\" style=\"color: red\">inline</p>"
+        }
+      },
+      "realWorldUsage": "Debugging why your style isn't applying. Designing a CSS architecture that doesn't escalate into `!important` wars.",
+      "commonMistakes": [
+        "Reaching for `!important` instead of restructuring selectors.",
+        "Building styles around IDs — they make overrides nearly impossible.",
+        "Ignoring source order when specificity ties."
+      ],
+      "followUps": [
+        {
+          "question": "How do `:is()` and `:where()` differ?",
+          "answer": "`:is(a, b, c)` matches any and takes the specificity of its most specific argument. `:where()` matches the same set but has zero specificity. Use `:where` to write low-specificity defaults that user styles override easily."
+        },
+        {
+          "question": "What is `@layer`?",
+          "answer": "CSS Cascade Layers: group styles into ordered layers (`@layer reset, base, components, utilities`). Later layers always win over earlier ones, regardless of specificity. Great for isolating third-party styles."
+        },
+        {
+          "question": "When is `!important` acceptable?",
+          "answer": "Utility frameworks (Tailwind), overriding inline styles from libraries you don't control, debugging in DevTools. Otherwise, it usually signals architectural debt."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/css-specificity"
+    },
+    {
+      "id": "css-positioning",
+      "topicId": "css",
+      "title": "CSS positioning",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["fundamentals"],
+      "answer": "`position: static` (default) flows normally. `relative` keeps the slot, offsets visually with top/left. `absolute` removes from flow; positioned relative to nearest positioned ancestor. `fixed` is positioned relative to the viewport; sticks during scroll. `sticky` toggles between relative and fixed at a threshold. `z-index` only works on positioned (or flex/grid) elements.",
+      "codeSnippet": ".relative-parent { position: relative; }\n.tooltip {\n  position: absolute;\n  top: 100%; left: 0;\n  z-index: 10;\n}\n\n.toolbar {\n  position: sticky;\n  top: 0;\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: sans-serif; }\n  .box { position: relative; width: 200px; height: 80px; background: #ede9fe; padding: 10px; margin: 60px auto; }\n  .badge { position: absolute; top: -10px; right: -10px; background: #7c3aed; color: white; border-radius: 999px; padding: 4px 10px; font-size: 12px; }\n  .sticky-bar { position: sticky; top: 0; background: #fed7aa; padding: 8px; }\n  .scroller { height: 120px; overflow: auto; border: 1px solid #ddd; margin-top: 16px; }\n</style>\n<div class=\"box\">Card<div class=\"badge\">NEW</div></div>\n<div class=\"scroller\">\n  <div class=\"sticky-bar\">Sticky bar (scrolls)</div>\n  <p style=\"padding:8px\">Content<br>More<br>More<br>More<br>More<br>More</p>\n</div>"
+        }
+      },
+      "realWorldUsage": "Dropdowns, badges, tooltips (absolute over relative). Sticky headers/toolbars. Modals (fixed).",
+      "commonMistakes": [
+        "Absolute element with no positioned ancestor — pops to `<body>`.",
+        "z-index without position — has no effect.",
+        "Sticky element that won't stick — usually a parent has `overflow: hidden` or no defined height."
+      ],
+      "followUps": [
+        {
+          "question": "Why isn't my z-index working?",
+          "answer": "Either the element isn't positioned (only positioned, flex, or grid items have z-index), or a parent creates a stacking context that traps it. Stacking contexts form on positioned + z-index, `opacity < 1`, `transform`, `filter`, `isolation: isolate`, etc."
+        },
+        {
+          "question": "When use `position: sticky` vs `fixed`?",
+          "answer": "`sticky` stays in flow until a threshold is hit during scroll, then pins to viewport. `fixed` pins from the start. Sticky is constrained to its parent's bounds; fixed isn't."
+        },
+        {
+          "question": "How do you center an absolutely positioned element?",
+          "answer": "`top: 50%; left: 50%; transform: translate(-50%, -50%)`. Or with flex/grid on the parent: `display: grid; place-items: center`."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/z-index"
+    },
+    {
+      "id": "css-responsive",
+      "topicId": "css",
+      "title": "Responsive design fundamentals",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["responsive"],
+      "answer": "Three pillars: fluid layouts (percentages, `fr`, `clamp()`), media queries for breakpoints, and the meta viewport tag for mobile. Modern approach: mobile-first (default styles target small screens; `@media (min-width: ...)` adds bigger-screen tweaks). Use `clamp(min, preferred, max)` for fluid typography and spacing without media queries.",
+      "codeSnippet": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n.h1 { font-size: clamp(1.5rem, 4vw, 3rem); }\n\n@media (min-width: 768px) {\n  .grid { grid-template-columns: 1fr 1fr; }\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { margin: 0; font-family: system-ui; }\n  h1 { font-size: clamp(1.5rem, 5vw, 3rem); }\n  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 20px; }\n  .grid > div { background: #ede9fe; padding: 20px; border-radius: 12px; }\n  @media (min-width: 480px) { .grid { grid-template-columns: 1fr 1fr; } }\n  @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }\n</style>\n<h1>Fluid heading</h1>\n<div class=\"grid\"><div>A</div><div>B</div><div>C</div></div>"
+        }
+      },
+      "realWorldUsage": "Every modern UI. Container queries are filling the gap for component-level responsiveness.",
+      "commonMistakes": [
+        "Designing desktop-first and grafting on mobile.",
+        "Hard-coded pixel widths without considering long content or zoom.",
+        "Forgetting the viewport meta tag — mobile devices zoom out the whole page."
+      ],
+      "followUps": [
+        {
+          "question": "What are container queries?",
+          "answer": "`@container` rules let you style elements based on the container's size, not the viewport. Components become truly self-contained: a card adapts to its column whether it's in a sidebar or full width."
+        },
+        {
+          "question": "How does `clamp()` work?",
+          "answer": "`clamp(min, preferred, max)` — the value is the preferred, but bounded by min and max. Combined with `vw` units, it makes typography scale smoothly between breakpoints without media queries."
+        },
+        {
+          "question": "Why mobile-first?",
+          "answer": "Mobile has the strictest constraints. Designing up adds capability instead of stripping it away. Also: ~60%+ traffic on most sites is mobile."
+        }
+      ]
+    },
+    {
+      "id": "css-semantic-html",
+      "topicId": "css",
+      "title": "Semantic HTML",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["html", "accessibility"],
+      "answer": "Use the element that matches the meaning: `<button>` for buttons, `<a>` for navigation, `<nav>`, `<main>`, `<article>`, `<section>`, `<header>`, `<footer>` for landmarks, `<h1>`–`<h6>` for hierarchy. Screen readers, search engines, and built-in keyboard behavior depend on it. A `<div onclick>` is keyboard-inaccessible, screen-reader-invisible, and SEO-invisible. The right tag is free behavior.",
+      "codeSnippet": "<header>\n  <nav>\n    <a href=\"/\">Home</a>\n    <a href=\"/about\">About</a>\n  </nav>\n</header>\n<main>\n  <article>\n    <h1>Post title</h1>\n    <p>Content…</p>\n  </article>\n</main>\n<footer>©</footer>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; }\n  header, nav, main, footer, article { display: block; padding: 12px; margin: 8px 0; border: 1px dashed #d1d5db; border-radius: 8px; }\n</style>\n<header>\n  <h1>My site</h1>\n  <nav>\n    <a href=\"#\">Home</a> <a href=\"#\">About</a>\n  </nav>\n</header>\n<main>\n  <article>\n    <h2>Article title</h2>\n    <p>The structure tells assistive tech what each region is.</p>\n  </article>\n</main>\n<footer>Footer</footer>"
+        }
+      },
+      "realWorldUsage": "Accessibility audits (WCAG), SEO ranking, browser reader mode, keyboard navigation.",
+      "commonMistakes": [
+        "Using `<div>` for clickable elements — no keyboard, no aria.",
+        "Skipping heading levels (`h1` then `h4`) — confuses screen readers.",
+        "Putting interactive content in a `<section>` without a heading — landmarks need labels."
+      ],
+      "followUps": [
+        {
+          "question": "What's the difference between `<section>` and `<article>`?",
+          "answer": "`<article>` is independently meaningful (a blog post, a comment). `<section>` is a thematic grouping that doesn't stand alone. Both need a heading to label the region."
+        },
+        {
+          "question": "When do you need ARIA?",
+          "answer": "When semantic HTML can't express the role/state (custom widgets like comboboxes). Rule one of ARIA: don't use ARIA if a native element works. Native is always preferred."
+        },
+        {
+          "question": "How do landmarks help screen reader users?",
+          "answer": "Users jump between `<main>`, `<nav>`, `<header>` etc. with shortcuts. A page of generic divs has no jumping; everything is a flat read."
+        }
+      ]
+    },
+    {
+      "id": "css-selectors-pseudo",
+      "topicId": "css",
+      "title": "Pseudo-classes and pseudo-elements",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["fundamentals"],
+      "answer": "Pseudo-classes (`:hover`, `:focus`, `:nth-child`, `:not`, `:has`) target elements based on state or relationship. Pseudo-elements (`::before`, `::after`, `::placeholder`, `::selection`) target a virtual part of an element. Use single colon for pseudo-classes, double colon for pseudo-elements (single colon also works historically). `:has()` is a newer relational selector — parent based on child.",
+      "codeSnippet": "a:hover { text-decoration: underline; }\n.input:focus-visible { outline: 2px solid blue; }\nli:nth-child(odd) { background: #eee; }\n\n.btn::after { content: ' →'; }\n.card:has(.featured) { border-color: gold; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 20px; }\n  ul { list-style: none; padding: 0; }\n  li { padding: 8px; }\n  li:nth-child(odd) { background: #f5f3ff; }\n  li:hover { background: #c4b5fd; cursor: pointer; }\n  .btn::after { content: ' →'; }\n  .row:has(.bad) { background: #fee2e2; }\n</style>\n<ul>\n  <li>One</li>\n  <li>Two</li>\n  <li>Three</li>\n</ul>\n<button class=\"btn\">Go</button>\n<div class=\"row\" style=\"padding:8px;border-radius:8px;margin-top:12px\">Row with <span class=\"bad\">.bad child</span></div>"
+        }
+      },
+      "realWorldUsage": "Hover/focus states, zebra striping, placeholder styling, icon prefixes/suffixes via content, parent-based state styling with `:has()`.",
+      "commonMistakes": [
+        "Using `:hover` for critical actions — touch devices don't have hover.",
+        "Forgetting `:focus-visible` for keyboard users — `:focus` alone shows the ring on mouse clicks too.",
+        "Using pseudo-elements without `content: ''` — they don't render."
+      ],
+      "followUps": [
+        {
+          "question": "What is `:focus-visible`?",
+          "answer": "Matches focus only when the browser thinks a focus indicator is warranted (typically keyboard navigation). Lets you hide focus rings on mouse clicks but keep them for tabbing. Required for accessibility."
+        },
+        {
+          "question": "What's the use of `:has()`?",
+          "answer": "Parent selector: `.card:has(img)` styles cards containing an image. Previously impossible in CSS. Lets you avoid JS for many style-based-on-content cases."
+        },
+        {
+          "question": "Difference between `::before` and `::after`?",
+          "answer": "Position: `::before` is the first inline child, `::after` the last. Otherwise identical. Both need `content` (even `''`) to render. Often used for decorative icons or speech bubble tails."
+        }
+      ]
+    },
+    {
+      "id": "css-units",
+      "topicId": "css",
+      "title": "px vs em vs rem vs %",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "`px` is absolute (well, scaled by zoom and DPI but stable per-context). `em` is relative to the parent's font-size (compounding). `rem` is relative to the root font-size — predictable, doesn't compound, scales with user-zoom. `%` is relative to parent's same dimension. Use `rem` for typography and spacing, `px` for thin borders, `%`/`fr`/`vw` for layout sizing.",
+      "codeSnippet": ":root { font-size: 16px; }\nh1 { font-size: 2rem; }       /* 32px */\n.spacing { padding: 1rem; }   /* 16px */\n.thin-border { border: 1px solid; }\n.col { width: 50%; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  html { font-size: 16px; }\n  .em { font-size: 1.5em; }   /* 24px */\n  .em .nested { font-size: 1.5em; } /* 36px — compounds */\n  .rem { font-size: 1.5rem; } /* 24px regardless of nesting */\n  .rem .nested { font-size: 1.5rem; } /* still 24px */\n</style>\n<div class=\"em\">1.5em <span class=\"nested\">nested 1.5em (compounds!)</span></div>\n<div class=\"rem\">1.5rem <span class=\"nested\">nested 1.5rem (no compounding)</span></div>"
+        }
+      },
+      "realWorldUsage": "Design systems built on `rem` scale gracefully with user zoom. Component libraries use `em` for spacing inside a component (scales with its font size).",
+      "commonMistakes": [
+        "Mixing `em` for typography and forgetting it compounds — child elements explode in size.",
+        "Setting body font-size in `px` and breaking user zoom preferences.",
+        "Using `vw`/`vh` without `min-height: 100svh` — mobile address-bar shifts break full-height layouts."
+      ],
+      "followUps": [
+        {
+          "question": "What are `svh`/`dvh`/`lvh`?",
+          "answer": "Mobile-aware viewport units. `svh` (small) excludes UI like address bars; `lvh` (large) includes them; `dvh` (dynamic) adapts in real time. Use `dvh` for full-screen modals that shouldn't fight the URL bar."
+        },
+        {
+          "question": "How do `em` and `rem` help accessibility?",
+          "answer": "They respect the user's default font size — set in browser settings. If everything is in `px`, visually-impaired users can't increase the base size. `rem`-based layouts scale together."
+        },
+        {
+          "question": "When should I use `ch` or `ex`?",
+          "answer": "`ch` ≈ width of the '0' character — great for `max-width: 65ch` to limit readable line length. `ex` ≈ x-height — rare; useful for fine vertical alignment of icons."
+        }
+      ]
+    },
+    {
+      "id": "css-animations",
+      "topicId": "css",
+      "title": "CSS transitions vs animations",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["animation"],
+      "answer": "Transitions interpolate between two states triggered by a class/state change. Animations play a sequence defined by `@keyframes` independently of state. Animate `transform` and `opacity` only — they don't trigger layout/paint, the compositor handles them. Animating `width`/`top` causes layout per frame and janks. Respect `prefers-reduced-motion`.",
+      "codeSnippet": ".btn { transition: transform 200ms ease-out; }\n.btn:hover { transform: translateY(-2px); }\n\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50%      { transform: scale(1.1); }\n}\n.dot { animation: pulse 1.2s ease-in-out infinite; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { padding: 24px; font-family: system-ui; }\n  .btn { transition: transform .2s ease, box-shadow .2s ease; padding: 10px 16px; background: #7c3aed; color: white; border: 0; border-radius: 8px; }\n  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px -6px rgba(124,58,237,.6); }\n\n  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }\n  .dot { display: inline-block; width: 20px; height: 20px; border-radius: 999px; background: #ec4899; margin-left: 12px; animation: pulse 1.2s ease-in-out infinite; }\n</style>\n<button class=\"btn\">Hover me</button>\n<span class=\"dot\"></span>"
+        }
+      },
+      "realWorldUsage": "Button hovers, modal opens, list reorders (with FLIP technique), loading shimmers, page transitions.",
+      "commonMistakes": [
+        "Animating `width`, `height`, `top`, `left` — layout thrash, low FPS.",
+        "Forgetting `prefers-reduced-motion` for users with vestibular disorders.",
+        "Heavy `box-shadow` animations — they hit compositor heavy. Prefer transform-scaled pseudo-elements."
+      ],
+      "followUps": [
+        {
+          "question": "Why prefer `transform` and `opacity`?",
+          "answer": "They run on the compositor thread, skipping layout and paint. Easily 60fps even on cheap hardware. Anything else risks main-thread work per frame."
+        },
+        {
+          "question": "What is `will-change`?",
+          "answer": "A hint to the browser that an element will change a property; it promotes to its own compositor layer in advance. Use sparingly — too many layers eat GPU memory."
+        },
+        {
+          "question": "How do you respect reduced motion?",
+          "answer": "`@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }` — or scope it more carefully per animation."
+        }
+      ]
+    },
+    {
+      "id": "css-z-index-stacking",
+      "topicId": "css",
+      "title": "Stacking contexts and z-index",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["layout"],
+      "answer": "Every element belongs to a stacking context. Within a context, `z-index` orders siblings. Between contexts, the parent's stacking position determines child positions — a `z-index: 999` inside a parent stuck behind another context will never come forward. New stacking contexts are created by `position` + `z-index`, `opacity < 1`, `transform`, `filter`, `isolation: isolate`, `will-change`, and more.",
+      "codeSnippet": ".overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n}\n\n/* But if a parent has opacity: 0.99, this z-index is trapped */\n.modal-root { isolation: isolate; } /* clean stacking context */",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  .wrap { position: relative; padding: 12px; margin: 8px; background: #ede9fe; }\n  .a, .b { position: absolute; padding: 6px 10px; color: white; border-radius: 4px; }\n  .a { z-index: 5; background: #ec4899; top: 8px; left: 8px; }\n  .b { z-index: 3; background: #7c3aed; top: 24px; left: 24px; }\n  .trap { opacity: 0.99; /* creates a new stacking context */ }\n  .trap .b { z-index: 9999; } /* still trapped under .a outside */\n</style>\n<div class=\"wrap\" style=\"height:80px\">\n  <div class=\"a\">A (z:5)</div>\n  <div class=\"trap\"><div class=\"b\">B (z:9999, but trapped)</div></div>\n</div>"
+        }
+      },
+      "realWorldUsage": "Modals, tooltips, dropdowns — anywhere overlapping. Knowing stacking contexts prevents 'z-index: 9999999' wars.",
+      "commonMistakes": [
+        "Setting `z-index: 9999` everywhere — once everyone does it, nobody wins.",
+        "Adding `transform` for a tiny effect and accidentally trapping z-index.",
+        "Using `opacity` without realizing it creates a stacking context."
+      ],
+      "followUps": [
+        {
+          "question": "What creates a stacking context?",
+          "answer": "Root element, `position` + `z-index` (not auto), `opacity < 1`, `transform`, `filter`, `perspective`, `clip-path`, `mask`, `isolation: isolate`, `will-change` for context-creating properties, flex/grid items with `z-index`."
+        },
+        {
+          "question": "How do you escape a stacking context?",
+          "answer": "You can't directly — render the element outside via a portal (React's `createPortal` to `document.body`). The DOM tree controls stacking, not the React tree."
+        },
+        {
+          "question": "What is `isolation: isolate`?",
+          "answer": "A property that creates a stacking context without any other side effects. Use it on modal roots / popover roots so they don't accidentally trap descendant z-indices."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/css/z-index"
+    },
+    {
+      "id": "css-custom-properties",
+      "topicId": "css",
+      "title": "CSS custom properties (variables)",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "`--name: value` declares a custom property; `var(--name, fallback)` reads it. Unlike Sass variables, they're live — change them at runtime (via JS or media queries) and the cascade reflects it. Scoped to the element they're declared on and inherited. Perfect for theming, design tokens, and dynamic values.",
+      "codeSnippet": ":root {\n  --primary: hsl(258 84% 65%);\n  --space: 1rem;\n}\n.btn {\n  background: var(--primary);\n  padding: var(--space) calc(var(--space) * 2);\n}\n\n[data-theme='dark'] { --primary: hsl(258 84% 75%); }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  :root { --bg: #ede9fe; --fg: #4c1d95; --r: 12px; }\n  [data-theme='dark'] { --bg: #312e81; --fg: #ddd6fe; }\n  body { background: var(--bg); color: var(--fg); padding: 24px; font-family: system-ui; }\n  .card { background: var(--fg); color: var(--bg); padding: 16px; border-radius: var(--r); }\n  button { padding: 8px 12px; border-radius: var(--r); }\n</style>\n<button onclick=\"document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? '' : 'dark'\">Toggle theme</button>\n<div class=\"card\" style=\"margin-top:16px\">Card uses CSS variables — instant theme swap.</div>"
+        }
+      },
+      "realWorldUsage": "Design tokens, dark mode, runtime theming, sharing values between CSS and JS via `getComputedStyle`.",
+      "commonMistakes": [
+        "Hard-coding colors in components when a token would have done it.",
+        "Trying to use them in `@media` queries — they don't work in feature queries.",
+        "Treating them like Sass variables — they're computed at runtime; tooling is different."
+      ],
+      "followUps": [
+        {
+          "question": "Can you read CSS variables from JS?",
+          "answer": "Yes: `getComputedStyle(el).getPropertyValue('--name')`. Set with `el.style.setProperty('--name', value)`. Useful for animation libraries that need to interpolate JS values into CSS."
+        },
+        {
+          "question": "Are they inherited?",
+          "answer": "Yes — `--var` defined on `:root` is available everywhere. Redefine on a deeper element to scope it. Combined with `@property` (typed CSS), you can interpolate them in animations."
+        },
+        {
+          "question": "What is `@property`?",
+          "answer": "Defines a typed custom property — gives the browser hints about the type (color, number) so it can animate between values. Without it, `--my-color` is a string and can't be interpolated."
+        }
+      ]
+    },
+    {
+      "id": "css-bem-arch",
+      "topicId": "css",
+      "title": "CSS architecture: BEM, utility, CSS-in-JS",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["architecture"],
+      "answer": "BEM (`.block__element--modifier`): flat, predictable, no nesting battles. Utility-first (Tailwind): compose at the markup level, zero CSS to maintain. CSS-in-JS (Emotion, styled-components, vanilla-extract): co-locate styles with components, dynamic at runtime. Each tradeoff: BEM scales by discipline; utilities scale by convention; CSS-in-JS scales by JS tooling. Modern winner depends on team — Tailwind has the most momentum.",
+      "codeSnippet": "/* BEM */\n.card { ... }\n.card__title { ... }\n.card--featured { ... }\n\n/* Utility */\n<div class=\"flex p-4 rounded-2xl shadow\">\n\n/* CSS-in-JS */\nconst Card = styled.div`\n  padding: ${({ size }) => size === 'lg' ? '2rem' : '1rem'};\n`;",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  /* BEM-style demo */\n  .card { padding: 16px; border-radius: 12px; background: #ede9fe; max-width: 280px; }\n  .card__title { color: #4c1d95; font-weight: 700; }\n  .card__body { color: #5b21b6; margin-top: 4px; }\n  .card--featured { box-shadow: 0 0 0 2px #7c3aed; }\n</style>\n<div class=\"card card--featured\">\n  <div class=\"card__title\">Featured card</div>\n  <div class=\"card__body\">BEM keeps things flat and predictable.</div>\n</div>"
+        }
+      },
+      "realWorldUsage": "Tailwind for new projects under deadline; CSS Modules / vanilla-extract for type-safe co-located styles; BEM for legacy or framework-agnostic codebases.",
+      "commonMistakes": [
+        "Mixing utility classes with deep BEM inheritance — overrides everywhere.",
+        "CSS-in-JS at runtime in performance-critical pages — extra JS, larger bundles.",
+        "Reaching for SCSS for variables and nesting when modern CSS handles both."
+      ],
+      "followUps": [
+        {
+          "question": "Why is Tailwind popular?",
+          "answer": "No naming, no specificity wars, no dead CSS (purged at build). Constraints lead to consistency. Tradeoff: dense classes in markup. Most teams accept it after a week."
+        },
+        {
+          "question": "What's the deal with CSS Modules?",
+          "answer": "Scope CSS class names per file. `import s from './Card.module.css'; <div className={s.card}>`. Compile-time tooling generates unique names. Zero runtime, plays nicely with any framework."
+        },
+        {
+          "question": "What is atomic CSS?",
+          "answer": "Each class does exactly one thing (`.p-4`, `.flex`). Tailwind, Tachyons, Atomic CSS Frameworks. Pro: cacheable, dead-code-free. Con: long class lists in markup."
+        }
+      ]
+    },
+    {
+      "id": "css-floats-legacy",
+      "topicId": "css",
+      "title": "Floats — when to still use them",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 4,
+      "tags": ["legacy"],
+      "answer": "Floats were the layout system before flexbox/grid. Today they're correct for one use: wrapping text around an image (`float: left` on `<img>` inside an article). For everything else — multi-column layouts, holy grail layout — use grid or flex. Float layouts require clearfix hacks and break with dynamic content.",
+      "codeSnippet": "/* The one use that still makes sense */\nimg.illustration {\n  float: left;\n  margin: 0 16px 8px 0;\n  shape-outside: circle(50%);\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 20px; max-width: 480px; }\n  img.thumb { float: left; width: 80px; height: 80px; border-radius: 50%; margin: 0 12px 8px 0; background: #c4b5fd; shape-outside: circle(50%); }\n</style>\n<img class=\"thumb\" alt=\"\" />\n<p>Text flows around the floated image — classic editorial layout that flex/grid still don't solve cleanly. shape-outside lets the wrap follow the circle.</p>"
+        }
+      },
+      "realWorldUsage": "Editorial articles. Magazine-style layouts. Almost nothing else in 2026.",
+      "commonMistakes": [
+        "Using floats for full layouts — outdated, painful.",
+        "Forgetting to clear floats — parent collapses.",
+        "Not knowing `shape-outside` for non-rectangular wraps."
+      ],
+      "followUps": [
+        {
+          "question": "What is clearfix?",
+          "answer": "A pattern (`::after { content: ''; display: block; clear: both; }`) to make a parent contain its floats — otherwise the parent has zero height. Largely obsolete since `display: flex/grid` doesn't have this problem."
+        },
+        {
+          "question": "Why are floats deprecated for layout?",
+          "answer": "They're not technically deprecated, just superseded. Flex/Grid are simpler, more powerful, and don't require clearfix or workarounds. Float was a hack until proper layout APIs arrived."
+        },
+        {
+          "question": "What is `shape-outside`?",
+          "answer": "Defines the shape that text wraps around a floated element. Can use circle, ellipse, polygon, or an image's alpha channel. Lets you do magazine-style wraps."
+        }
+      ]
+    },
+    {
+      "id": "css-perf-rendering",
+      "topicId": "css",
+      "title": "CSS performance and rendering",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["performance"],
+      "answer": "CSS perf has two phases: parsing/matching at load, and painting at runtime. For load: minify, avoid unused styles (build tools purge), inline critical CSS. For runtime: keep paint and layout work minimal — animate `transform`/`opacity`, prefer `content-visibility: auto` for offscreen sections, use `contain` to limit reflow scope. Selectors are right-to-left; deep universal selectors cost more.",
+      "codeSnippet": "section.offscreen {\n  content-visibility: auto;\n  contain-intrinsic-size: 0 500px; /* placeholder size */\n}\n\n.list-item {\n  contain: layout style; /* isolate reflows */\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  .stripe { padding: 12px; background: #ede9fe; margin: 4px 0; border-radius: 8px; }\n  .opt { content-visibility: auto; contain-intrinsic-size: 0 40px; }\n</style>\n<p>1000 stripes — the opt version skips painting offscreen ones.</p>\n<div id=\"app\"></div>\n<script>\n  const app = document.getElementById('app');\n  for (let i = 0; i < 1000; i++) {\n    const d = document.createElement('div');\n    d.className = 'stripe opt';\n    d.textContent = 'Row ' + i;\n    app.appendChild(d);\n  }\n</script>"
+        }
+      },
+      "realWorldUsage": "Long lists, very tall pages, dashboards. `content-visibility: auto` can shave hundreds of ms off render time.",
+      "commonMistakes": [
+        "Animating layout-triggering properties (`width`, `top`) and getting 30fps.",
+        "Loading megabytes of unused CSS — every byte parses and matches.",
+        "Heavy box-shadows on every card — paint cost adds up."
+      ],
+      "followUps": [
+        {
+          "question": "What is `content-visibility`?",
+          "answer": "`content-visibility: auto` tells the browser to skip layout/paint for offscreen sections. Pair with `contain-intrinsic-size` so the scrollbar is still accurate. Massive speedup on long pages."
+        },
+        {
+          "question": "What's the rendering pipeline?",
+          "answer": "Style → layout → paint → composite. Changes to layout properties (`width`, `top`) re-run the whole pipeline. Paint properties (`color`, `background`) skip layout. Composite properties (`transform`, `opacity`) skip both — fastest."
+        },
+        {
+          "question": "How does the browser parse selectors?",
+          "answer": "Right-to-left. `.btn .icon` first finds all `.icon`, then walks up. So very generic right-most selectors are slower. Modern engines optimize aggressively; selector perf rarely matters compared to layout/paint."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/performance/rendering-pipeline"
+    },
+    {
+      "id": "html-semantic-forms",
+      "topicId": "css",
+      "title": "Building accessible forms",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 8,
+      "tags": ["html", "accessibility"],
+      "answer": "Every input needs a `<label>` (`for` + matching `id`, or wrapping). Use the right `type` (`email`, `tel`, `number`, `date`) for keyboards and validation. Group related fields in `<fieldset>` + `<legend>`. Mark required with `required`; announce errors with `aria-describedby` pointing to the message. Native form validation works — only add JS where it doesn't.",
+      "codeSnippet": "<form>\n  <label>\n    Email\n    <input type=\"email\" name=\"email\" required\n           aria-describedby=\"email-error\" />\n  </label>\n  <p id=\"email-error\" role=\"alert\"></p>\n  <button>Submit</button>\n</form>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 24px; }\n  label { display: block; margin: 8px 0 4px; }\n  input { padding: 6px 10px; border: 1px solid #c4b5fd; border-radius: 6px; width: 240px; }\n  input:invalid:not(:placeholder-shown) { border-color: #ef4444; }\n  fieldset { margin-top: 12px; }\n</style>\n<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" placeholder=\"you@example.com\" required>\n  <fieldset>\n    <legend>Plan</legend>\n    <label><input type=\"radio\" name=\"plan\" value=\"free\" checked> Free</label>\n    <label><input type=\"radio\" name=\"plan\" value=\"pro\"> Pro</label>\n  </fieldset>\n  <button style=\"margin-top:12px\">Submit</button>\n</form>"
+        }
+      },
+      "realWorldUsage": "Sign-up, checkout, settings, any form. Accessibility audits, mobile UX, autofill behavior.",
+      "commonMistakes": [
+        "Using `placeholder` as a substitute for `<label>` — disappears on input, often low contrast.",
+        "Custom selects without keyboard support — `<select>` is hard to replicate.",
+        "Validating on every keystroke and screaming errors before the user is done typing."
+      ],
+      "followUps": [
+        {
+          "question": "Why use the right `type` attribute?",
+          "answer": "Mobile keyboards adapt (`email` shows @, `tel` shows numpad), browsers validate format, autofill works, and assistive tech announces the field meaningfully."
+        },
+        {
+          "question": "How to handle complex validation?",
+          "answer": "Native `required`, `pattern`, `min/max` cover a lot. For server-driven or cross-field validation, prevent default submission, run JS, and surface errors via `aria-describedby`. Libraries: react-hook-form + Zod."
+        },
+        {
+          "question": "What's `:placeholder-shown`?",
+          "answer": "Matches inputs while the placeholder is visible (i.e., user hasn't typed). Useful for 'don't show invalid styling until they've started': `input:invalid:not(:placeholder-shown)`."
+        }
+      ]
+    },
+    {
+      "id": "css-logical-properties",
+      "topicId": "css",
+      "title": "Logical properties for i18n",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["i18n"],
+      "answer": "Logical properties replace physical (`left`/`right`) with flow-relative (`inline-start`/`inline-end`/`block-start`/`block-end`). In LTR English, `margin-inline-start` = `margin-left`. In RTL Arabic, it flips to right. Build once, support every direction. `padding-inline`, `margin-block`, `border-inline-end-radius` — all available.",
+      "codeSnippet": ".card {\n  padding-block: 16px;\n  padding-inline: 24px;\n  margin-inline-start: 0;\n  border-inline-start: 3px solid var(--accent);\n}\n\n/* Works in both LTR and RTL */",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 16px; }\n  .card { background: #ede9fe; padding-block: 12px; padding-inline: 16px; border-inline-start: 4px solid #7c3aed; border-radius: 8px; max-width: 320px; }\n</style>\n<div class=\"card\">LTR card</div>\n<div dir=\"rtl\" style=\"margin-top:12px\">\n  <div class=\"card\">RTL card — border flips to the visual start.</div>\n</div>"
+        }
+      },
+      "realWorldUsage": "Any product shipping in Arabic, Hebrew, Persian, Urdu. Increasingly the default for new design systems.",
+      "commonMistakes": [
+        "Mixing physical and logical properties on the same element — order matters; one overrides the other.",
+        "Hard-coding `text-align: left` everywhere — use `start`.",
+        "Forgetting that RTL flips icons too — chevrons need separate handling."
+      ],
+      "followUps": [
+        {
+          "question": "What's `inline` vs `block` in logical?",
+          "answer": "`inline` = the writing direction (horizontal in English, vertical in some Asian scripts). `block` = perpendicular to it. Most layouts in horizontal scripts treat `inline` as left/right and `block` as top/bottom."
+        },
+        {
+          "question": "How does Tailwind handle this?",
+          "answer": "Tailwind v3+ has `ms-*`/`me-*` (inline-start/end) utilities alongside `ml-*`/`mr-*`. New projects with i18n needs default to the logical variants."
+        },
+        {
+          "question": "When NOT to use logical properties?",
+          "answer": "When you genuinely mean physical direction (e.g., aligning to the user's left in a horizontally-mirrored chart). Rare. Default to logical unless there's a clear reason."
+        }
+      ]
+    },
+    {
+      "id": "css-typography",
+      "topicId": "css",
+      "title": "Web typography essentials",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["typography"],
+      "answer": "Load fonts with `font-display: swap` (or `optional`) to avoid invisible text. Use system fonts or `font-display: swap` for fast first paint. Set readable defaults: 16–18px body, 1.5 line-height, 65ch max-width. Use `font-feature-settings` for proper ligatures and numerals. `font-variation-settings` enables variable fonts (one file, infinite weights).",
+      "codeSnippet": "@font-face {\n  font-family: 'Inter';\n  src: url('/inter.woff2') format('woff2-variations');\n  font-weight: 100 900;\n  font-display: swap;\n}\nbody {\n  font-family: Inter, system-ui, sans-serif;\n  line-height: 1.5;\n}\nh1 { font-variation-settings: 'wght' 800; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 65ch; padding: 24px; color: #1f2937; }\n  h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin-bottom: 0.25em; }\n  p { font-size: 1.0625rem; }\n  .num { font-variant-numeric: tabular-nums; font-family: ui-monospace; }\n</style>\n<h1>Typography matters</h1>\n<p>Readable body text uses ~16–18px with 1.4–1.6 line-height. Long lines fatigue the eye — cap at ~65 characters.</p>\n<p class=\"num\">Aligned numerals: 1,234.50 / 9,876.10</p>"
+        }
+      },
+      "realWorldUsage": "Marketing, docs, blogs, anywhere reading matters. Typography is often the single biggest perceived-quality lever.",
+      "commonMistakes": [
+        "No font-display set — invisible text for 3+ seconds (FOIT).",
+        "Body line lengths over ~80 characters — readability drops.",
+        "Loading multiple weight files when a variable font would replace all of them."
+      ],
+      "followUps": [
+        {
+          "question": "What is FOIT vs FOUT?",
+          "answer": "FOIT (Flash of Invisible Text): the browser hides text until the custom font loads. FOUT (Flash of Unstyled Text): it shows fallback first, then swaps. `font-display: swap` opts into FOUT — usually preferable for performance."
+        },
+        {
+          "question": "Why preload critical fonts?",
+          "answer": "`<link rel=\"preload\" as=\"font\" crossorigin>` starts the font download earlier than the CSS chain. Cuts hundreds of ms off Largest Contentful Paint."
+        },
+        {
+          "question": "What are variable fonts?",
+          "answer": "One file that contains all weights/widths/styles as continuous axes. Replaces 6+ static files (Regular, Bold, Italic, etc.). Big bandwidth savings, plus the ability to use intermediate weights (e.g., 530)."
+        }
+      ]
+    },
+    {
+      "id": "css-cascade-layers",
+      "topicId": "css",
+      "title": "@layer cascade layers",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["fundamentals"],
+      "answer": "`@layer reset, base, components, utilities` declares an ordering. Anything in a later layer beats earlier layers regardless of specificity. Unlayered styles win against everything in layers. Lets you import third-party CSS into a layer so its rules can be overridden without specificity hacks.",
+      "codeSnippet": "@layer reset, base, components, utilities;\n\n@layer reset { * { margin: 0; } }\n@layer components { .btn { padding: 8px 12px; } }\n@layer utilities { .btn { padding: 4px !important; } } /* still wins */",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  @layer base, override;\n  @layer base {\n    /* High specificity, but lower layer */\n    body button.fancy.primary { background: tomato; }\n  }\n  @layer override {\n    /* Low specificity, higher layer = wins */\n    button { background: #7c3aed; color: white; padding: 8px 14px; border: 0; border-radius: 8px; }\n  }\n</style>\n<button class=\"fancy primary\">I should be purple, not tomato</button>"
+        }
+      },
+      "realWorldUsage": "Integrating reset.css, Bootstrap, design systems, and your own utilities without specificity wars.",
+      "commonMistakes": [
+        "Unlayered styles overpowering layered ones unintentionally.",
+        "Defining layers in different files without coordinating order.",
+        "Using layers when the cascade alone suffices — they're for managing collisions, not for everything."
+      ],
+      "followUps": [
+        {
+          "question": "How do layers interact with specificity?",
+          "answer": "Layer order trumps specificity. Within a layer, specificity decides. Between unlayered and layered, unlayered wins (highest implicit precedence)."
+        },
+        {
+          "question": "Browser support?",
+          "answer": "All modern evergreen browsers since 2022. Safe to use in production. Fallbacks: just write your CSS normally — older browsers ignore `@layer` declarations and the styles still apply, but ordering may differ."
+        },
+        {
+          "question": "When NOT to use layers?",
+          "answer": "Small projects with no third-party CSS and a single architecture. They add cognitive load. The win is in apps integrating many sources."
+        }
+      ]
+    },
+    {
+      "id": "html-meta-tags",
+      "topicId": "css",
+      "title": "Essential meta tags",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["html", "seo"],
+      "answer": "Required for any modern site: charset, viewport, title, description. SEO: canonical, robots. Social: Open Graph (`og:title`, `og:image`, `og:description`) and Twitter Card. PWA: theme-color, icons, manifest link. The viewport tag is the single most important — without it, mobile devices zoom out the whole page.",
+      "codeSnippet": "<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Page title</title>\n<meta name=\"description\" content=\"Concise summary\">\n\n<meta property=\"og:title\" content=\"…\">\n<meta property=\"og:image\" content=\"https://…/og.png\">\n<link rel=\"canonical\" href=\"https://…\">",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<!-- View source to see meta tags. -->\n<title>Meta tags demo</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"description\" content=\"This page demonstrates HTML meta tags.\">\n<meta property=\"og:title\" content=\"Meta tags demo\">\n<style>body { font-family: system-ui; padding: 24px; }</style>\n<h1>Meta tags demo</h1>\n<p>Open DevTools → Elements to inspect the &lt;head&gt; tags.</p>"
+        }
+      },
+      "realWorldUsage": "Every site. Social previews drive significant CTR; missing or wrong meta tags hurt SEO and shareability.",
+      "commonMistakes": [
+        "No viewport tag — mobile reads tiny.",
+        "OG image not absolute URL — fails to render in previews.",
+        "Description too long (cut off in SERPs) or generic (loses CTR)."
+      ],
+      "followUps": [
+        {
+          "question": "What's `theme-color`?",
+          "answer": "Sets the browser chrome color on supported mobile browsers (Android Chrome, Safari iOS 15+). Make it match your brand. Supports `media` for dark mode: `<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"#000\">`."
+        },
+        {
+          "question": "What is `rel=\"canonical\"`?",
+          "answer": "Tells search engines which URL is the canonical version of duplicate content (e.g., query-string variants, tracking params). Prevents duplicate content penalties and consolidates ranking signals."
+        },
+        {
+          "question": "How big should OG images be?",
+          "answer": "1200×630 (1.91:1) is the safe default. Twitter accepts 2:1 (e.g., 1200×600). Keep under 5MB; PNG/JPG fine, no SVG."
+        }
+      ]
+    },
+    {
+      "id": "css-modern-color",
+      "topicId": "css",
+      "title": "Modern color: oklch, color-mix, relative",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 7,
+      "tags": ["modern", "color"],
+      "answer": "Modern CSS extends color: `oklch(L C H)` is perceptually uniform — equal lightness steps look equally different (unlike HSL). `color-mix(in oklch, var(--a), var(--b) 30%)` mixes two colors with predictable results. Relative color: `oklch(from var(--brand) calc(l + 0.1) c h)` derives a variant. Together, you can build a whole palette from one token.",
+      "codeSnippet": ":root {\n  --brand: oklch(70% 0.2 280);\n  --brand-soft: color-mix(in oklch, var(--brand), white 60%);\n  --brand-hover: oklch(from var(--brand) calc(l - 0.05) c h);\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  :root { --brand: oklch(65% 0.18 280); --soft: color-mix(in oklch, var(--brand), white 70%); }\n  body { font-family: system-ui; padding: 24px; display: flex; gap: 12px; }\n  .chip { width: 80px; height: 80px; border-radius: 12px; display: grid; place-items: center; color: white; font-size: 12px; }\n  .a { background: var(--brand); }\n  .b { background: var(--soft); color: #4c1d95; }\n  .c { background: oklch(50% 0.18 280); }\n</style>\n<div class=\"chip a\">brand</div>\n<div class=\"chip b\">soft mix</div>\n<div class=\"chip c\">darker</div>"
+        }
+      },
+      "realWorldUsage": "Design systems generating semantic colors from a primary token. Accessible contrast computed at runtime.",
+      "commonMistakes": [
+        "Using HSL to interpolate between very different hues — passes through muddy greys.",
+        "Forgetting that oklch chroma changes with hue — clip to displayable gamut.",
+        "Browser support assumptions — most modern (2024+), but check for your audience."
+      ],
+      "followUps": [
+        {
+          "question": "What's wrong with HSL?",
+          "answer": "HSL is perceptually non-uniform — `hsl(60, 100%, 50%)` (yellow) looks much brighter than `hsl(240, 100%, 50%)` (blue) at the same 'lightness'. Animating between them passes through dull mid-greys. OKLCH fixes this."
+        },
+        {
+          "question": "What is `color-mix`?",
+          "answer": "Interpolates between two colors in a specified color space. `color-mix(in oklch, red 30%, blue)` gives 30% red, 70% blue mixed perceptually. Eliminates the need for SASS color functions."
+        },
+        {
+          "question": "When use P3 / wide gamut?",
+          "answer": "Use `color(display-p3 …)` for vibrant colors beyond sRGB. Modern displays (most iPhones, recent Macs, OLED TVs) support it. Provide an sRGB fallback for older monitors."
+        }
+      ]
+    },
+    {
+      "id": "html-img-responsive",
+      "topicId": "css",
+      "title": "Responsive images with srcset",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["html", "performance"],
+      "answer": "`srcset` lists multiple image sources with widths; `sizes` tells the browser the rendered size; the browser picks the best fit. `<picture>` swaps formats (webp/avif) and art direction (different crops at breakpoints). Always set width/height (or CSS aspect-ratio) to reserve layout space and avoid CLS.",
+      "codeSnippet": "<img\n  src=\"hero-800.jpg\"\n  srcset=\"hero-400.jpg 400w, hero-800.jpg 800w, hero-1600.jpg 1600w\"\n  sizes=\"(min-width: 768px) 50vw, 100vw\"\n  width=\"800\" height=\"450\"\n  alt=\"\"\n  loading=\"lazy\">\n\n<picture>\n  <source type=\"image/avif\" srcset=\"hero.avif\">\n  <source type=\"image/webp\" srcset=\"hero.webp\">\n  <img src=\"hero.jpg\" alt=\"\">\n</picture>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 16px; }\n  img { width: 100%; height: auto; border-radius: 12px; }\n</style>\n<p>Resize the preview width to see the browser pick different sources (check DevTools Network → Img).</p>\n<img\n  src=\"https://picsum.photos/seed/responsive-800/800/450\"\n  srcset=\"https://picsum.photos/seed/responsive-400/400/225 400w, https://picsum.photos/seed/responsive-800/800/450 800w, https://picsum.photos/seed/responsive-1600/1600/900 1600w\"\n  sizes=\"(min-width: 768px) 50vw, 100vw\"\n  width=\"800\" height=\"450\"\n  alt=\"placeholder\">"
+        }
+      },
+      "realWorldUsage": "Hero images, blog cards, product photos. Largest CLS and LCP wins on the web.",
+      "commonMistakes": [
+        "Not setting width/height — layout shifts as image loads (terrible CLS).",
+        "Loading hero images lazily — they're above the fold; eager (or `fetchpriority=high`).",
+        "Serving JPEGs at desktop resolution to mobile — wastes bandwidth."
+      ],
+      "followUps": [
+        {
+          "question": "What's `fetchpriority`?",
+          "answer": "`fetchpriority=\"high\"` tells the browser to prioritize this image early (e.g., LCP image). `low` for offscreen non-critical. Improves Core Web Vitals on data-heavy pages."
+        },
+        {
+          "question": "AVIF vs WebP?",
+          "answer": "AVIF compresses ~30% better than WebP at similar quality. Support: all modern browsers. Use `<picture>` with AVIF first, WebP fallback, JPEG/PNG last."
+        },
+        {
+          "question": "What is CLS?",
+          "answer": "Cumulative Layout Shift — one of Core Web Vitals. Score goes up when content jumps around after load. Reserve image space with width/height or `aspect-ratio` to prevent it."
+        }
+      ]
+    },
+    {
+      "id": "css-container-queries",
+      "topicId": "css",
+      "title": "Container queries",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 7,
+      "tags": ["modern", "responsive"],
+      "answer": "`@container` lets a component respond to its container's width, not the viewport. Declare the container with `container-type: inline-size` and a name. Then `@container card (min-width: 400px) { ... }` styles based on `.card`'s rendered width. Components become genuinely self-contained — drop the same card into a sidebar or full-width slot, it adapts.",
+      "codeSnippet": ".card-wrap { container-type: inline-size; container-name: card; }\n\n.card { display: grid; grid-template-columns: 1fr; }\n\n@container card (min-width: 480px) {\n  .card { grid-template-columns: 120px 1fr; }\n}",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 16px; }\n  .narrow, .wide { container-type: inline-size; container-name: card; padding: 12px; background: #f5f3ff; border-radius: 12px; margin-bottom: 12px; }\n  .narrow { width: 200px; }\n  .wide { width: 480px; }\n  .card { display: grid; grid-template-columns: 1fr; gap: 8px; }\n  .card img { width: 100%; height: 80px; background: #c4b5fd; border-radius: 8px; }\n  @container card (min-width: 380px) {\n    .card { grid-template-columns: 120px 1fr; }\n    .card img { height: 100%; }\n  }\n</style>\n<div class=\"narrow\"><div class=\"card\"><img/><div>Narrow container → stacked</div></div></div>\n<div class=\"wide\"><div class=\"card\"><img/><div>Wide container → side by side</div></div></div>"
+        }
+      },
+      "realWorldUsage": "Reusable components that look different in main, sidebar, or modal — without prop-driven layout switches.",
+      "commonMistakes": [
+        "Forgetting `container-type` — `@container` queries silently don't match.",
+        "Using inline-size when block-size matters (less common, but useful for vertical layouts).",
+        "Overusing — viewport media queries are still simpler for page-level breakpoints."
+      ],
+      "followUps": [
+        {
+          "question": "Are container queries supported widely?",
+          "answer": "Yes — Chrome/Edge/Safari/Firefox since 2023. Safe to use. The `cq*` units (`cqw`, `cqi`) also work for sizing things relative to the container."
+        },
+        {
+          "question": "Container queries vs media queries?",
+          "answer": "Media queries respond to the viewport. Container queries respond to a parent's size. Components used in many layouts benefit from container queries; page-level layout still uses media queries."
+        },
+        {
+          "question": "What is `container-type`?",
+          "answer": "Declares an element as a query container. `inline-size` queries width; `size` queries width and height (but requires explicit sizing — usually not what you want). `normal` is the default — no queries."
+        }
+      ]
+    },
+    {
+      "id": "css-anim-perf",
+      "topicId": "css",
+      "title": "Why animate only transform/opacity",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["performance", "animation"],
+      "answer": "The browser pipeline is style → layout → paint → composite. Layout properties (`width`, `top`, `margin`) force the whole pipeline. Paint properties (`color`, `background`) skip layout. Composite properties (`transform`, `opacity`) skip layout AND paint — handled on the GPU compositor thread. Animations on composite properties stay smooth at 60fps; layout animations often jank under load.",
+      "codeSnippet": "/* Smooth — GPU compositor */\n.card { transition: transform .2s ease, opacity .2s ease; }\n.card.hidden { opacity: 0; transform: translateY(8px); }\n\n/* Janky — layout per frame */\n.bad { transition: top .2s ease, width .2s ease; }",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; padding: 24px; display: flex; gap: 16px; }\n  .box { width: 80px; height: 80px; background: #7c3aed; border-radius: 8px; transition: transform .3s ease; }\n  .box:hover { transform: scale(1.4) rotate(15deg); }\n</style>\n<div class=\"box\"></div>\n<p>Hover the box — transform stays at 60fps on the compositor.</p>"
+        }
+      },
+      "realWorldUsage": "Every interactive UI. The diff between 60fps and 30fps on mobile is huge for perceived quality.",
+      "commonMistakes": [
+        "Animating `height: 0 → auto` — impossible directly; use FLIP or measure with JS.",
+        "Adding `transform` for a tiny effect and breaking a position:fixed child (transform creates a new containing block).",
+        "Forgetting `will-change` only earns its keep on a known-soon animation; misuse hurts."
+      ],
+      "followUps": [
+        {
+          "question": "How to animate height from 0 to auto?",
+          "answer": "Modern: `interpolate-size: allow-keywords` + `transition: height .3s` works in newest browsers. Otherwise: animate `max-height` to a known bound, or use FLIP / `grid-template-rows: 0fr → 1fr` tricks."
+        },
+        {
+          "question": "What is the FLIP technique?",
+          "answer": "First, Last, Invert, Play. Measure start and end positions, apply an inverse transform to make it visually still at 'start', then animate the transform to identity. Smoothly animates layout changes via transform."
+        },
+        {
+          "question": "What's the role of `requestAnimationFrame`?",
+          "answer": "Synchronizes JS-driven animation with paint. Browsers run `rAF` callbacks before the next paint (~16ms at 60Hz). Use it for canvas, custom animations, or measuring layout once per frame."
+        }
+      ]
+    }
+  ]
+}

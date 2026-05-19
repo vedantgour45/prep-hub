@@ -1,0 +1,402 @@
+{
+  "id": "accessibility",
+  "title": "Accessibility",
+  "icon": "eye",
+  "description": "WCAG, ARIA, keyboard navigation, screen readers — building UIs everyone can use.",
+  "color": "from-indigo-400 to-indigo-600",
+  "accent": "indigo",
+  "defaultPlayground": "html",
+  "questions": [
+    {
+      "id": "a11y-semantic-html",
+      "topicId": "accessibility",
+      "title": "Why semantic HTML matters for accessibility",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "Native HTML elements come with built-in accessibility: keyboard handling, focus management, screen-reader announcements, browser shortcuts. `<button>` is focusable, fires on Enter/Space, announces its role. A `<div onclick>` is none of those without manual ARIA + tabindex + key handling. Rule one of ARIA: don't use ARIA if a semantic element exists.",
+      "codeSnippet": "<!-- Good -->\n<button onClick={save}>Save</button>\n\n<!-- Bad — broken for keyboard, screen readers -->\n<div onClick={save}>Save</div>\n\n<!-- If you must use a div: -->\n<div role=\"button\" tabIndex={0} onClick={save}\n     onKeyDown={e => (e.key==='Enter'||e.key===' ') && save()}>Save</div>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>body{font-family:system-ui;padding:24px}</style>\n<button onclick=\"alert('button')\">Try Tab + Enter on me</button>\n<div onclick=\"alert('div')\" style=\"padding:6px 12px;background:#ddd;display:inline-block;margin-left:8px\">div with onclick</div>\n<p style=\"color:#666\">Tabbing skips the div. Screen readers don't announce its role.</p>"
+        }
+      },
+      "realWorldUsage": "Every interactive element. Audits, WCAG compliance, lawsuits over inaccessible apps.",
+      "commonMistakes": [
+        "`<a href=\"#\" onclick>` for buttons — link semantics, button behavior, confusion.",
+        "Missing `<label>` for inputs.",
+        "Nesting interactive elements (button inside link)."
+      ],
+      "followUps": [
+        {
+          "question": "What landmarks should every page have?",
+          "answer": "`<header>`, `<nav>`, `<main>`, `<footer>`. Optional: `<aside>`, `<section>` with heading. Screen reader users jump between them with shortcuts."
+        },
+        {
+          "question": "How do I make a custom widget accessible?",
+          "answer": "WAI-ARIA Authoring Practices Guide (APG) gives the patterns: combobox, listbox, tabs, modal. Follow them — don't invent. Or use a headless library (Radix, React Aria, Headless UI)."
+        },
+        {
+          "question": "Lighthouse a11y score sufficient?",
+          "answer": "It's a floor, not a ceiling. Lighthouse catches structural issues. Manual testing with NVDA/VoiceOver + keyboard reveals issues no automated tool catches."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/html/accessibility"
+    },
+    {
+      "id": "a11y-keyboard-nav",
+      "topicId": "accessibility",
+      "title": "Keyboard navigation essentials",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 6,
+      "tags": ["keyboard"],
+      "answer": "Every interactive control must be reachable and operable by keyboard. Tab moves forward through focusable elements; Shift+Tab back. Enter activates links/buttons; Space activates buttons; arrow keys move within composite widgets (menus, radios, tabs). `tabIndex=0` adds elements to tab order; `tabIndex=-1` makes focusable programmatically but not via tab. Show a visible focus ring always — `:focus-visible` is the modern way.",
+      "codeSnippet": "/* Custom focus ring */\nbutton:focus-visible {\n  outline: 2px solid #7c3aed;\n  outline-offset: 2px;\n}\n\n/* Hide for mouse, show for keyboard */\nbutton:focus:not(:focus-visible) {\n  outline: none;\n}",
+      "realWorldUsage": "Modal dialogs, dropdowns, custom selects, data tables, forms. Power users navigate everything by keyboard.",
+      "commonMistakes": [
+        "Removing focus outlines without replacement — keyboard users see nothing.",
+        "Trapping focus inside a modal but forgetting to return it on close.",
+        "tabIndex=1,2,3 to control order — fragile; restructure the DOM instead."
+      ],
+      "followUps": [
+        {
+          "question": "What is focus trap?",
+          "answer": "Containing focus within a modal so Tab doesn't leak to the background. Implement by intercepting Tab on the first/last focusable element. Libraries (focus-trap-react) handle edge cases."
+        },
+        {
+          "question": "When use tabIndex=-1?",
+          "answer": "When you need to focus programmatically (e.g., open a modal and call `dialog.focus()`) but don't want it in the normal tab order. Common on container divs that announce content but aren't interactive."
+        },
+        {
+          "question": "Skip-to-content link?",
+          "answer": "An anchor at the top of the page jumping to `#main`. Lets keyboard users skip the nav without tabbing through every link. Hidden until focused."
+        }
+      ]
+    },
+    {
+      "id": "a11y-aria-roles",
+      "topicId": "accessibility",
+      "title": "ARIA roles, states, and properties",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["aria"],
+      "answer": "ARIA adds semantics where HTML can't. Three kinds: roles (`role=\"tablist\"`), states (`aria-expanded`, `aria-selected`), properties (`aria-label`, `aria-describedby`). Use only when no semantic HTML works. ARIA WITHOUT proper behavior (keyboard, focus management) is worse than no ARIA. Five rules: no ARIA > bad ARIA; don't change native semantics; all interactive ARIA must be keyboard-accessible; don't hide focusable elements; everything interactive needs an accessible name.",
+      "codeSnippet": "<div role=\"tablist\">\n  <button role=\"tab\" aria-selected=\"true\" aria-controls=\"panel-1\" id=\"tab-1\">Tab 1</button>\n  <button role=\"tab\" aria-selected=\"false\" aria-controls=\"panel-2\" id=\"tab-2\" tabindex=\"-1\">Tab 2</button>\n</div>\n<div role=\"tabpanel\" id=\"panel-1\" aria-labelledby=\"tab-1\">…</div>",
+      "realWorldUsage": "Tabs, comboboxes, modals, toasts, custom selects. Anywhere HTML can't express the widget's role.",
+      "commonMistakes": [
+        "`role=\"button\"` on a real `<button>` — redundant or breaks native semantics.",
+        "`aria-label` that duplicates visible text — repeated in screen readers.",
+        "Forgetting to update aria-expanded when the menu opens/closes."
+      ],
+      "followUps": [
+        {
+          "question": "aria-label vs aria-labelledby?",
+          "answer": "`aria-label`: inline string. `aria-labelledby`: reference IDs of visible text. Prefer labelledby when a visible label exists; aria-label when only icon."
+        },
+        {
+          "question": "What is aria-live?",
+          "answer": "Region that announces changes. `polite` (waits for pause), `assertive` (interrupts). Use for status messages, error toasts. Empty containers don't announce — content must change."
+        },
+        {
+          "question": "Hidden vs visually-hidden?",
+          "answer": "`hidden` / `display: none` / `aria-hidden=\"true\"` removes from both visual and a11y tree. Visually-hidden CSS class keeps it in a11y but hides visually — for screen-reader-only labels."
+        }
+      ]
+    },
+    {
+      "id": "a11y-color-contrast",
+      "topicId": "accessibility",
+      "title": "Color contrast requirements",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["color"],
+      "answer": "WCAG AA: text needs 4.5:1 contrast (3:1 for large text — 18pt+ or 14pt+ bold). UI components (icons, borders that convey info) need 3:1. AAA is 7:1 — usually too strict for design. Tools: browser DevTools color picker, axe DevTools, Stark, contrast-ratio CLI. Don't use color as the only signal — pair with icon, text, pattern.",
+      "codeSnippet": "/* Failing AA */\n.subtle { color: #aaa; background: #fff; } /* 2.85:1 — fail */\n\n/* Passing AA */\n.subtle-ok { color: #595959; background: #fff; } /* 7.06:1 */",
+      "realWorldUsage": "Brand reviews, design system audits, color picker plugins. Many marketing sites fail even baseline contrast.",
+      "commonMistakes": [
+        "Light gray placeholder text — usually <3:1.",
+        "Disabled buttons that look like enabled ones — bad UX and a11y.",
+        "Red error text on white — borderline; pair with icon."
+      ],
+      "followUps": [
+        {
+          "question": "Why is contrast harder in dark mode?",
+          "answer": "Pure black + pure white is harsh (1:21). Designers reach for grays; some end up under 4.5:1. Use #fff on #18181b or similar dark gray — passes AA."
+        },
+        {
+          "question": "What is APCA?",
+          "answer": "Advanced Perceptual Contrast Algorithm — proposed WCAG 3 metric. Perceptually accurate where WCAG 2 was simplistic. Not yet required, but tools like Stark support it."
+        },
+        {
+          "question": "How to handle brand colors that fail?",
+          "answer": "Use them only for non-text elements (backgrounds, accents). Pair text with sufficient contrast variants. Don't compromise on text."
+        }
+      ]
+    },
+    {
+      "id": "a11y-forms",
+      "topicId": "accessibility",
+      "title": "Accessible forms",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["forms"],
+      "answer": "Every input needs a programmatic label (`<label for>` or wrapping). Errors should be associated via `aria-describedby` and announced (live region or focus management). Required fields: `required` + visual indicator + aria-required. Group radio/checkbox sets in `<fieldset><legend>`. Use the right `type` (`email`, `tel`, `date`) for keyboards and built-in validation.",
+      "codeSnippet": "<form>\n  <label for=\"email\">Email <abbr title=\"required\">*</abbr></label>\n  <input id=\"email\" type=\"email\" required\n    aria-describedby=\"email-err email-help\"\n    aria-invalid={!!error} />\n  <p id=\"email-help\">We never share your email.</p>\n  {error && <p id=\"email-err\" role=\"alert\">{error}</p>}\n</form>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>body{font-family:system-ui;padding:20px}label{display:block;margin-top:8px}input{padding:6px;border:1px solid #c4b5fd;border-radius:4px}.err{color:#dc2626}</style>\n<form id=f>\n  <label for=e>Email</label>\n  <input id=e type=email required aria-describedby=\"err\" />\n  <p id=err class=err role=alert></p>\n  <button>Submit</button>\n</form>\n<script>\n  const f = document.getElementById('f');\n  f.addEventListener('submit', e => {\n    e.preventDefault();\n    const e1 = document.getElementById('e');\n    const err = document.getElementById('err');\n    if (!e1.validity.valid) {\n      err.textContent = 'Please enter a valid email.';\n      e1.focus();\n    } else err.textContent = '';\n  });\n</script>"
+        }
+      },
+      "realWorldUsage": "Sign-up, checkout, search — every form. Failed accessibility on forms blocks the conversion path.",
+      "commonMistakes": [
+        "Placeholder as label — disappears on input, low contrast.",
+        "Errors announced visually only — screen reader users miss them.",
+        "Focus stays on submit button after failed validation — should move to the first invalid field."
+      ],
+      "followUps": [
+        {
+          "question": "How to announce errors?",
+          "answer": "`role=\"alert\"` or `aria-live=\"polite\"` on the message container. Screen reader announces when content changes. Also move focus to the first error field."
+        },
+        {
+          "question": "When is autocomplete required?",
+          "answer": "WCAG 2.1 requires `autocomplete` attributes on fields collecting personal info (name, email, address). Helps users with cognitive disabilities and password managers."
+        },
+        {
+          "question": "Custom selects vs native?",
+          "answer": "Native `<select>` is fully accessible. Custom selects (Combobox) require implementing the WAI-ARIA combobox pattern — significant work. Use libraries (React Aria, Radix) when possible."
+        }
+      ]
+    },
+    {
+      "id": "a11y-images",
+      "topicId": "accessibility",
+      "title": "Alt text and decorative images",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["images"],
+      "answer": "Every `<img>` needs `alt`. Informative: describe content/function. Decorative (purely visual): empty `alt=\"\"` so screen readers skip it (not missing — that's an error). Complex images (charts): brief alt + longer description elsewhere. SVG: `role=\"img\"` + `aria-label`. Icons inside buttons: button needs an accessible name; icon itself can be `aria-hidden`.",
+      "codeSnippet": "<!-- Informative -->\n<img src=\"/team.jpg\" alt=\"Five engineers smiling around a laptop\" />\n\n<!-- Decorative -->\n<img src=\"/divider.svg\" alt=\"\" />\n\n<!-- Icon button -->\n<button aria-label=\"Close\">\n  <svg aria-hidden=\"true\">…</svg>\n</button>",
+      "realWorldUsage": "Marketing pages, product photos, icons everywhere. Screen reader users skip walls of \"image\" announcements when decorative images are properly empty-alt.",
+      "commonMistakes": [
+        "Missing alt entirely — screen reader reads the filename or 'image'.",
+        "Verbose alts that repeat surrounding text.",
+        "alt=\"image of …\" — screen reader already announces it's an image."
+      ],
+      "followUps": [
+        {
+          "question": "When to use figcaption?",
+          "answer": "Inside `<figure>` for a caption visible to everyone. Alt is for screen readers; figcaption is for all. They can complement each other."
+        },
+        {
+          "question": "How to describe data charts?",
+          "answer": "Short alt summarizing the trend. Detailed description via `aria-describedby` or visible text. Or skip alt and use a data table as the accessible equivalent."
+        },
+        {
+          "question": "What about background-image?",
+          "answer": "CSS images are decorative by default — not announced. If meaningful, switch to `<img>` with alt. Or add an `<img>` with the same source for screen readers and `aria-hidden` for visual."
+        }
+      ]
+    },
+    {
+      "id": "a11y-screen-reader-test",
+      "topicId": "accessibility",
+      "title": "Testing with screen readers",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["testing"],
+      "answer": "Automated tools (axe, Lighthouse) catch ~30-50% of issues. The rest require manual testing. On macOS: VoiceOver (Cmd+F5). Windows: NVDA (free) or JAWS. Mobile: TalkBack (Android), VoiceOver (iOS). Test the major flows by keyboard + screen reader — sign up, search, checkout. Real users in research are the gold standard.",
+      "codeSnippet": "// In code review, ask:\n// 1. Can I do this with keyboard only?\n// 2. Does the screen reader announce state changes?\n// 3. Is focus management sensible after dialog open/close?\n// 4. Are dynamic regions (live, alert) announcing?",
+      "realWorldUsage": "Quarterly a11y audits, pre-launch testing, addressing user reports. The closer you can get to real assistive-tech users, the better the product.",
+      "commonMistakes": [
+        "Testing only with NVDA on Chrome — different SR/browser combos vary.",
+        "Stopping at automated tools — they miss interactive UX issues.",
+        "No focus testing on mobile (different gestures with TalkBack/VoiceOver)."
+      ],
+      "followUps": [
+        {
+          "question": "Best beginner screen reader?",
+          "answer": "NVDA (free, Windows, ~75% of SR users). VoiceOver (built into Mac) for cross-platform testing. Start by enabling, navigating with arrow keys, and reading your own site."
+        },
+        {
+          "question": "Accessibility tree?",
+          "answer": "DevTools 'Accessibility' panel shows the tree screen readers see. Surfaces missing labels, wrong roles, hidden elements. Inspect every interactive component this way."
+        },
+        {
+          "question": "Continuous a11y testing?",
+          "answer": "axe-core in CI (axe-playwright, jest-axe). Catches regressions on PRs. Doesn't replace manual but stops the worst from shipping."
+        }
+      ]
+    },
+    {
+      "id": "a11y-focus-management",
+      "topicId": "accessibility",
+      "title": "Focus management in SPAs",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["spa", "focus"],
+      "answer": "Single-page apps need to manage focus explicitly. On route change, focus the new page heading (so screen readers announce it). On modal open, focus first interactive element; on close, return to the trigger. On error, focus the error message or first invalid field. Without this, users land in the wrong place after every interaction.",
+      "codeSnippet": "useEffect(() => {\n  // On route change, focus the page heading\n  headingRef.current?.focus();\n}, [pathname]);\n\n// Heading must have tabIndex=-1 to be focusable programmatically\n<h1 ref={headingRef} tabIndex={-1}>{title}</h1>",
+      "realWorldUsage": "Every React/Vue/Svelte SPA. The default browser behavior (focus stays where it was) is wrong for client routing.",
+      "commonMistakes": [
+        "No focus shift on route change — keyboard users disoriented.",
+        "Modal traps focus but doesn't restore it on close.",
+        "Auto-focusing a form field on page load — overrides user intent."
+      ],
+      "followUps": [
+        {
+          "question": "Where to focus on a new page?",
+          "answer": "Most common: the main heading (h1). Skip-to-content links also help. Some prefer a hidden 'live region' that announces page changes without moving focus."
+        },
+        {
+          "question": "What is `autoFocus`?",
+          "answer": "Browser focuses on mount. Use sparingly — only when the user clearly expects it (search input on a search page, first field on a modal form)."
+        },
+        {
+          "question": "Focus restoration after dialog?",
+          "answer": "Store the element that opened the dialog; on close, call `.focus()` on it. Libraries (Radix, Headless UI) handle this automatically."
+        }
+      ]
+    },
+    {
+      "id": "a11y-skip-link",
+      "topicId": "accessibility",
+      "title": "Skip-to-content link",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 3,
+      "tags": ["keyboard"],
+      "answer": "A link at the very top of the page jumping to `#main`. Hidden visually until focused. Lets keyboard users skip the nav (which can be 30+ tab stops on big sites). WCAG requires a 'bypass blocks' mechanism — a skip link is the easiest way.",
+      "codeSnippet": "<a href=\"#main\" class=\"skip-link\">Skip to content</a>\n<nav>…</nav>\n<main id=\"main\" tabindex=\"-1\">…</main>\n\n<style>\n  .skip-link {\n    position: absolute;\n    left: -9999px;\n  }\n  .skip-link:focus {\n    left: 0; top: 0;\n    padding: 8px;\n    background: #fff;\n  }\n</style>",
+      "playground": {
+        "language": "html",
+        "files": {
+          "/index.html": "<style>\n  body { font-family: system-ui; margin: 0; }\n  .skip { position: absolute; left: -9999px; }\n  .skip:focus { left: 8px; top: 8px; background: #7c3aed; color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 10; }\n  nav a { display: inline-block; padding: 8px 12px; }\n  main { padding: 24px; }\n</style>\n<a href=\"#main\" class=\"skip\">Skip to content</a>\n<nav><a>One</a><a>Two</a><a>Three</a></nav>\n<main id=\"main\" tabindex=\"-1\"><h1>Main content</h1><p>Press Tab from address bar — the skip link appears first.</p></main>"
+        }
+      },
+      "realWorldUsage": "Every site with significant nav. Government sites, large e-commerce, anywhere keyboard accessibility is audited.",
+      "commonMistakes": [
+        "Skip link present but `#main` doesn't exist or isn't focusable.",
+        "Hidden with `display: none` — not in tab order, doesn't work.",
+        "Skip link visible at all times — distracts unless styled tastefully."
+      ],
+      "followUps": [
+        {
+          "question": "Why tabindex=-1 on `<main>`?",
+          "answer": "So focusing it via the skip link works. Otherwise focus jumps but isn't visibly placed, and screen reader might not announce the content."
+        },
+        {
+          "question": "Are multiple skip links useful?",
+          "answer": "Yes for sites with sidebars + main + comments — 'skip to comments', 'skip to navigation', etc. Don't overdo; 2-3 is usually plenty."
+        },
+        {
+          "question": "What if I have multiple navs?",
+          "answer": "Label each: `<nav aria-label=\"Primary\">`, `<nav aria-label=\"Footer\">`. Screen readers announce labels distinctly."
+        }
+      ]
+    },
+    {
+      "id": "a11y-motion",
+      "topicId": "accessibility",
+      "title": "Respecting prefers-reduced-motion",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 4,
+      "tags": ["motion"],
+      "answer": "Some users have vestibular disorders or motion sensitivity. The OS lets them request reduced motion; check via `@media (prefers-reduced-motion: reduce)` in CSS or `window.matchMedia` in JS. Don't disable all animation — keep functional ones (loading spinners) but remove decorative parallax, big slides, autoplay video.",
+      "codeSnippet": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}\n\n// JS\nconst reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
+      "realWorldUsage": "Hero sections with autoplay backgrounds, page transitions, scroll-triggered animations, anywhere big motion is decorative.",
+      "commonMistakes": [
+        "Disabling all animation — loses functional feedback.",
+        "Forgetting smooth scroll — many users prefer instant.",
+        "Decorative video autoplay with no way to pause."
+      ],
+      "followUps": [
+        {
+          "question": "What about prefers-color-scheme?",
+          "answer": "Detects OS dark mode preference. Pair with explicit toggle so users can override per-site. Default to system, remember choice."
+        },
+        {
+          "question": "prefers-contrast?",
+          "answer": "Detects OS high-contrast mode. Increase border weights, remove subtle backgrounds. Available in modern browsers."
+        },
+        {
+          "question": "prefers-reduced-data?",
+          "answer": "Browser hint for users on metered connections. Less widely adopted; some images/videos can be skipped or low-res when set."
+        }
+      ]
+    },
+    {
+      "id": "a11y-wcag-levels",
+      "topicId": "accessibility",
+      "title": "WCAG levels and what they mean",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["standards"],
+      "answer": "WCAG (Web Content Accessibility Guidelines) has three levels. A: basics (no flashing, alt text). AA: industry standard (contrast, keyboard, captions) — most laws (US ADA, EU EN 301 549) require this. AAA: highest, often impractical for full sites. WCAG 2.1 added mobile/touch criteria. WCAG 2.2 (2023) added focus appearance and target size. WCAG 3 is in draft.",
+      "codeSnippet": "// Key AA criteria checklist:\n// - 4.5:1 text contrast (3:1 large text)\n// - All functionality keyboard-accessible\n// - Form fields labeled\n// - Errors clearly identified and described\n// - Resize text 200% without loss of content\n// - No keyboard traps\n// - Focus visible\n// - Captions for video\n// - No content flashes more than 3x/sec",
+      "realWorldUsage": "Compliance, procurement (governments mandate AA), VPATs for enterprise sales, audits.",
+      "commonMistakes": [
+        "Confusing 'compliance' with 'usable' — meeting WCAG isn't the full story.",
+        "Targeting only AAA — friction without benefit.",
+        "Ignoring AAA for situations where it's free (e.g., 7:1 contrast on body text)."
+      ],
+      "followUps": [
+        {
+          "question": "What is a VPAT?",
+          "answer": "Voluntary Product Accessibility Template — a document mapping your product against WCAG criteria. Required for selling to US government, increasingly enterprise. Provided as 'we conform/partially conform/don't conform' per criterion."
+        },
+        {
+          "question": "WCAG 2.2 new criteria?",
+          "answer": "Target size 24x24px minimum, focus not obscured, drag movements have alternative, accessible authentication (no cognitive function tests like CAPTCHAs), consistent help, redundant entry."
+        },
+        {
+          "question": "Is JS allowed under WCAG?",
+          "answer": "Yes — WCAG is functional, not technological. JS-heavy SPAs can be fully accessible if you handle focus, ARIA, and progressive enhancement correctly."
+        }
+      ]
+    },
+    {
+      "id": "a11y-live-regions",
+      "topicId": "accessibility",
+      "title": "Live regions for dynamic updates",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["aria"],
+      "answer": "Updates to the page that happen without focus moving (toasts, search-as-you-type results, chat messages) need to be announced. `aria-live=\"polite\"` waits for the user to pause; `assertive` interrupts. Use `role=\"status\"` (polite) or `role=\"alert\"` (assertive) for shortcuts. The live region must exist on initial page load — adding it dynamically doesn't reliably trigger announcements.",
+      "codeSnippet": "<!-- For status messages -->\n<div role=\"status\" aria-live=\"polite\">\n  {savedAt && `Saved at ${savedAt}`}\n</div>\n\n<!-- For errors -->\n<div role=\"alert\">\n  {error && error.message}\n</div>",
+      "realWorldUsage": "Toast notifications, form validation, chat apps, search results.",
+      "commonMistakes": [
+        "Using assertive for non-critical updates — interrupts the user constantly.",
+        "Live region added to the DOM after the change — many screen readers miss it.",
+        "Big chunks of content in live regions — announced word for word, annoying."
+      ],
+      "followUps": [
+        {
+          "question": "role=alert vs aria-live=assertive?",
+          "answer": "`role=\"alert\"` is shorthand for `aria-live=\"assertive\" aria-atomic=\"true\"`. Use it for error-style interrupts. Both behave similarly in practice."
+        },
+        {
+          "question": "Why isn't my live region announced?",
+          "answer": "Common causes: created dynamically (must exist on load); text changed but reference didn't (replace content, not the element); browser/SR combo quirk. Test across browsers + readers."
+        },
+        {
+          "question": "aria-busy?",
+          "answer": "Tells assistive tech the region is updating; defers announcements until busy=false. Useful for batched updates so SR doesn't read partial states."
+        }
+      ]
+    }
+  ]
+}

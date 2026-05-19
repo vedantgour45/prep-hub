@@ -1,0 +1,983 @@
+{
+  "id": "javascript",
+  "title": "JavaScript",
+  "icon": "code-2",
+  "description": "Closures, the event loop, prototypes, async — the language under React's surface.",
+  "color": "from-amber-400 to-amber-600",
+  "accent": "amber",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "js-closures",
+      "topicId": "javascript",
+      "title": "What is a closure?",
+      "difficulty": "Easy",
+      "frequency": 5,
+      "timeToComplete": 6,
+      "tags": ["fundamentals"],
+      "answer": "A closure is a function bundled with references to its surrounding lexical scope. When a function is created, it captures the variables in scope at that moment; those captures stay alive as long as the function does, even after the outer function returns. Closures power module patterns, currying, callbacks that remember state, and React hooks (which capture state by closure each render).",
+      "codeSnippet": "function makeCounter() {\n  let count = 0;                 // captured\n  return () => ++count;          // closure over count\n}\nconst inc = makeCounter();\ninc(); // 1\ninc(); // 2",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "function makeCounter(start = 0) {\n  let count = start;\n  return {\n    inc: () => ++count,\n    dec: () => --count,\n    get: () => count,\n  };\n}\n\nconst c = makeCounter(10);\nconsole.log(c.inc()); // 11\nconsole.log(c.inc()); // 12\nconsole.log(c.dec()); // 11\nconsole.log(c.get()); // 11\n"
+        }
+      },
+      "realWorldUsage": "Module privacy (only expose what the closure returns), event handlers that remember setup state, partial application, React hooks under the hood.",
+      "commonMistakes": [
+        "Capturing loop variables with `var` — all callbacks share the same binding. Use `let` (block-scoped).",
+        "Holding large objects in a closure when not needed — memory leak.",
+        "Stale closures: a callback captured 5 renders ago still sees old props/state."
+      ],
+      "followUps": [
+        {
+          "question": "Closure pitfall in loops?",
+          "answer": "`for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))` logs 3,3,3 — all share one `i`. With `let`, each iteration creates a new binding: 0,1,2."
+        },
+        {
+          "question": "Are closures memory leaks?",
+          "answer": "Only if you hold references unnecessarily. A closure keeps captured vars alive — if those vars are huge or contain DOM nodes you're done with, the GC can't reclaim them."
+        },
+        {
+          "question": "How do React hooks use closures?",
+          "answer": "Each render's function captures the current state/props by closure. That's why an effect's deps array matters — old closures see old values until React reruns and creates a new one."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/closures"
+    },
+    {
+      "id": "js-event-loop",
+      "topicId": "javascript",
+      "title": "The event loop",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 10,
+      "tags": ["async", "fundamentals"],
+      "answer": "JS runs on a single thread with a queue model. The call stack runs synchronous code. The microtask queue (promises, queueMicrotask) drains AFTER each task, before painting. The macrotask queue (setTimeout, message events, I/O callbacks) runs one task per loop iteration. The event loop pulls one macrotask, runs to completion, drains all microtasks, then renders if needed.",
+      "codeSnippet": "console.log('1');\nsetTimeout(() => console.log('4'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('2');\n// Order: 1, 2, 3, 4",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "console.log('A: sync');\n\nsetTimeout(() => console.log('D: macrotask'), 0);\n\nPromise.resolve().then(() => {\n  console.log('C: microtask 1');\n  return Promise.resolve();\n}).then(() => console.log('C: microtask 2'));\n\nqueueMicrotask(() => console.log('B: microtask 0'));\n\nconsole.log('A: sync end');\n"
+        }
+      },
+      "realWorldUsage": "Reasoning about race conditions, async ordering bugs, why a Promise.then runs before a setTimeout(0).",
+      "commonMistakes": [
+        "Believing setTimeout(0) runs 'immediately' — it waits for the current task + all microtasks first.",
+        "Starving the macrotask queue by chaining microtasks (recursive Promise.then) — UI freezes.",
+        "Mixing await inside loops and being surprised at sequential (not parallel) execution."
+      ],
+      "followUps": [
+        {
+          "question": "Microtask vs macrotask?",
+          "answer": "Microtasks: promise reactions, queueMicrotask, MutationObserver. Run to completion between tasks. Macrotasks: setTimeout, setInterval, I/O, UI events. One per loop iteration. Microtasks always drain first."
+        },
+        {
+          "question": "Why can a Promise.then block the UI?",
+          "answer": "Each .then is a microtask; they all drain before the browser paints. A long microtask chain delays rendering. Yield to a macrotask (setTimeout) periodically if you have many."
+        },
+        {
+          "question": "What is `queueMicrotask`?",
+          "answer": "Direct API to queue a microtask without creating a Promise. Slightly cheaper than `Promise.resolve().then(fn)`. Same scheduling characteristics."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/event-loop"
+    },
+    {
+      "id": "js-hoisting",
+      "topicId": "javascript",
+      "title": "Hoisting",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "JS moves declarations to the top of their scope. `var` is hoisted and initialized to undefined. `let`/`const` are hoisted but in a 'temporal dead zone' — accessing them before declaration throws. Function declarations are fully hoisted (callable above). Function expressions and arrow functions are not.",
+      "codeSnippet": "console.log(x); // undefined (var hoisted, init'd later)\nvar x = 1;\n\nconsole.log(y); // ReferenceError — TDZ\nlet y = 2;\n\nfoo(); // works\nfunction foo() {}\n\nbar(); // TypeError — bar is undefined\nvar bar = function() {};",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "greet();\nfunction greet() { console.log('hi'); }\n\nconsole.log('a =', typeof a);\nvar a = 5;\n\ntry { console.log(b); } catch (e) { console.log('TDZ:', e.message); }\nlet b = 10;\n"
+        }
+      },
+      "realWorldUsage": "Understanding why an unset `var` is undefined vs `let` throwing, why function declarations work above their usage, why circular imports sometimes evaluate to undefined.",
+      "commonMistakes": [
+        "Relying on `var` hoisting to write 'declaration after use' — unreadable.",
+        "Assuming `let`/`const` behave like `var` — they don't; TDZ is real.",
+        "Function expressions being used like declarations — they're not hoisted."
+      ],
+      "followUps": [
+        {
+          "question": "What's the Temporal Dead Zone?",
+          "answer": "The window between entering a `let`/`const`'s scope and its actual declaration line. Accessing the variable in that window throws ReferenceError. Designed to catch typos and ordering bugs."
+        },
+        {
+          "question": "Class declarations hoisted?",
+          "answer": "Declared but in TDZ — like `let`. Accessing a class before its `class` line throws."
+        },
+        {
+          "question": "Hoisting in modules?",
+          "answer": "Module imports are hoisted to the top of the module. The actual binding initialization happens when the imported module evaluates — circular dependencies can yield undefined exports until both are done."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/hoisting"
+    },
+    {
+      "id": "js-prototype",
+      "topicId": "javascript",
+      "title": "Prototype chain",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["fundamentals"],
+      "answer": "Every JS object has a hidden link `[[Prototype]]` to another object. When you access a property, the engine walks up the chain until it finds it (or hits null). `Object.create(proto)` creates an object with that prototype. Class syntax is sugar over prototypes — `class Dog extends Animal` sets `Dog.prototype`'s prototype to `Animal.prototype`.",
+      "codeSnippet": "const animal = { speak() { console.log(this.name + ' speaks'); } };\nconst dog = Object.create(animal);\ndog.name = 'Rex';\ndog.speak(); // Rex speaks\n\nObject.getPrototypeOf(dog) === animal; // true",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "class Animal {\n  constructor(name) { this.name = name; }\n  speak() { return this.name + ' makes a noise'; }\n}\nclass Dog extends Animal {\n  speak() { return this.name + ' barks'; }\n}\n\nconst d = new Dog('Rex');\nconsole.log(d.speak());\nconsole.log(d instanceof Dog);\nconsole.log(d instanceof Animal);\n"
+        }
+      },
+      "realWorldUsage": "Class hierarchies, `instanceof` checks, method sharing across instances without per-instance copies, polyfills patching prototypes.",
+      "commonMistakes": [
+        "Mutating built-in prototypes — breaks compatibility with libraries.",
+        "Using `__proto__` directly instead of `Object.getPrototypeOf`/`Object.setPrototypeOf`.",
+        "Confusing `prototype` (on constructor functions) with `[[Prototype]]` (on every object)."
+      ],
+      "followUps": [
+        {
+          "question": "Difference between `.prototype` and `[[Prototype]]`?",
+          "answer": "`.prototype` is a property on constructor functions, pointing to the object that instances will get as their `[[Prototype]]`. `[[Prototype]]` is the actual hidden link on every object."
+        },
+        {
+          "question": "How does `class` differ from prototypes?",
+          "answer": "Class is sugar. `class Foo {}` creates a function; methods become non-enumerable properties on `Foo.prototype`. Inheritance hooks up prototype chains. No new mechanism."
+        },
+        {
+          "question": "Prototypal vs classical inheritance?",
+          "answer": "Classical: classes define types; instances are created from them. Prototypal: objects inherit directly from other objects. JS is prototypal but sugars to classes."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/prototype-chain"
+    },
+    {
+      "id": "js-this",
+      "topicId": "javascript",
+      "title": "How does `this` work?",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["fundamentals"],
+      "answer": "`this` is determined by how a function is called, not where it's defined. Rules: (1) `new Foo()` — `this` is the new instance. (2) `obj.method()` — `this` is `obj`. (3) `fn.call(ctx)` / `fn.apply(ctx)` — `this` is `ctx`. (4) bare `fn()` — `this` is undefined (strict) or the global object (sloppy). Arrow functions don't have their own `this` — they capture it lexically.",
+      "codeSnippet": "const obj = {\n  name: 'A',\n  regular() { return this.name; },\n  arrow: () => this?.name,\n};\n\nobj.regular(); // 'A'\nconst fn = obj.regular;\nfn();          // undefined — lost binding\nfn.call(obj);  // 'A'",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const o = {\n  name: 'Object',\n  method() { return 'method: ' + this?.name; },\n  arrow: () => 'arrow: ' + (this?.name ?? 'undefined'),\n};\n\nconsole.log(o.method());\nconsole.log(o.arrow());\n\nconst lost = o.method;\nconsole.log(lost());\nconsole.log(lost.call({ name: 'Other' }));\nconsole.log(o.method.bind({ name: 'B' })());\n"
+        }
+      },
+      "realWorldUsage": "Event handlers, React class methods, DOM event delegation, callbacks that pass methods around.",
+      "commonMistakes": [
+        "Detaching methods and losing `this` — classic React class-component bug.",
+        "Using arrows for object methods that should reference the object via `this`.",
+        "Forgetting that strict mode changes `this` for bare calls from global to undefined."
+      ],
+      "followUps": [
+        {
+          "question": "Arrow vs regular function?",
+          "answer": "Arrows don't have their own `this`, `arguments`, `super`, `new.target`. They inherit from the enclosing scope. Can't be used as constructors. Ideal for callbacks; bad for methods that need dynamic `this`."
+        },
+        {
+          "question": "What is `bind`?",
+          "answer": "Returns a new function with `this` permanently bound. Optionally pre-fills arguments (partial application)."
+        },
+        {
+          "question": "Why does the `this` rule matter in event handlers?",
+          "answer": "DOM events set `this` to the element. Calling `button.onclick = obj.handler` makes `this = button`. Solutions: arrow wrapper or `.bind`."
+        }
+      ]
+    },
+    {
+      "id": "js-promises",
+      "topicId": "javascript",
+      "title": "Promises: states and chaining",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["async"],
+      "answer": "A Promise represents a future value. Three states: pending → fulfilled (with a value) or rejected (with a reason). Once settled, it's immutable. `.then` registers callbacks; `.catch` is shorthand for the error case; `.finally` runs regardless. Chains flatten Promises automatically.",
+      "codeSnippet": "fetch('/api')\n  .then(r => r.json())\n  .then(data => process(data))\n  .catch(err => report(err))\n  .finally(() => stopSpinner());",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\n\nwait(200, 'a')\n  .then(v => { console.log('1:', v); return wait(200, v + 'b'); })\n  .then(v => { console.log('2:', v); throw new Error('boom'); })\n  .catch(e => console.log('caught:', e.message))\n  .finally(() => console.log('done'));\n"
+        }
+      },
+      "realWorldUsage": "Every async API: fetch, IndexedDB, dynamic imports. Underlies async/await.",
+      "commonMistakes": [
+        "Forgetting to return inside `.then` — next handler gets undefined.",
+        "Not catching errors — unhandled rejection warnings.",
+        "Mixing await and `.then` inconsistently."
+      ],
+      "followUps": [
+        {
+          "question": "Promise.all vs Promise.allSettled?",
+          "answer": "`Promise.all` rejects as soon as one rejects. `Promise.allSettled` waits for all, returns `[{status, value|reason}]`. Use allSettled when you need outcomes of each, not fail-fast."
+        },
+        {
+          "question": "Promise.race vs Promise.any?",
+          "answer": "`Promise.race` settles with the first settled (fulfill or reject). `Promise.any` resolves with the first fulfilled, ignoring rejections."
+        },
+        {
+          "question": "Are Promises cancelable?",
+          "answer": "Not natively. Patterns: AbortController for fetch, ignore-flag closures, libraries that wrap. The Promise itself can't be 'undone' once started."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/promise-lifecycle"
+    },
+    {
+      "id": "js-async-await",
+      "topicId": "javascript",
+      "title": "async/await",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 7,
+      "tags": ["async"],
+      "answer": "Syntax sugar over Promises. `async function` always returns a Promise. `await promise` pauses execution until the Promise settles, then yields the resolved value (or throws the rejection). Code reads sequentially while behaving asynchronously. Sequential awaits are sequential — parallelize with `Promise.all`.",
+      "codeSnippet": "async function load(id) {\n  try {\n    const r = await fetch(`/u/${id}`);\n    if (!r.ok) throw new Error('fetch failed');\n    return await r.json();\n  } catch (e) {\n    console.error(e);\n    return null;\n  }\n}\n\n// Parallel\nconst [a, b] = await Promise.all([load(1), load(2)]);",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const fake = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\n\nasync function sequential() {\n  const t = performance.now();\n  await fake(300, 1);\n  await fake(300, 2);\n  console.log('sequential:', (performance.now() - t).toFixed(0), 'ms');\n}\n\nasync function parallel() {\n  const t = performance.now();\n  await Promise.all([fake(300, 1), fake(300, 2)]);\n  console.log('parallel:  ', (performance.now() - t).toFixed(0), 'ms');\n}\n\nsequential().then(parallel);\n"
+        }
+      },
+      "realWorldUsage": "Default style for async code in 2026. Reads like sync code, integrates with try/catch.",
+      "commonMistakes": [
+        "Awaiting in a loop when calls are independent — should `Promise.all`.",
+        "Forgetting `await` — function returns a Promise the caller didn't expect.",
+        "Top-level await without ESM — syntax error in CJS."
+      ],
+      "followUps": [
+        {
+          "question": "What's the difference vs `.then`?",
+          "answer": "None functionally. Async/await wins on readability and try/catch ergonomics; `.then` wins on functional composition."
+        },
+        {
+          "question": "Top-level await?",
+          "answer": "Available in ESM modules without wrapping in async function. Module evaluation pauses until it resolves."
+        },
+        {
+          "question": "Why does await throw?",
+          "answer": "If the awaited Promise rejects, the await expression throws — caught by surrounding try/catch."
+        }
+      ]
+    },
+    {
+      "id": "js-let-const-var",
+      "topicId": "javascript",
+      "title": "let vs const vs var",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 4,
+      "tags": ["fundamentals"],
+      "answer": "`var`: function-scoped, hoisted to undefined, can be redeclared. Legacy. `let`: block-scoped, in TDZ, can be reassigned. `const`: block-scoped, TDZ, cannot be reassigned (but the value can still be mutated if it's an object). Modern code: `const` by default, `let` when reassignment is needed, `var` never.",
+      "codeSnippet": "const obj = { x: 1 };\nobj.x = 2;     // OK — mutating the object\n// obj = {};   // Error — can't reassign const\n\nif (true) {\n  let inner = 5;\n}\n// inner — ReferenceError, block scoped\n\nfor (var i = 0; i < 3; i++) {} // i still accessible",
+      "realWorldUsage": "Every modern JS file. `const` and `let` are universally preferred; `var` flags legacy code.",
+      "commonMistakes": [
+        "Using `var` in `for` loops and getting closure surprises.",
+        "Believing `const` makes objects immutable — only the binding is locked.",
+        "Reassigning to mutate when an immutable update pattern would be cleaner."
+      ],
+      "followUps": [
+        {
+          "question": "When use `let`?",
+          "answer": "When you need to reassign: counters, accumulator variables, conditionally assigned values."
+        },
+        {
+          "question": "Does `const` improve performance?",
+          "answer": "Marginally — engines optimize when they know a binding never changes. The real benefit is readability and bug prevention."
+        },
+        {
+          "question": "What's `Object.freeze`?",
+          "answer": "Makes an object shallowly immutable at runtime. Pair with `const` for both binding-locked and value-locked."
+        }
+      ]
+    },
+    {
+      "id": "js-equality",
+      "topicId": "javascript",
+      "title": "== vs === and Object.is",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 4,
+      "tags": ["fundamentals"],
+      "answer": "`==` coerces types before comparing (`'1' == 1` is true). `===` (strict) compares without coercion. `Object.is` is almost identical to `===` but treats `NaN === NaN` as true and `-0 === 0` as false. Always use `===` unless you have a specific reason. `Object.is` is the basis for React's state comparison.",
+      "codeSnippet": "1 == '1';         // true\n1 === '1';        // false\nNaN === NaN;      // false\nObject.is(NaN, NaN); // true\nObject.is(-0, 0); // false",
+      "realWorldUsage": "React's setState bail-out uses Object.is to decide whether to re-render. Most code: prefer ===.",
+      "commonMistakes": [
+        "Using == to check for null/undefined together.",
+        "Comparing NaN with === expecting true.",
+        "Not knowing that comparing objects is reference-based."
+      ],
+      "followUps": [
+        {
+          "question": "When is `==` useful?",
+          "answer": "Almost never. Linters flag it. One common idiom: `x == null` catches both null and undefined."
+        },
+        {
+          "question": "Why is `NaN !== NaN`?",
+          "answer": "IEEE 754 spec — NaN is the only value not equal to itself. Use `Number.isNaN(x)` or `Object.is(x, NaN)`."
+        },
+        {
+          "question": "How does React use Object.is?",
+          "answer": "When you call `setState(newValue)`, React compares with `Object.is(prev, newValue)`. Same value → bails out (no re-render)."
+        }
+      ]
+    },
+    {
+      "id": "js-destructuring",
+      "topicId": "javascript",
+      "title": "Destructuring and spread",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "Destructuring extracts values from arrays/objects into bindings: `const { x, y } = obj`. Spread (`...`) expands an iterable into elements or an object's enumerable keys. Rest (`...rest`) collects the remaining items. Together they enable concise immutable updates and parameter handling.",
+      "codeSnippet": "const user = { name: 'A', age: 30, role: 'admin' };\nconst { name, ...rest } = user;\n\nconst arr = [1, 2, 3];\nconst [first, ...tail] = arr;\n\nconst updated = { ...user, age: 31 };",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "function draw({ x = 0, y = 0, color: c = 'black' } = {}) {\n  console.log(`(${x}, ${y}) in ${c}`);\n}\ndraw();\ndraw({ x: 5, color: 'red' });\n\nlet a = 1, b = 2;\n[a, b] = [b, a];\nconsole.log({ a, b });\n\nconst defaults = { timeout: 100, retries: 3 };\nconst user = { retries: 5, debug: true };\nconsole.log({ ...defaults, ...user });\n"
+        }
+      },
+      "realWorldUsage": "React props, Redux reducers, function options, immutable updates.",
+      "commonMistakes": [
+        "Destructuring nested without defaults — crashes if intermediate is undefined.",
+        "Using spread on objects expecting deep clone — it's shallow.",
+        "Renaming when not needed — confuses readers."
+      ],
+      "followUps": [
+        {
+          "question": "Spread vs Object.assign?",
+          "answer": "Both shallow-copy. Spread is syntax sugar; Object.assign is older. For most cases, spread is cleaner."
+        },
+        {
+          "question": "Deep clone?",
+          "answer": "Spread is shallow. For deep clone: `structuredClone(obj)` (built-in, handles cycles), or lodash `cloneDeep`."
+        },
+        {
+          "question": "Performance concerns with spread?",
+          "answer": "O(n) copy each time. For huge arrays in tight loops, mutate or use Immer. For typical app code, negligible."
+        }
+      ]
+    },
+    {
+      "id": "js-modules",
+      "topicId": "javascript",
+      "title": "ES modules vs CommonJS",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["modules"],
+      "answer": "ESM: `import`/`export`, static, async, tree-shakable, the modern standard. CommonJS: `require`/`module.exports`, dynamic, synchronous, Node legacy. Modern Node supports both. Browsers use ESM via `<script type=\"module\">`. ESM imports are live bindings; CJS exports are snapshots.",
+      "codeSnippet": "// ESM\nimport { useState } from 'react';\nexport function Foo() {}\nexport default Foo;\n\n// CJS\nconst { useState } = require('react');\nmodule.exports = { Foo };",
+      "realWorldUsage": "ESM for new code. CJS for legacy Node libs and older tooling.",
+      "commonMistakes": [
+        "Mixing `require` and `import` in the same file — tooling can trip.",
+        "Forgetting that ESM `import` is hoisted.",
+        "Top-level await in CJS — syntax error."
+      ],
+      "followUps": [
+        {
+          "question": "Static vs dynamic imports?",
+          "answer": "`import 'x'` is static — analyzed at compile time, hoisted, tree-shakable. `import('x')` returns a Promise — runtime, used for code splitting."
+        },
+        {
+          "question": "Live bindings vs snapshots?",
+          "answer": "ESM exports are live: if the exporting module updates a variable, importers see the new value. CJS `module.exports` is a snapshot."
+        },
+        {
+          "question": "What is `\"type\": \"module\"`?",
+          "answer": "Sets the default: `.js` files in the package are ESM. Without it, they're CJS. `.mjs` is always ESM, `.cjs` is always CJS."
+        }
+      ]
+    },
+    {
+      "id": "js-iterators-generators",
+      "topicId": "javascript",
+      "title": "Iterators and generators",
+      "difficulty": "Hard",
+      "frequency": 2,
+      "timeToComplete": 8,
+      "tags": ["advanced"],
+      "answer": "An iterable has a `[Symbol.iterator]()` method returning an iterator with `.next()`. `for...of`, spread, destructuring all consume iterables. Generators (`function*`) auto-create iterators — `yield` pauses execution. Useful for lazy sequences, custom data structures, async sequences.",
+      "codeSnippet": "function* range(start, end) {\n  for (let i = start; i < end; i++) yield i;\n}\n\nfor (const n of range(1, 4)) console.log(n);\nconst arr = [...range(0, 5)];",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "function* fib() {\n  let [a, b] = [0, 1];\n  while (true) { yield a; [a, b] = [b, a + b]; }\n}\n\nconst it = fib();\nfor (let i = 0; i < 8; i++) console.log(it.next().value);\n\nfunction* take(n, iter) {\n  for (const v of iter) { if (n-- <= 0) return; yield v; }\n}\nconsole.log([...take(5, fib())]);\n"
+        }
+      },
+      "realWorldUsage": "Lazy infinite sequences, Redux Saga, async streams, parser state machines.",
+      "commonMistakes": [
+        "Building an infinite generator and never breaking out of the consumer.",
+        "Mixing for...of and for...in — `for...of` iterates values; `for...in` iterates keys.",
+        "Forgetting to handle the `done` flag manually."
+      ],
+      "followUps": [
+        {
+          "question": "What is `Symbol.iterator`?",
+          "answer": "Well-known symbol. Any object with `[Symbol.iterator]` method is iterable. Built-ins provide it; you can add one to plain objects."
+        },
+        {
+          "question": "Async iterators?",
+          "answer": "`async function*` yields Promises. Consumed with `for await...of`. Useful for streaming HTTP chunks, paginated APIs."
+        },
+        {
+          "question": "Generators vs Observables?",
+          "answer": "Generators are pull-based — consumer asks for next value. Observables are push — producer emits."
+        }
+      ]
+    },
+    {
+      "id": "js-set-map",
+      "topicId": "javascript",
+      "title": "Set, Map, WeakMap, WeakSet",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "`Set`: unique values, insertion-ordered. `Map`: key-value pairs with any-type keys. Both have O(1) average lookup. `WeakMap`/`WeakSet`: hold object keys weakly — entries are garbage-collected when the key has no other references. Use them for caches and metadata that should disappear with the object.",
+      "codeSnippet": "const seen = new Set();\nseen.add(1); seen.add(1); seen.add(2);\nseen.size; // 2\n\nconst byId = new Map();\nbyId.set('a', { name: 'A' });\n\nconst cache = new WeakMap();\ncache.set(domNode, computedValue);",
+      "realWorldUsage": "Dedup arrays, lookup tables faster than `Array.find`, per-instance metadata via WeakMap.",
+      "commonMistakes": [
+        "Using objects as keys in regular Map and expecting WeakMap behavior — they leak.",
+        "Iterating WeakMap — not supported.",
+        "Map vs plain object confusion — both have valid use cases."
+      ],
+      "followUps": [
+        {
+          "question": "Map vs object?",
+          "answer": "Map: any key type, predictable iteration order, faster on frequent add/remove. Object: only string/symbol keys, JIT-optimized for fixed shapes."
+        },
+        {
+          "question": "What is WeakMap actually for?",
+          "answer": "Per-object metadata that shouldn't keep the object alive. Memoization with object keys. Private state for class instances."
+        },
+        {
+          "question": "Can you iterate a WeakMap?",
+          "answer": "No — by design. Iteration would expose timing of garbage collection."
+        }
+      ]
+    },
+    {
+      "id": "js-currying",
+      "topicId": "javascript",
+      "title": "Currying and partial application",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["functional"],
+      "answer": "Currying transforms `f(a, b, c)` into `f(a)(b)(c)` — each call takes one argument, returns a function awaiting the next. Partial application pre-fills SOME arguments and returns a function awaiting the rest. Both create reusable specializations from generic functions.",
+      "codeSnippet": "const add = a => b => c => a + b + c;\nadd(1)(2)(3); // 6\n\nconst greet = (greeting, name) => `${greeting}, ${name}!`;\nconst hi = greet.bind(null, 'Hi');\nhi('Alice'); // 'Hi, Alice!'",
+      "realWorldUsage": "Event handlers pre-bound to params, Redux selectors with arguments, building DSLs.",
+      "commonMistakes": [
+        "Over-currying simple code — sacrifices readability.",
+        "Forgetting that arrow chains capture lexically.",
+        "Confusing currying with partial application."
+      ],
+      "followUps": [
+        {
+          "question": "Why use curried functions?",
+          "answer": "Composability with `pipe`/`compose`. `const addOne = add(1)` becomes a tiny reusable."
+        },
+        {
+          "question": "Currying vs partial application?",
+          "answer": "Currying = strict one-at-a-time. Partial = pre-fill any subset. `bind` is partial."
+        },
+        {
+          "question": "Performance overhead?",
+          "answer": "Each curried level allocates a closure. Negligible for typical use; matters in hot paths."
+        }
+      ]
+    },
+    {
+      "id": "js-immutable-updates",
+      "topicId": "javascript",
+      "title": "Immutable updates",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["patterns"],
+      "answer": "Don't mutate state — create new objects/arrays. Spread for shallow updates: `{...obj, key: newVal}`, `[...arr, item]`. For nested: spread at every level. Verbose for deep trees — use Immer's `produce` to write 'mutating' code that produces an immutable copy. Required for React state.",
+      "codeSnippet": "const added = [...arr, item];\nconst removed = arr.filter((_, i) => i !== idx);\nconst updated = arr.map(x => x.id === id ? { ...x, name: 'New' } : x);\nconst next = { ...state, user: { ...state.user, name: 'A' } };",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const state = { user: { name: 'A', tags: ['x'] } };\nconst next = { ...state, user: { ...state.user, tags: [...state.user.tags, 'y'] } };\nconsole.log(state.user.tags);\nconsole.log(next.user.tags);\n\nconst byId = (arr, id, fn) => arr.map(x => x.id === id ? fn(x) : x);\nconsole.log(byId([{id:1,n:0},{id:2,n:0}], 1, x => ({...x, n: x.n+1})));\n"
+        }
+      },
+      "realWorldUsage": "React state, Redux reducers, anywhere you need reference equality.",
+      "commonMistakes": [
+        "Mutating then setting state — React sees same reference, skips re-render.",
+        "Spread-cloning deep trees and missing a level — silent shared references.",
+        "Writing 50-line immutable updates when Immer would be 3 lines."
+      ],
+      "followUps": [
+        {
+          "question": "What is Immer?",
+          "answer": "Library. `produce(state, draft => { draft.user.name = 'A' })` returns a new immutable state. RTK uses it by default."
+        },
+        {
+          "question": "Shallow vs deep update?",
+          "answer": "Shallow: only the top level is a new reference. Deep: every level cloned. React only needs the level being compared to differ."
+        },
+        {
+          "question": "structuredClone?",
+          "answer": "Built-in `structuredClone(obj)` deep-clones cyclic structures. Handy but allocates everything."
+        }
+      ]
+    },
+    {
+      "id": "js-symbols",
+      "topicId": "javascript",
+      "title": "Symbols",
+      "difficulty": "Medium",
+      "frequency": 1,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "Symbols are unique, immutable primitive values. `Symbol('desc')` creates a new one — even with the same description, two symbols are unequal. Used as object keys to avoid collisions, and as 'well-known' protocol keys (`Symbol.iterator`, `Symbol.asyncIterator`) that built-ins recognize.",
+      "codeSnippet": "const id = Symbol('id');\nconst user = { [id]: 1, name: 'A' };\nObject.keys(user); // ['name'] — symbol keys are 'hidden'\n\nclass Range { *[Symbol.iterator]() { yield 1; yield 2; } }\nfor (const x of new Range()) console.log(x);",
+      "realWorldUsage": "Custom iterators, private-ish keys on shared objects, library protocols (React uses Symbols for element types).",
+      "commonMistakes": [
+        "Trying to JSON.stringify objects with Symbol keys — they're skipped.",
+        "Using `Symbol.for` thinking it's unique — it reuses a global registry.",
+        "Believing Symbol-keyed properties are private — getOwnPropertySymbols reveals them."
+      ],
+      "followUps": [
+        {
+          "question": "Symbol() vs Symbol.for()?",
+          "answer": "`Symbol('desc')` always creates a new unique symbol. `Symbol.for('key')` looks up in a global registry — same key returns the same symbol."
+        },
+        {
+          "question": "Are symbols truly private?",
+          "answer": "No. For real privacy, use private class fields (`#name`) or closures."
+        },
+        {
+          "question": "What is Symbol.toPrimitive?",
+          "answer": "Defines how an object converts to a primitive. Useful for custom value types."
+        }
+      ]
+    },
+    {
+      "id": "js-strict-mode",
+      "topicId": "javascript",
+      "title": "Strict mode",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 4,
+      "tags": ["fundamentals"],
+      "answer": "`'use strict'` opts into stricter parsing: assigning to undeclared variables throws, `this` is undefined in bare function calls, duplicate parameter names error, octal literals banned. ES modules and class bodies are automatically strict.",
+      "codeSnippet": "'use strict';\nx = 1; // ReferenceError — not declared\n\nfunction f() { console.log(this); }\nf(); // undefined (sloppy: global)",
+      "realWorldUsage": "Every modern file is strict (modules). Useful when writing classic scripts.",
+      "commonMistakes": [
+        "Putting `'use strict'` in non-top position — silently ignored.",
+        "Expecting sloppy-mode `this` in modules — it's always undefined.",
+        "Relying on sloppy octal numbers (`010 = 8`) — error in strict."
+      ],
+      "followUps": [
+        {
+          "question": "Why is strict mode mostly invisible today?",
+          "answer": "ESM and class bodies are strict by default."
+        },
+        {
+          "question": "What changes most often catch bugs?",
+          "answer": "Undeclared variables throw, `this` undefined in bare calls, duplicate args error."
+        },
+        {
+          "question": "Can you opt out?",
+          "answer": "Not really in modern code. Strict is the new normal."
+        }
+      ]
+    },
+    {
+      "id": "js-fetch",
+      "topicId": "javascript",
+      "title": "Fetch API in depth",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["network"],
+      "answer": "`fetch(url, options)` returns a Promise that resolves to a Response — even on 4xx/5xx. Only network errors reject. Check `res.ok` for status codes. Body methods (`.json()`, `.text()`) return Promises. Pass an `AbortController` to cancel.",
+      "codeSnippet": "const ac = new AbortController();\nconst t = setTimeout(() => ac.abort(), 5000);\n\ntry {\n  const r = await fetch('/api', { signal: ac.signal });\n  if (!r.ok) throw new Error(`HTTP ${r.status}`);\n  const data = await r.json();\n} catch (e) {\n  if (e.name === 'AbortError') console.log('timed out');\n} finally {\n  clearTimeout(t);\n}",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "async function withTimeout(url, ms = 3000) {\n  const ac = new AbortController();\n  const t = setTimeout(() => ac.abort(), ms);\n  try {\n    const r = await fetch(url, { signal: ac.signal });\n    if (!r.ok) throw new Error('HTTP ' + r.status);\n    return await r.json();\n  } finally { clearTimeout(t); }\n}\n\nwithTimeout('https://jsonplaceholder.typicode.com/todos/1')\n  .then(d => console.log(d))\n  .catch(e => console.error('failed:', e.message));\n"
+        }
+      },
+      "realWorldUsage": "Every web app's data layer. Underlies React Query, Apollo, SWR.",
+      "commonMistakes": [
+        "Forgetting 4xx/5xx don't reject — must check `res.ok` manually.",
+        "Calling `.json()` twice on the same response — body is consumed.",
+        "Not aborting — orphaned requests waste bandwidth."
+      ],
+      "followUps": [
+        {
+          "question": "fetch vs XHR vs Axios?",
+          "answer": "Fetch: standards, modern. XHR: legacy, broader features (upload progress). Axios: wrapper that adds defaults and interceptors."
+        },
+        {
+          "question": "How to track upload progress?",
+          "answer": "Fetch doesn't support upload progress directly. For uploads, XHR is still needed."
+        },
+        {
+          "question": "What is `credentials`?",
+          "answer": "`'omit'`, `'same-origin'`, `'include'`. Affects whether cookies/auth headers go on cross-origin requests."
+        }
+      ]
+    },
+    {
+      "id": "js-event-delegation",
+      "topicId": "javascript",
+      "title": "Event delegation",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["events"],
+      "answer": "Attach one listener to a parent and inspect `event.target` to handle children — instead of binding to each child. Saves memory, works for dynamically added children. Uses event bubbling. Use `event.target.closest('.match')` to find the relevant ancestor.",
+      "codeSnippet": "document.querySelector('#list').addEventListener('click', e => {\n  const item = e.target.closest('li[data-id]');\n  if (!item) return;\n  console.log('clicked', item.dataset.id);\n});",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "document.body.innerHTML = `\n  <ul id=list>\n    <li data-id=1>One</li>\n    <li data-id=2>Two</li>\n    <li data-id=3>Three</li>\n  </ul>\n  <button id=add>Add row</button>\n`;\n\ndocument.getElementById('list').addEventListener('click', e => {\n  const li = e.target.closest('li[data-id]');\n  if (li) console.log('clicked id', li.dataset.id);\n});\n\ndocument.getElementById('add').addEventListener('click', () => {\n  const li = document.createElement('li');\n  const id = Date.now();\n  li.dataset.id = id;\n  li.textContent = 'New ' + id;\n  document.getElementById('list').appendChild(li);\n});\n"
+        }
+      },
+      "realWorldUsage": "Tables, lists, menus. React's synthetic event system is built on delegation.",
+      "commonMistakes": [
+        "Events that don't bubble (focus, blur, mouseenter) — use focusin/focusout.",
+        "Forgetting `event.target` is the most-specific node — `closest` to climb.",
+        "Re-attaching listeners on every render in vanilla."
+      ],
+      "followUps": [
+        {
+          "question": "What events don't bubble?",
+          "answer": "focus, blur, mouseenter, mouseleave, scroll on elements. Use bubbling equivalents (focusin, focusout, mouseover, mouseout)."
+        },
+        {
+          "question": "Capture phase?",
+          "answer": "Events fire root→target (capture), then target→root (bubble). Pass `{ capture: true }` to addEventListener to listen during capture."
+        },
+        {
+          "question": "How does React handle delegation?",
+          "answer": "Pre-17: one listener at document. 17+: at the React root. JSX `onClick` is a synthetic event."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/event-delegation"
+    },
+    {
+      "id": "js-typeof-instanceof",
+      "topicId": "javascript",
+      "title": "typeof, instanceof, Array.isArray",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 4,
+      "tags": ["fundamentals"],
+      "answer": "`typeof x` returns a string for primitives and 'object' for objects (including null — historical bug). `instanceof Constructor` checks prototype chain — works across frames poorly. `Array.isArray(x)` is the right way to detect arrays.",
+      "codeSnippet": "typeof 'a';       // 'string'\ntypeof null;      // 'object' — historic\ntypeof undefined; // 'undefined'\ntypeof [];        // 'object'\nArray.isArray([]); // true\n[] instanceof Array; // true",
+      "realWorldUsage": "Type guards, runtime branching, library type detection.",
+      "commonMistakes": [
+        "Using `typeof x === 'object'` and forgetting null is also 'object'.",
+        "Using `instanceof Array` cross-frame — different frames have different Array constructors.",
+        "Relying on `instanceof` for primitives."
+      ],
+      "followUps": [
+        {
+          "question": "Why is typeof null 'object'?",
+          "answer": "JS 1.0 bug — typeof tagged values with low bits; null's bits matched 'object'. Fixing it would break the web."
+        },
+        {
+          "question": "Array.isArray vs instanceof Array?",
+          "answer": "`isArray` works across realms (iframes, Worker postMessage). Always prefer it."
+        },
+        {
+          "question": "Symbol.hasInstance?",
+          "answer": "Customize `instanceof`. Rare but powerful."
+        }
+      ]
+    },
+    {
+      "id": "js-error-handling",
+      "topicId": "javascript",
+      "title": "Error handling patterns",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["errors"],
+      "answer": "Throw `new Error(message)` (or subclass) — never strings. Catch with try/catch. Use error subclasses to discriminate types. Top-level: `window.onerror` and `window.onunhandledrejection` for last-resort logging.",
+      "codeSnippet": "class ApiError extends Error {\n  constructor(message, status) {\n    super(message);\n    this.name = 'ApiError';\n    this.status = status;\n  }\n}\n\ntry {\n  const r = await fetch('/u');\n  if (!r.ok) throw new ApiError('failed', r.status);\n} catch (e) {\n  if (e instanceof ApiError) reportApiError(e);\n  else throw e;\n}",
+      "realWorldUsage": "Every async boundary. Sentry/Datadog integration.",
+      "commonMistakes": [
+        "Throwing strings — no stack trace, no instanceof checks.",
+        "Catching and rethrowing without adding info.",
+        "Swallowing errors — silent failures."
+      ],
+      "followUps": [
+        {
+          "question": "Error.cause?",
+          "answer": "`new Error('outer', { cause: innerError })` attaches the original. Preserved in stacks."
+        },
+        {
+          "question": "Unhandled rejection?",
+          "answer": "A Promise that rejects with no `.catch`. Browsers fire `window.unhandledrejection`. Always handle."
+        },
+        {
+          "question": "When to throw vs return Result?",
+          "answer": "Throw for truly exceptional. Return Result for expected outcomes (validation failed)."
+        }
+      ]
+    },
+    {
+      "id": "js-debouncing-throttling",
+      "topicId": "javascript",
+      "title": "Debouncing and throttling",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["patterns"],
+      "answer": "Debounce: delay execution until N ms after the last call. Throttle: execute at most once per N ms. Debounce for search input; throttle for scroll handlers. Both reduce work.",
+      "codeSnippet": "function debounce(fn, ms) {\n  let t;\n  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };\n}\n\nfunction throttle(fn, ms) {\n  let last = 0;\n  return (...a) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...a); }\n  };\n}",
+      "realWorldUsage": "Search inputs, scroll handlers, resize handlers, button double-click protection.",
+      "commonMistakes": [
+        "Using debounce for scroll — feels laggy.",
+        "Using throttle for search — fires too often.",
+        "Forgetting leading-edge variants."
+      ],
+      "followUps": [
+        {
+          "question": "Leading vs trailing edge?",
+          "answer": "Trailing (default): fires AFTER the wait. Leading: fires IMMEDIATELY then suppresses."
+        },
+        {
+          "question": "rAF-based throttle?",
+          "answer": "Throttle by frame instead of fixed ms. Smoother than ms throttle for animations."
+        },
+        {
+          "question": "Lodash vs own implementation?",
+          "answer": "Lodash handles edge cases (cancel, flush). For one-offs, 10 lines saves the import."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/debounce-throttle"
+    },
+    {
+      "id": "js-deep-clone",
+      "topicId": "javascript",
+      "title": "Deep cloning objects",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "Shallow clone: `{...obj}`, `[...arr]`. Deep clone: `structuredClone(obj)` (built-in, handles cycles, Dates, Maps), or lodash `cloneDeep`. `JSON.parse(JSON.stringify(obj))` is fast but loses Date, undefined, functions, Symbols.",
+      "codeSnippet": "const original = { a: { b: 1 }, d: new Date(), m: new Map([['k', 1]]) };\n\nconst shallow = { ...original };\nshallow.a.b = 99; // mutates original.a.b too!\n\nconst deep = structuredClone(original);\ndeep.a.b = 99; // safe",
+      "realWorldUsage": "Snapshotting state, comparing previous values, undo/redo stacks.",
+      "commonMistakes": [
+        "Using spread and expecting deep clone — only the top level is copied.",
+        "JSON tricks losing data types silently.",
+        "Manual recursive cloning when structuredClone would do."
+      ],
+      "followUps": [
+        {
+          "question": "structuredClone limitations?",
+          "answer": "Can't clone functions, DOM nodes, or prototypes. Handles everything else (Date, Map, Set, ArrayBuffer, cycles)."
+        },
+        {
+          "question": "When is JSON.parse acceptable?",
+          "answer": "Pure data (strings, numbers, plain objects). Fast for small objects. Loses metadata."
+        },
+        {
+          "question": "Performance?",
+          "answer": "structuredClone is C++ implemented — fast. Manual recursive copies are JS — slower but more flexible."
+        }
+      ]
+    },
+    {
+      "id": "js-call-apply-bind",
+      "topicId": "javascript",
+      "title": "call, apply, bind",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["functions", "this"],
+      "answer": "All three let you set the `this` value of a function explicitly. `call(ctx, a, b)` invokes with the given arguments. `apply(ctx, [a, b])` is the same but takes an array. `bind(ctx, a)` returns a NEW function with `this` and (optionally) leading arguments locked in — it doesn't invoke. Use call/apply for one-off context switches; use bind to permanently lock context (e.g., passing a method as a callback).",
+      "codeSnippet": "const user = { name: 'Ada' };\nfunction greet(greeting, punct) {\n  return `${greeting}, ${this.name}${punct}`;\n}\n\ngreet.call(user, 'Hi', '!');         // 'Hi, Ada!'\ngreet.apply(user, ['Hello', '.']);  // 'Hello, Ada.'\nconst bound = greet.bind(user, 'Hey');\nbound('?');                          // 'Hey, Ada?'\n\n// Common: pass a method as callback without losing this\nbutton.addEventListener('click', user.handle.bind(user));",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const user = { name: 'Ada' };\nfunction greet(greeting, punct) { return `${greeting}, ${this.name}${punct}`; }\n\nconsole.log(greet.call(user, 'Hi', '!'));\nconsole.log(greet.apply(user, ['Hello', '.']));\n\nconst bound = greet.bind(user, 'Hey');\nconsole.log(bound('?'));\n\n// Borrowing array methods\nfunction listArgs() { return Array.prototype.slice.call(arguments); }\nconsole.log(listArgs(1, 2, 3));\n"
+        }
+      },
+      "realWorldUsage": "Borrowing array methods on array-likes (arguments, NodeList), pre-binding event handlers, partial application.",
+      "commonMistakes": [
+        "Calling bind every render in React JSX (`onClick={fn.bind(this)}`) — creates a new function each time and defeats memoization. Use arrow class fields or pre-bind in constructor.",
+        "Using bind on arrow functions — arrows ignore the bound `this`.",
+        "Confusing apply's array argument with multiple arguments."
+      ],
+      "followUps": [
+        {
+          "question": "Why doesn't bind work on arrow functions?",
+          "answer": "Arrows lexically capture their enclosing `this` — no internal slot to bind to. The bound `this` is simply ignored. Use a regular function when you need bind."
+        },
+        {
+          "question": "What's a polyfill for bind?",
+          "answer": "Function.prototype.myBind = function(ctx, ...preset) { const fn = this; return function(...rest) { return fn.apply(ctx, [...preset, ...rest]); }; }. Interview classic."
+        },
+        {
+          "question": "When use apply over call?",
+          "answer": "When the argument list is already an array — `Math.max.apply(null, [1,2,3])`. With ES6 spread (`Math.max(...arr)`) this need is mostly gone."
+        }
+      ]
+    },
+    {
+      "id": "js-promise-apis",
+      "topicId": "javascript",
+      "title": "Promise.all vs allSettled vs race vs any",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 7,
+      "tags": ["async", "promises"],
+      "answer": "Four aggregator APIs over an iterable of Promises. `Promise.all` → all must fulfill, fail-fast (rejects as soon as any rejects). `Promise.allSettled` → wait for everything, returns `[{status, value|reason}]` (best for partial success). `Promise.race` → settles with the first to settle, fulfilled OR rejected. `Promise.any` → resolves with the first FULFILLED, ignores rejections; rejects with AggregateError only if every input rejects.",
+      "codeSnippet": "// Use all when every fetch must succeed\nconst [u, p] = await Promise.all([getUser(), getPosts()]);\n\n// Use allSettled when partial results are useful\nconst results = await Promise.allSettled(urls.map(fetch));\nresults.forEach(r => r.status === 'fulfilled' && save(r.value));\n\n// Use race for timeouts\nawait Promise.race([\n  fetch(url),\n  new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000)),\n]);\n\n// Use any when ANY of several mirrors will do\nconst fastest = await Promise.any([fetch(cdn1), fetch(cdn2), fetch(cdn3)]);",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "const p = (ms, value, fail = false) =>\n  new Promise((res, rej) => setTimeout(() => fail ? rej(value) : res(value), ms));\n\nasync function demo() {\n  console.log('all:',         await Promise.all([p(50, 'A'), p(80, 'B')]).catch(e => 'rejected:'+e));\n  console.log('allSettled:',  await Promise.allSettled([p(50, 'A'), p(80, 'B', true)]));\n  console.log('race:',        await Promise.race([p(50, 'fast'), p(200, 'slow')]));\n  console.log('any:',         await Promise.any([p(50, 'fail', true), p(80, 'ok')]));\n}\ndemo();\n"
+        }
+      },
+      "realWorldUsage": "Parallel API fan-out, race-based timeouts, multi-CDN fallback, batch operations where partial success counts.",
+      "commonMistakes": [
+        "Using Promise.all and being surprised that one rejection kills others — sometimes you want allSettled.",
+        "Forgetting that race resolves on REJECTION too (not just fulfillment) — combine with any for first-success semantics.",
+        "Building manual loops with `for ... await` and serializing what could be parallel."
+      ],
+      "followUps": [
+        {
+          "question": "Do pending promises get cancelled when all/race settles?",
+          "answer": "No. Promises can't be cancelled. The pending fetches keep running; only their results are ignored. Use AbortController if you need actual cancellation."
+        },
+        {
+          "question": "What is AggregateError?",
+          "answer": "The error type Promise.any rejects with when every input rejected. Has an `errors` array listing each reason. Available in modern JS."
+        },
+        {
+          "question": "Why doesn't all preserve input order?",
+          "answer": "It does. Promise.all returns results in the SAME order as the input, not in completion order. Promise.allSettled is the same."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/promise-apis"
+    },
+    {
+      "id": "js-nullish-coalescing",
+      "topicId": "javascript",
+      "title": "?? vs || (nullish coalescing vs OR)",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 4,
+      "tags": ["operators", "fundamentals"],
+      "answer": "`a || b` falls back when a is FALSY (0, '', false, NaN, null, undefined). `a ?? b` falls back ONLY when a is null or undefined. Pick `??` when 0 or empty string are legitimate values; pick `||` when any falsy value should trigger the default. The biggest landmine: `count || 10` returns 10 when count is 0 — usually not what you want.",
+      "codeSnippet": "const count = 0;\nconst delay = '';\n\ncount || 10;   // 10  (0 is falsy — bug!)\ncount ?? 10;   // 0   (0 is not nullish — correct)\n\ndelay || '1s';  // '1s'\ndelay ?? '1s';  // '' (empty string is allowed)\n\n// Common idiom for required-but-default options\nfunction connect({ port } = {}) {\n  const p = port ?? 5432;\n}",
+      "realWorldUsage": "Default props in React, optional config defaults, API response fallbacks. Replaced `||` for defaulting in modern codebases.",
+      "commonMistakes": [
+        "Using `||` for numeric defaults and silently overriding 0.",
+        "Combining `??` with `||` without parentheses — JS forbids it (`a ?? b || c` is a syntax error).",
+        "Forgetting `??=` (the assignment form): `x ??= 10` assigns 10 only if x is nullish."
+      ],
+      "followUps": [
+        {
+          "question": "Why does `a ?? b || c` throw?",
+          "answer": "Spec forbids mixing ?? with && or || without explicit parens to avoid ambiguity. Use `(a ?? b) || c` or `a ?? (b || c)`."
+        },
+        {
+          "question": "What's optional chaining's relationship?",
+          "answer": "`a?.b?.c ?? fallback` is a common combo: navigate safely, then default if the whole chain is nullish. Both shipped together in ES2020."
+        },
+        {
+          "question": "Performance vs ||?",
+          "answer": "Identical. Both compile to a couple of comparison ops. Pick by semantics, not perf."
+        }
+      ]
+    },
+    {
+      "id": "js-polyfills",
+      "topicId": "javascript",
+      "title": "Implementing your own polyfills (bind, map, debounce)",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["functions", "interview"],
+      "answer": "Polyfills are JS implementations of built-in features. Interviewers love them because they test deep understanding. `Function.prototype.myBind` shows you understand closures, `this`, and rest/spread. `Array.prototype.myMap` shows iteration. `debounce` and `throttle` show timers and closures together.",
+      "codeSnippet": "// myBind\nFunction.prototype.myBind = function (ctx, ...preset) {\n  const fn = this;\n  return function (...rest) {\n    return fn.apply(ctx, [...preset, ...rest]);\n  };\n};\n\n// myMap\nArray.prototype.myMap = function (cb) {\n  const out = [];\n  for (let i = 0; i < this.length; i++) {\n    if (i in this) out.push(cb(this[i], i, this));\n  }\n  return out;\n};\n\n// debounce\nfunction debounce(fn, ms) {\n  let t;\n  return function (...args) {\n    clearTimeout(t);\n    t = setTimeout(() => fn.apply(this, args), ms);\n  };\n}",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "Function.prototype.myBind = function (ctx, ...preset) {\n  const fn = this;\n  return function (...rest) { return fn.apply(ctx, [...preset, ...rest]); };\n};\n\nfunction greet(g, p) { return `${g}, ${this.name}${p}`; }\nconst bound = greet.myBind({ name: 'Ada' }, 'Hi');\nconsole.log(bound('!'));\n\nArray.prototype.myMap = function (cb) {\n  const out = [];\n  for (let i = 0; i < this.length; i++) out.push(cb(this[i], i, this));\n  return out;\n};\nconsole.log([1, 2, 3].myMap(x => x * 2));\n\nfunction debounce(fn, ms) {\n  let t;\n  return function (...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), ms); };\n}\nconst log = debounce(x => console.log('fired:', x), 100);\n[1, 2, 3].forEach((x, i) => setTimeout(() => log(x), i * 30));\n"
+        }
+      },
+      "realWorldUsage": "Babel/core-js polyfills make modern syntax work in old browsers. Interviewers ask hand-rolled versions to test fundamentals.",
+      "commonMistakes": [
+        "myBind that forgets `new`-call support — proper bind preserves the new target.",
+        "myMap that pushes undefined for sparse arrays — real map respects holes (`if (i in this)`).",
+        "debounce that loses `this` — use .apply(this, args) inside the timer callback."
+      ],
+      "followUps": [
+        {
+          "question": "How does bind handle `new`?",
+          "answer": "When the bound function is called with `new`, the bound `this` is ignored and the new instance is used. A proper polyfill checks `new.target`."
+        },
+        {
+          "question": "What's a Promise polyfill?",
+          "answer": "A class implementing thenable semantics: a state machine (pending/fulfilled/rejected), a resolve/reject pair, and a then() that queues handlers via microtasks. Classic 100-line interview problem."
+        },
+        {
+          "question": "Why do we even ask polyfill questions?",
+          "answer": "They test closures, `this`, prototypes, async — the fundamentals that frameworks abstract away. A candidate who can write polyfills understands the language under the libraries."
+        }
+      ]
+    },
+    {
+      "id": "js-output-based",
+      "topicId": "javascript",
+      "title": "Reading JS output-based questions",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["interview", "fundamentals"],
+      "answer": "Output-based questions are a staple. To answer them you need a mental model of: (1) hoisting + TDZ, (2) the event loop (sync, microtasks, macrotasks), (3) `this` binding rules, (4) closure capture, (5) coercion. The pattern is always 'walk through what runs when'. Practice predicting and then verifying — the speed comes from pattern recognition.",
+      "codeSnippet": "// Predict the output:\nconsole.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);\n\n// 1, 4, 3, 2  — sync first, then microtasks, then macrotasks\n\n// Another classic:\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\n// 3, 3, 3  — var is function-scoped; all callbacks share the same i\n\n// With let:\nfor (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\n// 0, 1, 2  — let creates a fresh binding per iteration",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Try predicting before reading the output.\nconsole.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);\n\n// var vs let in a loop\nfor (var i = 0; i < 3; i++) setTimeout(() => console.log('var', i), 0);\nfor (let j = 0; j < 3; j++) setTimeout(() => console.log('let', j), 0);\n"
+        }
+      },
+      "realWorldUsage": "Common in JS-heavy interviews (especially senior IC roles). Tests fundamentals more than memorization.",
+      "commonMistakes": [
+        "Reading top-to-bottom and ignoring async scheduling.",
+        "Forgetting microtasks drain BEFORE the next macrotask.",
+        "Missing that `var` doesn't create a new binding per loop iteration."
+      ],
+      "followUps": [
+        {
+          "question": "What output do you get from `console.log(typeof typeof 1)`?",
+          "answer": "'string' — typeof 1 is 'number'; typeof 'number' is 'string'."
+        },
+        {
+          "question": "`{} + []` vs `[] + {}`?",
+          "answer": "Depends on context. As a statement `{} + []` is 0 (the `{}` is parsed as a block). In an expression context `({}) + []` is '[object Object]'. Classic gotcha."
+        },
+        {
+          "question": "Why do these questions exist?",
+          "answer": "They surface whether someone understands hoisting, scope, and the event loop — concepts that determine code correctness in real apps."
+        }
+      ]
+    }
+  ]
+}

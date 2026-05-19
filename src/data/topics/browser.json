@@ -1,0 +1,325 @@
+{
+  "id": "browser",
+  "title": "Browser / Web",
+  "icon": "globe",
+  "description": "DOM internals, storage, the rendering path, Web APIs — what the browser actually does.",
+  "color": "from-teal-400 to-teal-600",
+  "accent": "teal",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "br-dom",
+      "topicId": "browser",
+      "title": "What is the DOM?",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["fundamentals"],
+      "answer": "The Document Object Model is the in-memory tree representation of a parsed HTML document. JS uses it to read and manipulate the page (`document.querySelector`, `element.innerText`). It's slow at scale because each operation crosses the JS-to-browser boundary; framework virtual DOMs batch and minimize the actual DOM operations.",
+      "codeSnippet": "// Live DOM API\nconst h = document.querySelector('h1');\nh.textContent = 'Hi';                    // change text\nh.classList.add('large');                // change class\nh.parentNode.removeChild(h);             // remove\n\n// Modern\nh.remove();                              // shorthand",
+      "realWorldUsage": "Every web page. Foundational knowledge for understanding React, Vue, vanilla DOM work.",
+      "commonMistakes": [
+        "Repeatedly querying the same element in loops — cache the reference.",
+        "Mass appendChild in a loop — batch with DocumentFragment or innerHTML.",
+        "Forgetting innerHTML XSS — escape if injecting user data."
+      ],
+      "followUps": [
+        {
+          "question": "DOM vs BOM?",
+          "answer": "DOM: document content. BOM (Browser Object Model): non-document browser APIs (window, location, navigator, history). Browsers expose both."
+        },
+        {
+          "question": "What is shadow DOM?",
+          "answer": "Encapsulated DOM subtree, with isolated styles and ID scope. Used by Web Components and built-in widgets (<video> controls). `element.attachShadow({ mode: 'open' })` creates one."
+        },
+        {
+          "question": "Why is the DOM slow?",
+          "answer": "Each property read/write may force layout/style recalc. Cross-process IPC for some operations. Batched mutations + minimal reads is the speed pattern."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/html/dom-tree"
+    },
+    {
+      "id": "br-event-bubbling",
+      "topicId": "browser",
+      "title": "Event capture, target, bubble",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["events"],
+      "answer": "Events fire in three phases: capture (root → target), target (the element itself), bubble (target → root). Default listeners fire during bubble. Pass `{ capture: true }` to listen during capture. `event.stopPropagation()` halts further bubbling/capture. `event.preventDefault()` cancels the browser's default action (form submit, link navigate). They're independent.",
+      "codeSnippet": "el.addEventListener('click', e => {\n  e.stopPropagation();  // ancestors won't see this click\n  e.preventDefault();   // browser default skipped (e.g., link nav)\n});",
+      "realWorldUsage": "Event delegation, modal close-on-outside-click, drag-and-drop, custom controls.",
+      "commonMistakes": [
+        "Confusing stopPropagation with preventDefault.",
+        "Stop-propagating clicks and breaking event delegation elsewhere.",
+        "Forgetting that not all events bubble (focus, blur, mouseenter)."
+      ],
+      "followUps": [
+        {
+          "question": "What is `target` vs `currentTarget`?",
+          "answer": "`target`: the element the event originated on. `currentTarget`: the element the listener is attached to. In delegation, `currentTarget` is the parent; `target` is the clicked child."
+        },
+        {
+          "question": "When use capture phase?",
+          "answer": "Rare. Useful for intercepting before children handle (analytics, focus management). Common: modals that close on any click outside use a capture listener at document."
+        },
+        {
+          "question": "Passive listeners?",
+          "answer": "`{ passive: true }` promises the listener won't call preventDefault. Browser can scroll without waiting. Important for scroll/touch handlers — non-passive scrolls block the main thread."
+        }
+      ]
+    },
+    {
+      "id": "br-storage",
+      "topicId": "browser",
+      "title": "localStorage, sessionStorage, IndexedDB, cookies",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["storage"],
+      "answer": "Cookies: small (~4KB), sent with every request, set by server or JS. Use for auth (HttpOnly). localStorage: 5-10MB, key-value strings, synchronous, persists. sessionStorage: same as localStorage but cleared on tab close. IndexedDB: huge (hundreds of MB), async, structured, transactional. Use IndexedDB for offline data, large blobs; localStorage for tiny prefs; cookies for auth.",
+      "codeSnippet": "// localStorage — sync\nlocalStorage.setItem('theme', 'dark');\nconst t = localStorage.getItem('theme');\n\n// IndexedDB — async, structured\nconst db = await idb.openDB('app', 1, {\n  upgrade(db) { db.createObjectStore('posts', { keyPath: 'id' }); }\n});\nawait db.put('posts', { id: 1, title: 'Hi' });\nconst post = await db.get('posts', 1);",
+      "realWorldUsage": "Auth (cookies), user prefs (localStorage), offline data (IndexedDB), cache (Cache API).",
+      "commonMistakes": [
+        "Storing JSON in localStorage and parsing on every read — slow.",
+        "Synchronous localStorage in a hot path — blocks main thread.",
+        "Forgetting cookie size adds to every request."
+      ],
+      "followUps": [
+        {
+          "question": "Storage quotas?",
+          "answer": "Browsers allocate quotas per origin (~10% of disk, up to a cap). `navigator.storage.estimate()` reports usage. Out-of-quota = throw error; handle gracefully."
+        },
+        {
+          "question": "Why not always IndexedDB?",
+          "answer": "Async API is verbose without a wrapper (idb library helps). Overkill for tiny prefs. localStorage is fine for <50KB of strings."
+        },
+        {
+          "question": "What is the Cache API?",
+          "answer": "Service Worker storage for Request/Response pairs. Used by PWAs for offline assets. Different from HTTP cache."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/web-api/local-storage"
+    },
+    {
+      "id": "br-critical-rendering",
+      "topicId": "browser",
+      "title": "Critical rendering path",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["performance"],
+      "answer": "Steps from HTML bytes to pixels: 1. Parse HTML → DOM. 2. Parse CSS → CSSOM. 3. Combine → render tree. 4. Layout (positions/sizes). 5. Paint (rasterize). 6. Composite (assemble layers). CSS blocks rendering (until parsed); JS blocks parsing (until executed). Optimize by minimizing render-blocking resources (inline critical CSS, defer JS, preload fonts).",
+      "codeSnippet": "<!-- defer: download in parallel, execute after parse -->\n<script defer src=\"/app.js\"></script>\n\n<!-- async: download in parallel, execute ASAP (order not guaranteed) -->\n<script async src=\"/analytics.js\"></script>\n\n<!-- preload critical font -->\n<link rel=\"preload\" href=\"/font.woff2\" as=\"font\" crossorigin>",
+      "realWorldUsage": "Improving LCP, FCP. Understanding why a single render-blocking script tanks first paint.",
+      "commonMistakes": [
+        "Synchronous third-party scripts blocking parse.",
+        "Massive CSS file blocking render before above-the-fold paints.",
+        "Loading fonts without `font-display: swap` — invisible text."
+      ],
+      "followUps": [
+        {
+          "question": "What is render-blocking CSS?",
+          "answer": "Browsers wait for all CSS to parse before rendering — otherwise FOUC. Inline critical CSS for above-the-fold, async-load the rest via `media=print` trick or `<link rel=preload>`."
+        },
+        {
+          "question": "defer vs async?",
+          "answer": "Both don't block HTML parse. `defer`: execute after parse, in order. `async`: execute ASAP, no order guarantee. Use defer for ordered app code, async for independent scripts."
+        },
+        {
+          "question": "What is hydration?",
+          "answer": "SSR sends HTML; client React 'attaches' to existing DOM to make it interactive. Mismatch between server and client first render → hydration error."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/performance/rendering-pipeline"
+    },
+    {
+      "id": "br-cookies-storage-security",
+      "topicId": "browser",
+      "title": "Where to store auth tokens",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["security"],
+      "answer": "HttpOnly cookies are the safest for session tokens — JS can't read them, so XSS can't steal them. localStorage is convenient but readable by any JS on your origin — one XSS = stolen tokens. For SPAs talking to APIs: HttpOnly cookies with SameSite + CSRF protection. For mobile or cross-origin without CORS gymnastics: localStorage with strict XSS prevention.",
+      "codeSnippet": "// Server response (Node/Express)\nres.cookie('session', token, {\n  httpOnly: true,    // not readable by JS\n  secure: true,      // HTTPS only\n  sameSite: 'lax',   // CSRF protection\n  maxAge: 1000*60*60*24, // 1 day\n});",
+      "realWorldUsage": "Every auth flow. Choice between cookies and localStorage shapes your CSRF and XSS exposure.",
+      "commonMistakes": [
+        "JWT in localStorage = XSS reads it.",
+        "Cookies without SameSite = CSRF exposure.",
+        "Cookies without Secure flag in production."
+      ],
+      "followUps": [
+        {
+          "question": "What's the BFF pattern?",
+          "answer": "Backend-for-Frontend: tiny server proxying API calls; tokens live there in HttpOnly cookies. SPA never touches tokens. Best of both — cross-origin API + secure storage."
+        },
+        {
+          "question": "Refresh tokens?",
+          "answer": "Short-lived access JWT + long-lived refresh token (in HttpOnly cookie). When access expires, client posts to /refresh to get new pair. Limits damage from leaked access tokens."
+        },
+        {
+          "question": "What about sessionStorage?",
+          "answer": "Cleared on tab close — useful for very short-lived tokens. Still JS-readable, so XSS still wins. Same caveat as localStorage."
+        }
+      ]
+    },
+    {
+      "id": "br-history-api",
+      "topicId": "browser",
+      "title": "History API",
+      "difficulty": "Easy",
+      "frequency": 3,
+      "timeToComplete": 5,
+      "tags": ["routing"],
+      "answer": "`history.pushState`, `history.replaceState`, and the `popstate` event let SPAs change the URL without reloading. Back button works naturally. Router libraries (React Router) wrap this. Without it, you'd be stuck with hash routing or full reloads.",
+      "codeSnippet": "// Navigate without reload\nhistory.pushState({}, '', '/new-path');\n\n// Listen for back/forward\nwindow.addEventListener('popstate', (e) => {\n  // re-render based on new URL\n});",
+      "realWorldUsage": "Every SPA's router. Hooks into the Navigation API (newer) for richer control.",
+      "commonMistakes": [
+        "Push without listening for popstate — back button breaks the UI.",
+        "Pushing state that's not serializable — silently fails (state must be JSON-clonable).",
+        "Forgetting that page-load already pushed initial state."
+      ],
+      "followUps": [
+        {
+          "question": "What is the Navigation API?",
+          "answer": "Newer (Chromium-first) API replacing History. Cleaner: `navigation.intercept(handler)`, fires for every navigation including initial load. Will eventually replace history-based routing."
+        },
+        {
+          "question": "Hash vs history routing?",
+          "answer": "Hash (`#/about`): no server config needed. History (`/about`): cleaner URLs but server must serve index.html for unknown paths."
+        },
+        {
+          "question": "scrollRestoration?",
+          "answer": "`history.scrollRestoration = 'manual'` — disable browser's auto-restore so router can implement custom scroll handling (e.g., scroll to top on route change)."
+        }
+      ]
+    },
+    {
+      "id": "br-web-apis",
+      "topicId": "browser",
+      "title": "Useful Web APIs every dev should know",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["apis"],
+      "answer": "IntersectionObserver (lazy load, infinite scroll, visibility tracking). ResizeObserver (element size changes). MutationObserver (DOM mutations). matchMedia (responsive in JS). requestIdleCallback (defer work). Web Locks (cross-tab coordination). BroadcastChannel (tab-to-tab messaging). Each replaces a fragile polyfill of yesteryear.",
+      "codeSnippet": "// Lazy load on scroll into view\nconst io = new IntersectionObserver((entries) => {\n  for (const e of entries) {\n    if (e.isIntersecting) {\n      e.target.src = e.target.dataset.src;\n      io.unobserve(e.target);\n    }\n  }\n});\ndocument.querySelectorAll('img[data-src]').forEach(img => io.observe(img));",
+      "realWorldUsage": "Lazy images, infinite scrollers, sticky elements when scrolling, autoplay videos when visible.",
+      "commonMistakes": [
+        "Scroll listeners instead of IntersectionObserver — slow, jank.",
+        "ResizeObserver triggering its own resize → infinite loop.",
+        "MutationObserver without disconnect() — leaks."
+      ],
+      "followUps": [
+        {
+          "question": "What is requestIdleCallback?",
+          "answer": "Schedules work for browser idle periods. Useful for non-critical background tasks (analytics, prefetch). Not in Safari yet; polyfill or fall back to setTimeout."
+        },
+        {
+          "question": "BroadcastChannel use cases?",
+          "answer": "Sync state across tabs of same origin (e.g., user logs out → all tabs log out). Lighter than localStorage + event listener."
+        },
+        {
+          "question": "Visual Viewport API?",
+          "answer": "Reports the visible viewport including soft keyboards, pinch-zoom. Useful for mobile UIs that need to react to keyboard appearing."
+        }
+      ]
+    },
+    {
+      "id": "br-iframe-postmessage",
+      "topicId": "browser",
+      "title": "iframes and postMessage",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["isolation"],
+      "answer": "iframes embed an isolated document — different origin = isolated cookies, storage, JS. Communicate cross-origin with `postMessage`: parent posts to iframe's contentWindow; iframe posts to parent's window. Always validate `event.origin`. Use the iframe `sandbox` attribute to limit capabilities of embedded untrusted content.",
+      "codeSnippet": "// Parent → iframe\niframe.contentWindow.postMessage({ type: 'load', data }, 'https://embed.example.com');\n\n// Iframe ← receive\nwindow.addEventListener('message', e => {\n  if (e.origin !== 'https://parent.example.com') return;  // ALWAYS validate\n  handle(e.data);\n});",
+      "realWorldUsage": "Embed widgets (chat, video, payment), third-party integrations, ad iframes.",
+      "commonMistakes": [
+        "Not validating event.origin — accept any sender.",
+        "postMessage `*` target — leaks data to whoever frames you.",
+        "iframe without sandbox for untrusted content."
+      ],
+      "followUps": [
+        {
+          "question": "What does sandbox=\"\" do?",
+          "answer": "Removes ALL permissions: no JS, no forms, no top-level navigation, no popups. Add tokens to allow individually (`allow-scripts allow-same-origin`). For embedding untrusted content."
+        },
+        {
+          "question": "CSP frame-ancestors?",
+          "answer": "Controls who can embed YOUR page in an iframe. `frame-ancestors 'none'` prevents clickjacking. Replaces older X-Frame-Options."
+        },
+        {
+          "question": "iframe vs Web Components?",
+          "answer": "iframe: full process/document isolation, separate JS context, slow startup. Web Components: shadow DOM scoping but same JS context. Iframe for security; Web Components for encapsulation."
+        }
+      ]
+    },
+    {
+      "id": "br-url-typed",
+      "topicId": "browser",
+      "title": "What happens when you type a URL and press Enter?",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 9,
+      "tags": ["fundamentals", "interview"],
+      "answer": "The full chain, in order: (1) Browser parses the URL. (2) Checks HSTS / autocomplete and may upgrade http→https. (3) DNS resolution: cache → OS resolver → recursive resolver → authoritative server. (4) TCP three-way handshake. (5) TLS handshake (1-RTT in TLS 1.3). (6) HTTP request sent. (7) Server processes (auth, DB, render) → returns first byte (TTFB). (8) Browser receives bytes, starts streaming-parse the HTML, discovers subresources (CSS, JS, images), starts fetching in parallel. (9) Builds DOM + CSSOM → render tree → layout → paint → composite. (10) Hydration if SSR. (11) Page is interactive. Knowing which step dominates lets you optimize the right thing.",
+      "codeSnippet": "// Measure each step at runtime\nconst nav = performance.getEntriesByType('navigation')[0];\nconsole.log({\n  dns: nav.domainLookupEnd - nav.domainLookupStart,\n  tcp: nav.connectEnd - nav.connectStart,\n  tls: nav.secureConnectionStart > 0 ? nav.connectEnd - nav.secureConnectionStart : 0,\n  ttfb: nav.responseStart - nav.requestStart,\n  download: nav.responseEnd - nav.responseStart,\n  domInteractive: nav.domInteractive,\n  loaded: nav.loadEventEnd,\n});",
+      "realWorldUsage": "Classic 'design an experience' interview question. The answer maps to every perf optimization you'd ever do.",
+      "commonMistakes": [
+        "Skipping DNS / TCP / TLS — these dominate cold starts.",
+        "Treating it as 'just fetch HTML' — the parallel resource discovery during HTML parsing is critical.",
+        "Forgetting hydration when discussing SSR apps."
+      ],
+      "followUps": [
+        {
+          "question": "Where can a CDN help?",
+          "answer": "Steps 3–7 — DNS routes to a nearby edge, TCP/TLS happen against the edge, and TTFB is the edge's local server. Saves hundreds of ms for global users."
+        },
+        {
+          "question": "How does HTTP/3 change this?",
+          "answer": "HTTP/3 (over QUIC) combines TCP + TLS into one handshake (or 0-RTT with prior connection). Faster connection setup. No head-of-line blocking between streams."
+        },
+        {
+          "question": "When does the browser show pixels first?",
+          "answer": "After it has enough of the DOM + CSSOM to compute layout for above-the-fold content. Critical CSS, font-display: swap, and avoiding render-blocking JS all push this earlier."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/networking/http-req-res"
+    },
+    {
+      "id": "br-memory-gc",
+      "topicId": "browser",
+      "title": "Memory management and garbage collection",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["fundamentals", "internals"],
+      "answer": "JS runs in a managed heap. V8 uses a generational GC: young generation (Scavenger — fast, cheap) for short-lived objects; old generation (Mark-Sweep-Compact — slower) for survivors. The GC reclaims memory by tracing from roots (globals, the stack) — anything unreachable is collected. As a developer you can't trigger GC, but you cause leaks by keeping references unintentionally: detached DOM nodes held in closures, listeners not removed, timers still running, observers not disconnected.",
+      "codeSnippet": "// Classic leak: detached DOM node kept alive by a closure\nfunction setup() {\n  const big = document.createElement('div');\n  big.innerHTML = veryLargeHTML;\n  document.body.appendChild(big);\n  return () => big.remove();          // removes from DOM\n  // ...but if the returned function is kept around, `big` is too.\n}\n\n// Other common leaks\nwindow.addEventListener('scroll', handler);   // never removed\nsetInterval(work, 1000);                       // never cleared\nconst io = new IntersectionObserver(...);\nio.observe(el);                                 // never disconnect()ed",
+      "realWorldUsage": "Investigating slow long-running apps — Gmail-style, dashboards, anything users keep open for hours.",
+      "commonMistakes": [
+        "Assuming setting a variable to null forces GC — it doesn't, but it MAY allow it.",
+        "Storing large data in module-scoped Maps that grow unbounded.",
+        "Forgetting cleanup in React effects, intervals, observers, subscriptions."
+      ],
+      "followUps": [
+        {
+          "question": "How do I find a memory leak?",
+          "answer": "Chrome DevTools Memory → 'Heap snapshot'. Take three snapshots: baseline, after action, after action+gc. Compare 'objects allocated between snapshots' — anything growing across cycles is a leak. The 'Retainers' panel shows what's holding the reference."
+        },
+        {
+          "question": "What is the WeakRef API?",
+          "answer": "Lets you hold a reference that doesn't prevent GC. `new WeakRef(obj)` + `ref.deref()`. Rare; mostly used in caches. Always pair with FinalizationRegistry if you need to know when something was collected."
+        },
+        {
+          "question": "Are closures memory leaks?",
+          "answer": "Closures aren't leaks by themselves — they're leaks when you forget you're holding them. Any captured variable is alive while the closure is reachable; that's the contract."
+        }
+      ]
+    }
+  ]
+}

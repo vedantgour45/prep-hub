@@ -1,0 +1,791 @@
+{
+  "id": "performance",
+  "title": "Performance",
+  "icon": "zap",
+  "description": "Core Web Vitals, rendering pipeline, bundle size, and the levers that move them.",
+  "color": "from-orange-400 to-orange-600",
+  "accent": "orange",
+  "defaultPlayground": "javascript",
+  "questions": [
+    {
+      "id": "perf-core-web-vitals",
+      "topicId": "performance",
+      "title": "Core Web Vitals: LCP, INP, CLS",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["metrics"],
+      "answer": "Three user-centric metrics. LCP (Largest Contentful Paint): when the main content is visible — target < 2.5s. INP (Interaction to Next Paint, replaced FID in 2024): worst input latency to next paint — target < 200ms. CLS (Cumulative Layout Shift): unexpected layout movement — target < 0.1. These are what Google ranks, and they correlate with real user satisfaction.",
+      "codeSnippet": "// Measure with web-vitals\nimport { onLCP, onINP, onCLS } from 'web-vitals';\n\nonLCP(metric => console.log('LCP', metric.value));\nonINP(metric => console.log('INP', metric.value));\nonCLS(metric => console.log('CLS', metric.value));",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Simulated CWV reporter\nfunction onLCP(cb) {\n  if ('PerformanceObserver' in self) {\n    new PerformanceObserver(list => {\n      const entries = list.getEntries();\n      const last = entries[entries.length - 1];\n      cb({ name: 'LCP', value: last.renderTime || last.loadTime });\n    }).observe({ type: 'largest-contentful-paint', buffered: true });\n  }\n}\n\nonLCP(m => console.log(m));\nconsole.log('LCP observer attached.');\n"
+        }
+      },
+      "realWorldUsage": "Every public-facing site. Search rankings, ad spend efficiency, conversion all correlate.",
+      "commonMistakes": [
+        "Optimizing lab metrics (Lighthouse) only — field data (real users) is what counts.",
+        "Setting `loading=\"lazy\"` on the LCP image — slows it down.",
+        "Heavy JS frameworks that block the main thread for hundreds of ms during hydration."
+      ],
+      "followUps": [
+        {
+          "question": "Difference between lab and field data?",
+          "answer": "Lab: synthetic test in a controlled environment (Lighthouse). Field: real users' devices and networks (CrUX, RUM). Lab is reproducible; field is reality. Optimize for both, prioritize field."
+        },
+        {
+          "question": "How is INP different from FID?",
+          "answer": "FID only measured the FIRST interaction's delay; INP measures the WORST interaction's full latency to next paint over the page's lifetime. Much more demanding — covers slow scrolls, slow click handlers, heavy hydration."
+        },
+        {
+          "question": "What's a good INP fix?",
+          "answer": "Break up long tasks (yield to event loop), defer non-critical JS, use `useDeferredValue`/`useTransition` in React, debounce/throttle handlers, move work to workers."
+        }
+      ]
+    },
+    {
+      "id": "perf-rendering-pipeline",
+      "topicId": "performance",
+      "title": "The browser rendering pipeline",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["fundamentals"],
+      "answer": "Pipeline: parse HTML → DOM; parse CSS → CSSOM; combine → render tree; layout (positions, sizes); paint (pixels per layer); composite (assemble layers on GPU). JS can interrupt at any point. Changes to layout properties (width, top) re-run from layout. Changes to paint properties (color, background) re-run from paint. Changes to transform/opacity skip to composite — fastest.",
+      "codeSnippet": "// Layout-triggering — slow\nel.style.width = '300px';\n\n// Paint-triggering — medium\nel.style.background = 'red';\n\n// Composite-only — fast\nel.style.transform = 'translateX(100px)';",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Demonstrate forced sync layout\nconst log = (s) => document.body.appendChild(Object.assign(document.createElement('div'), { textContent: s }));\n\ndocument.body.innerHTML = '<div id=box style=\"width:100px;height:100px;background:#7c3aed\"></div>';\nconst box = document.getElementById('box');\n\n// Bad: read in a loop after writing — forces layout each iteration\nconst start = performance.now();\nfor (let i = 0; i < 100; i++) {\n  box.style.width = (100 + i) + 'px';\n  void box.offsetWidth; // forces layout\n}\nlog(`Forced layout: ${(performance.now() - start).toFixed(2)}ms`);\n\n// Good: batch reads then writes\nconst start2 = performance.now();\nconst widths = [];\nfor (let i = 0; i < 100; i++) widths.push(box.offsetWidth + i);\nfor (let i = 0; i < 100; i++) box.style.width = widths[i] + 'px';\nlog(`Batched: ${(performance.now() - start2).toFixed(2)}ms`);\n"
+        }
+      },
+      "realWorldUsage": "Every animation. Every scroll-driven interaction. Knowing the pipeline tells you what's expensive.",
+      "commonMistakes": [
+        "Layout thrashing: alternating read (`offsetWidth`) and write (`style.x`) in a loop — each read forces sync layout.",
+        "Heavy box-shadow on many elements — paint dominates.",
+        "Promoting too many layers with `will-change` — GPU memory fills up."
+      ],
+      "followUps": [
+        {
+          "question": "What's layout thrashing?",
+          "answer": "Forcing the browser to layout repeatedly in one frame by interleaving reads (`offsetWidth`, `getBoundingClientRect`) and writes (`style.x`). Each read invalidates the cached layout. Batch reads then writes."
+        },
+        {
+          "question": "What is the compositor thread?",
+          "answer": "Browser thread that composites pre-rendered layers using the GPU. It runs independently of the main thread, so scrolling and `transform`/`opacity` animations stay smooth even if JS is blocking."
+        },
+        {
+          "question": "When are new layers created?",
+          "answer": "On `position: fixed`, `transform: translateZ(0)`, `will-change`, video, canvas, iframes. Each layer costs memory; too many = GPU pressure."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/performance/rendering-pipeline"
+    },
+    {
+      "id": "perf-bundle-size",
+      "topicId": "performance",
+      "title": "Reducing JS bundle size",
+      "difficulty": "Medium",
+      "frequency": 5,
+      "timeToComplete": 8,
+      "tags": ["bundling"],
+      "answer": "Levers in order of impact: code splitting (per-route lazy loading), tree shaking (ESM imports, side-effect-free), replacing heavy libraries (moment → date-fns/dayjs, lodash → individual imports), removing polyfills the browser doesn't need (browserslist tuning), compressing (Brotli > gzip). Measure with `vite build --analyze` or webpack-bundle-analyzer.",
+      "codeSnippet": "// Bad: pulls all of lodash\nimport _ from 'lodash';\n\n// Better\nimport debounce from 'lodash/debounce';\n\n// Best (tree-shakable)\nimport { debounce } from 'lodash-es';\n\n// Lazy route\nconst Settings = React.lazy(() => import('./Settings'));",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Estimate bytes of an imported function (toy example)\nfunction debounce(fn, ms) {\n  let t;\n  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };\n}\nconst src = debounce.toString();\nconsole.log(`debounce source: ${src.length} chars`);\nconsole.log(src);\n"
+        }
+      },
+      "realWorldUsage": "Every web app over 100KB. Mobile users on 3G feel every kilobyte.",
+      "commonMistakes": [
+        "Adding heavy deps (moment, lodash) without checking weight.",
+        "Importing from `lodash` instead of `lodash/<name>` — no tree shaking.",
+        "Shipping polyfills for browsers that don't need them — set browserslist correctly."
+      ],
+      "followUps": [
+        {
+          "question": "What is tree shaking?",
+          "answer": "Bundler eliminates exports that are imported but never used. Requires ESM (static imports), `sideEffects: false` in package.json. CommonJS can't be tree-shaken reliably."
+        },
+        {
+          "question": "Brotli vs gzip?",
+          "answer": "Brotli compresses ~15–25% smaller than gzip on JS/CSS at the cost of slower compression (one-time at build). Modern hosts (Cloudflare, Vercel, Netlify) serve Brotli by default."
+        },
+        {
+          "question": "How small is small enough?",
+          "answer": "Under 100KB JS (gzipped) for fast interaction on mobile. 200KB+ noticeable on slow networks. Lighthouse warns at 250KB+. SPA shells often blow past this — code splitting brings per-route in line."
+        }
+      ]
+    },
+    {
+      "id": "perf-debounce-throttle",
+      "topicId": "performance",
+      "title": "Debounce vs throttle",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 5,
+      "tags": ["patterns"],
+      "answer": "Debounce: delay execution until N ms after the last call. Resets the timer on every call. Used for: search input (only fire after typing pauses), resize-end. Throttle: execute at most once per N ms. Skip extra calls in between. Used for: scroll, mousemove, drag handlers. Both reduce work; they're not interchangeable.",
+      "codeSnippet": "function debounce(fn, ms) {\n  let t;\n  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };\n}\n\nfunction throttle(fn, ms) {\n  let last = 0;\n  return (...a) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...a); }\n  };\n}",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "function debounce(fn, ms) {\n  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };\n}\nfunction throttle(fn, ms) {\n  let last = 0; return (...a) => { const n = Date.now(); if (n - last >= ms) { last = n; fn(...a); } };\n}\n\nconst dlog = debounce(x => console.log('debounced', x), 300);\nconst tlog = throttle(x => console.log('throttled', x), 300);\n\n[1,2,3,4,5,6,7,8,9,10].forEach((i, idx) => {\n  setTimeout(() => { dlog(i); tlog(i); }, idx * 50);\n});\n"
+        }
+      },
+      "realWorldUsage": "Search inputs (debounce), scroll handlers (throttle), window.resize (debounce trailing), drag (throttle), button protection from double-click (debounce leading).",
+      "commonMistakes": [
+        "Using debounce for scroll — feels laggy (handler only fires when scroll stops).",
+        "Using throttle for search — fires too often, hits API on every burst.",
+        "Forgetting leading-edge variants — debounce can fire immediately + suppress for N ms."
+      ],
+      "followUps": [
+        {
+          "question": "Leading vs trailing edge?",
+          "answer": "Trailing (default): fires AFTER the wait. Leading: fires IMMEDIATELY then suppresses. Trailing for search (you want the final value), leading for button click protection (act first, ignore subsequent)."
+        },
+        {
+          "question": "What's `requestAnimationFrame`-throttle?",
+          "answer": "Throttle by frame instead of fixed ms: `let pending = false; () => { if (!pending) { pending = true; rAF(() => { pending = false; fn(); }); } }`. Smoother than ms throttle for animations."
+        },
+        {
+          "question": "Lodash vs own implementation?",
+          "answer": "Lodash adds ~3KB for debounce + throttle. For one-offs, 10 lines of own code save the import. Lodash's versions handle edge cases (cancel, flush) — useful if you need them."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/javascript/debounce-throttle"
+    },
+    {
+      "id": "perf-virtualization",
+      "topicId": "performance",
+      "title": "Virtualizing long lists",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["techniques"],
+      "answer": "For lists of 1000+ items, rendering all DOM nodes is wasteful — only a viewport's worth is visible. Virtualization renders only visible items + a small buffer, recycling DOM nodes as you scroll. Libraries: `@tanstack/react-virtual`, `react-window`, `react-virtuoso`. Replaces 10,000-row tables that lock the browser with smooth 60fps scrolling.",
+      "codeSnippet": "import { useVirtualizer } from '@tanstack/react-virtual';\n\nconst parentRef = useRef();\nconst v = useVirtualizer({\n  count: items.length,\n  getScrollElement: () => parentRef.current,\n  estimateSize: () => 40,\n  overscan: 5,\n});\n\nreturn (\n  <div ref={parentRef} style={{ height: 400, overflow: 'auto' }}>\n    <div style={{ height: v.getTotalSize() }}>\n      {v.getVirtualItems().map(item => (\n        <div key={item.key} style={{ transform: `translateY(${item.start}px)` }}>\n          {items[item.index].label}\n        </div>\n      ))}\n    </div>\n  </div>\n);",
+      "realWorldUsage": "Chat logs, comment threads, search results, data tables, infinite feeds.",
+      "commonMistakes": [
+        "Variable-height items with hardcoded `itemSize` — wrong scrollbar, jittery scrolling. Use a measurer.",
+        "Searching/filtering: forget that virtualization counts unfiltered items — pass the filtered list as data.",
+        "Virtualizing under 200 items — overhead exceeds savings."
+      ],
+      "followUps": [
+        {
+          "question": "When NOT to virtualize?",
+          "answer": "Lists under ~200 items where every item is cheap. CSS-only solutions (`content-visibility: auto`) on long pages. Anything that needs `Ctrl+F` to find offscreen content — virtualization breaks browser find."
+        },
+        {
+          "question": "Windowing vs virtualization?",
+          "answer": "Same thing. 'Windowing' is the older term; 'virtualization' is more common today. Both mean: render only what's visible."
+        },
+        {
+          "question": "How to handle accessibility?",
+          "answer": "Use ARIA roles (`role=\"list\"`, `role=\"listitem\"`) with proper `aria-rowcount`/`aria-rowindex` for tables. Screen reader users still hear total counts even if not all rows are in DOM."
+        }
+      ]
+    },
+    {
+      "id": "perf-image-optimization",
+      "topicId": "performance",
+      "title": "Image optimization",
+      "difficulty": "Easy",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["assets"],
+      "answer": "Images are usually the largest payload. Steps: serve modern formats (AVIF/WebP with fallbacks), responsive sizes (`srcset`/`sizes`), correct dimensions (width/height attributes to prevent CLS), `loading=\"lazy\"` for offscreen, `fetchpriority=\"high\"` for the LCP image. Use a CDN with image transforms (Cloudinary, Imgix, Vercel/Next Image).",
+      "codeSnippet": "<img\n  src=\"/hero.jpg\"\n  srcset=\"/hero-400.jpg 400w, /hero-800.jpg 800w, /hero-1600.jpg 1600w\"\n  sizes=\"(min-width:768px) 50vw, 100vw\"\n  width=\"800\" height=\"450\"\n  loading=\"lazy\"\n  fetchpriority=\"high\"\n  alt=\"\">",
+      "realWorldUsage": "Every site with images. Often the cheapest perf win — swapping a 1MB JPEG for a 150KB AVIF transforms LCP.",
+      "commonMistakes": [
+        "No width/height = layout shift on load.",
+        "Lazy-loading the LCP image — delays the metric.",
+        "Serving full-resolution images on mobile.",
+        "Forgetting `decoding=\"async\"` for offscreen images."
+      ],
+      "followUps": [
+        {
+          "question": "AVIF vs WebP?",
+          "answer": "AVIF ~30% smaller than WebP. Supported in all evergreen browsers since 2024. Use `<picture>` with AVIF first, WebP next, JPEG fallback last."
+        },
+        {
+          "question": "What's `fetchpriority`?",
+          "answer": "Browser hint: `high` for the LCP image, `low` for non-critical. Improves resource scheduling so the important image starts earlier."
+        },
+        {
+          "question": "When use SVG?",
+          "answer": "Icons, logos, simple illustrations. Scale-free, tiny, accessible. Inline SVG = no extra request. PNG/JPEG/AVIF for photos and complex art."
+        }
+      ]
+    },
+    {
+      "id": "perf-caching",
+      "topicId": "performance",
+      "title": "HTTP caching headers",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["network"],
+      "answer": "`Cache-Control` rules: `max-age=N` (cache for N seconds), `s-maxage=N` (CDN cache), `immutable` (never revalidate — for hashed assets), `no-cache` (must revalidate before use), `no-store` (never cache). Strategy: hash filenames (e.g., `main.a3f.js`) and serve with `Cache-Control: public, max-age=31536000, immutable`. HTML stays at `no-cache` so updates ship instantly.",
+      "codeSnippet": "// nginx\nlocation ~* \\.(js|css)$ {\n  add_header Cache-Control \"public, max-age=31536000, immutable\";\n}\n\nlocation = /index.html {\n  add_header Cache-Control \"no-cache\";\n}",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Inspect cache headers of a fetched resource\nfetch('https://httpbin.org/cache/3600').then(r => {\n  console.log('Cache-Control:', r.headers.get('Cache-Control'));\n  console.log('Age:', r.headers.get('Age'));\n  console.log('ETag:', r.headers.get('ETag'));\n});\n"
+        }
+      },
+      "realWorldUsage": "Every asset on every site. The difference between a 50ms repeat visit and a 2000ms one.",
+      "commonMistakes": [
+        "Caching HTML for hours and being unable to deploy fixes quickly.",
+        "Not hashing assets — caches serve stale JS forever.",
+        "Setting both `Cache-Control` and `Expires` and getting inconsistent behavior."
+      ],
+      "followUps": [
+        {
+          "question": "What's `stale-while-revalidate`?",
+          "answer": "`Cache-Control: max-age=60, stale-while-revalidate=300` — serve from cache instantly, then fetch fresh in the background. Users get fast loads; data stays current within 5 min."
+        },
+        {
+          "question": "ETag vs Last-Modified?",
+          "answer": "Both for conditional requests. ETag = content hash (stronger). Last-Modified = timestamp (weaker, no sub-second). Server returns 304 if unchanged, saving bytes."
+        },
+        {
+          "question": "Service worker caching?",
+          "answer": "Programmatic cache control via JS. Strategies: cache-first (offline-ready), network-first (freshest), stale-while-revalidate. Workbox makes them trivial."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/web-api/caching"
+    },
+    {
+      "id": "perf-prefetch-preload",
+      "topicId": "performance",
+      "title": "preload, prefetch, preconnect",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["network"],
+      "answer": "Resource hints that change the browser's loading priority. `preload`: fetch ASAP (e.g., critical font). `prefetch`: low-priority cache for next-navigation. `preconnect`: open TCP+TLS to a domain you'll request from. `dns-prefetch`: just DNS lookup. Use them sparingly — over-preloading wastes bandwidth and competes with critical resources.",
+      "codeSnippet": "<link rel=\"preconnect\" href=\"https://api.site.com\">\n<link rel=\"preload\" href=\"/fonts/inter.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"prefetch\" href=\"/next-page.js\">",
+      "realWorldUsage": "Critical fonts (preload), upcoming routes on hover (prefetch), third-party APIs (preconnect).",
+      "commonMistakes": [
+        "Preload everything — defeats prioritization.",
+        "Preload without `crossorigin` for CORS-fetched resources — browser fetches twice.",
+        "Forgetting that `<link rel=preload>` on fonts requires `as=\"font\"` and crossorigin."
+      ],
+      "followUps": [
+        {
+          "question": "Modulepreload?",
+          "answer": "`<link rel=\"modulepreload\" href=\"/a.js\">` — like preload but for ESM modules, so the browser parses and stores them in the module map. Useful for entry-point chunks."
+        },
+        {
+          "question": "What is speculation rules?",
+          "answer": "Chrome's `<script type=\"speculationrules\">` API: declare URLs to prefetch or prerender on user hover/idle. More powerful than `<link rel=prefetch>`."
+        },
+        {
+          "question": "What does preconnect cost?",
+          "answer": "A TCP handshake + TLS = ~300–500ms saved when the request actually fires. The cost is keeping the connection open briefly. Limit to 4–6 origins."
+        }
+      ]
+    },
+    {
+      "id": "perf-web-workers",
+      "topicId": "performance",
+      "title": "Web Workers",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 8,
+      "tags": ["techniques"],
+      "answer": "Web Workers run JS in a separate thread — no DOM access, communicate via `postMessage`. Use them for heavy CPU work (image processing, parsing, encryption, large JSON) so the main thread stays free for UI. Comlink wraps the postMessage API as Promises. Service Workers are different — they intercept network requests.",
+      "codeSnippet": "// worker.js\nself.onmessage = e => {\n  const result = heavyWork(e.data);\n  self.postMessage(result);\n};\n\n// main.js\nconst w = new Worker('worker.js');\nw.postMessage(input);\nw.onmessage = e => console.log(e.data);",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Inline worker via Blob URL\nconst src = `\n  self.onmessage = e => {\n    const n = e.data;\n    let r = 0;\n    for (let i = 0; i < n; i++) r += Math.sqrt(i);\n    self.postMessage(r);\n  };\n`;\nconst w = new Worker(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));\nw.onmessage = e => console.log('worker result:', e.data);\nw.postMessage(5_000_000);\nconsole.log('main thread NOT blocked');\n"
+        }
+      },
+      "realWorldUsage": "Image filters, video encoding (ffmpeg.wasm), spreadsheet calculations, indexedDB queries, AI model inference, crypto.",
+      "commonMistakes": [
+        "Trying to access DOM from a worker — not allowed.",
+        "Heavy serialization on every message — use `Transferable` (`ArrayBuffer`) to move data without copying.",
+        "Creating one worker per task — pool them; setup cost is high."
+      ],
+      "followUps": [
+        {
+          "question": "What is Comlink?",
+          "answer": "A library that wraps postMessage as RPC. You call `worker.add(2, 3)` and it transparently posts/awaits. Much cleaner than manual event handlers."
+        },
+        {
+          "question": "Workers vs main-thread chunking?",
+          "answer": "Workers truly run in parallel — best for sustained CPU work. Chunking with `setTimeout` / `requestIdleCallback` keeps work on the main thread but yields periodically. Workers preferred for >100ms tasks."
+        },
+        {
+          "question": "Service Worker vs Web Worker?",
+          "answer": "Different APIs. Service Workers proxy network requests, enable offline apps, handle push. Web Workers are CPU-only. Both run off-main-thread."
+        }
+      ]
+    },
+    {
+      "id": "perf-memoization",
+      "topicId": "performance",
+      "title": "Memoization patterns",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 6,
+      "tags": ["techniques"],
+      "answer": "Cache function results by input. Single-value memo: `let cached; if (input === lastInput) return cached`. Map-based memo: `cache.get(key) ?? compute()`. In React: `useMemo` for values, `useCallback` for stable function references, `React.memo` for component skip. Trade memory for compute. Don't memoize cheap computations.",
+      "codeSnippet": "function memoize(fn) {\n  const cache = new Map();\n  return (...args) => {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn(...args);\n    cache.set(key, result);\n    return result;\n  };\n}",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "function memoize(fn) {\n  const cache = new Map();\n  return (n) => cache.has(n) ? cache.get(n) : (cache.set(n, fn(n)), cache.get(n));\n}\n\nfunction fib(n) { return n < 2 ? n : memoFib(n - 1) + memoFib(n - 2); }\nconst memoFib = memoize(fib);\n\nconst t1 = performance.now();\nconsole.log('fib(40) =', memoFib(40));\nconsole.log(`Took ${(performance.now() - t1).toFixed(2)}ms`);\n"
+        }
+      },
+      "realWorldUsage": "Expensive selectors in stores (reselect), pure utility functions, derived state in React.",
+      "commonMistakes": [
+        "`JSON.stringify` as cache key — slow on large objects, doesn't handle functions/dates.",
+        "Memoizing without bounding cache size — memory leak.",
+        "Memoizing functions whose inputs change every call — pure overhead."
+      ],
+      "followUps": [
+        {
+          "question": "What is reselect?",
+          "answer": "Memoized selector library for Redux. `createSelector(inputSelectors, combiner)` recomputes only when an input reference changes. Saves derived-state computation on every store dispatch."
+        },
+        {
+          "question": "WeakMap-based memo?",
+          "answer": "Use a WeakMap when keys are objects you don't want to leak — entries are garbage-collected when the key has no other references. Great for caching per-component or per-instance values."
+        },
+        {
+          "question": "When is `useMemo` bad?",
+          "answer": "When the computation is cheaper than the memoization overhead (object compare, hook bookkeeping). Most renders are fine without it; profile before sprinkling memo everywhere."
+        }
+      ]
+    },
+    {
+      "id": "perf-css-perf",
+      "topicId": "performance",
+      "title": "CSS performance: contain and content-visibility",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["css", "techniques"],
+      "answer": "`content-visibility: auto` tells the browser to skip layout/paint for offscreen elements — massive speedup on long pages. Pair with `contain-intrinsic-size` so the scrollbar is accurate. `contain: layout style paint` declares boundaries so changes inside an element don't escape. Both reduce reflow scope.",
+      "codeSnippet": "section.long {\n  content-visibility: auto;\n  contain-intrinsic-size: 0 500px;\n}\n\n.card {\n  contain: layout style; /* updates here don't ripple out */\n}",
+      "realWorldUsage": "Marketing pages with many sections, long lists, dashboard cards.",
+      "commonMistakes": [
+        "Forgetting `contain-intrinsic-size` — scrollbar jumps as items materialize.",
+        "Over-using `contain` — incorrect containment breaks layout in subtle ways.",
+        "Believing `content-visibility` works on currently-visible elements — it skips offscreen only."
+      ],
+      "followUps": [
+        {
+          "question": "What about `will-change`?",
+          "answer": "Browser hint: 'this property will animate, promote to its own layer.' Useful right before an animation; remove after. Over-using it eats GPU memory."
+        },
+        {
+          "question": "Difference between `contain: paint` and `overflow: hidden`?",
+          "answer": "`overflow: hidden` clips visually. `contain: paint` ALSO tells the browser nothing outside paints — enabling layer optimizations. Often combined: `overflow: hidden; contain: paint`."
+        },
+        {
+          "question": "Does `content-visibility` hurt CLS?",
+          "answer": "If you omit `contain-intrinsic-size`, yes — placeholders take 0 space until rendered. Always pair them."
+        }
+      ]
+    },
+    {
+      "id": "perf-fonts",
+      "topicId": "performance",
+      "title": "Optimizing web fonts",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["assets"],
+      "answer": "Fonts often block render. Levers: `font-display: swap` (show fallback first, swap when loaded), preload critical fonts, subset to only needed characters, use variable fonts (one file vs 6+), self-host (don't depend on Google Fonts CSS round-trip), avoid invisible text (FOIT).",
+      "codeSnippet": "<link rel=\"preload\" href=\"/inter.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n\n@font-face {\n  font-family: 'Inter';\n  src: url('/inter.woff2') format('woff2-variations');\n  font-weight: 100 900;\n  font-display: swap;\n  unicode-range: U+0000-00FF; /* latin only */\n}",
+      "realWorldUsage": "Brand fonts on every page. The difference between 2s and 200ms LCP is often the font path.",
+      "commonMistakes": [
+        "Using Google Fonts CSS — adds a network hop. Self-host the font files.",
+        "No `font-display` — invisible text for 3s+ on slow connections.",
+        "Loading 8 weights when 2 would do."
+      ],
+      "followUps": [
+        {
+          "question": "What's `size-adjust`?",
+          "answer": "CSS property on `@font-face` that scales the font metrics to match a fallback — eliminating layout shift when the web font finally loads. Combine with `ascent-override` / `descent-override`."
+        },
+        {
+          "question": "Should I use system fonts?",
+          "answer": "If brand doesn't require a custom face — yes. `font-family: system-ui, -apple-system, ...` uses the user's native font. Zero bytes, instant render."
+        },
+        {
+          "question": "What is `unicode-range`?",
+          "answer": "Tells the browser to download a font file only if the page uses characters in the range. Splits fonts by script (Latin, Cyrillic, CJK) so multilingual sites download only what they need."
+        }
+      ]
+    },
+    {
+      "id": "perf-react-render",
+      "topicId": "performance",
+      "title": "Optimizing React renders",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 8,
+      "tags": ["react"],
+      "answer": "Steps in order: (1) Identify what re-renders unexpectedly via React DevTools Profiler 'why did this render?'. (2) Fix stable references — `useMemo`/`useCallback` only where they prevent meaningful re-renders. (3) Split Context to limit cascade. (4) `React.memo` for heavy leaves. (5) Virtualize long lists. (6) Move state down — co-locate where it's used so updates don't bubble.",
+      "codeSnippet": "// Stable callback so memoized child doesn't re-render\nconst onSelect = useCallback(id => setSelected(id), []);\n\n// Memoize expensive derived data\nconst sorted = useMemo(() => items.sort(...), [items]);\n\n// Memo'd child skips when props unchanged\nconst MemoRow = React.memo(Row);",
+      "realWorldUsage": "Dashboards with frequent updates, large forms, real-time feeds.",
+      "commonMistakes": [
+        "Memoizing everything preemptively — adds overhead.",
+        "Forgetting that inline objects/arrays/functions create new references each render.",
+        "Reaching for memo when restructuring component tree (lifting state, splitting components) would solve it."
+      ],
+      "followUps": [
+        {
+          "question": "What is the React Compiler?",
+          "answer": "Auto-memoization compiler (experimental). Analyzes your code, inserts caching for stable references. Aims to remove manual `useMemo`/`useCallback`. Already in some Meta production apps."
+        },
+        {
+          "question": "What's the cost of `React.memo`?",
+          "answer": "A shallow prop comparison on every render. Worthwhile if the component is heavy; pure overhead if it renders cheaply or props change every time."
+        },
+        {
+          "question": "When does Context cause perf issues?",
+          "answer": "When the provider's value changes frequently and many consumers read it. Every consumer re-renders. Split contexts; or move state to a selectable store (Zustand, Jotai)."
+        }
+      ]
+    },
+    {
+      "id": "perf-network-waterfall",
+      "topicId": "performance",
+      "title": "Reading a network waterfall",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["debugging"],
+      "answer": "DevTools Network tab shows each request as a horizontal bar. Look for: (1) Long blue bars before a request — request blocking on something. (2) Long green (waiting) — slow server response. (3) Cascading dependencies — JS that fetches more JS that fetches data. (4) Resources in critical path that should be preloaded. The goal: parallelize, prioritize, drop the unnecessary.",
+      "codeSnippet": "// Measure with Performance API\nconst nav = performance.getEntriesByType('navigation')[0];\nconsole.log('DOM Interactive:', nav.domInteractive);\nconsole.log('DOM Complete:', nav.domComplete);\nconsole.log('Load:', nav.loadEventEnd);\n\nperformance.getEntriesByType('resource').forEach(r => {\n  console.log(r.name, r.duration);\n});",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Snapshot all resource timings\nconst entries = performance.getEntriesByType('resource');\nentries.sort((a, b) => b.duration - a.duration).slice(0, 10).forEach(r => {\n  console.log(`${r.duration.toFixed(1)}ms  ${r.name.slice(-60)}`);\n});\n"
+        }
+      },
+      "realWorldUsage": "Every perf investigation starts here. Identifies slow servers, render-blocking resources, request chains.",
+      "commonMistakes": [
+        "Ignoring TTFB (time to first byte) — server-side slowness can't be hidden client-side.",
+        "Looking at one resource at a time instead of the whole waterfall shape.",
+        "Not testing on slow networks — DevTools throttling reveals issues that fast wifi hides."
+      ],
+      "followUps": [
+        {
+          "question": "What is TTFB?",
+          "answer": "Time to First Byte — how long the server takes to respond. Affected by hosting region, server work, DB queries. Goal: under 500ms; great is under 200ms."
+        },
+        {
+          "question": "Critical request chain?",
+          "answer": "The longest dependent path: HTML → CSS → JS → API → render. Each step blocks the next. Shortening it is the biggest win. Lighthouse visualizes it."
+        },
+        {
+          "question": "How to test on slow networks?",
+          "answer": "DevTools Network throttling — 'Slow 4G' / 'Slow 3G'. Combined with CPU throttling (4× slowdown), simulates a mid-range mobile. Test releases under these conditions."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/networking/http-req-res"
+    },
+    {
+      "id": "perf-server-response",
+      "topicId": "performance",
+      "title": "Reducing TTFB and server response time",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 7,
+      "tags": ["backend"],
+      "answer": "TTFB combines: DNS, TCP, TLS, server processing, network. Wins: deploy to a region near users (or use a CDN edge), cache the HTML at the edge (Vercel, Cloudflare, Fastly), reduce DB roundtrips, stream the response so the browser can start parsing while the server is still rendering.",
+      "codeSnippet": "// Streaming SSR in Next.js / React 18\nexport default function Page() {\n  return (\n    <>\n      <Header />\n      <Suspense fallback={<Skeleton />}>\n        <SlowData /> {/* streams when ready */}\n      </Suspense>\n    </>\n  );\n}",
+      "realWorldUsage": "Server-rendered apps, any app where TTFB > 500ms. CDN edges have transformed what 'fast' looks like.",
+      "commonMistakes": [
+        "Synchronous DB queries in serialize-then-respond fashion — fan them out in parallel.",
+        "Deploying servers far from users — a US-East-only API is 200ms slower for everyone in Europe.",
+        "Not caching SSR HTML when content is the same for many users."
+      ],
+      "followUps": [
+        {
+          "question": "What is streaming SSR?",
+          "answer": "Server sends HTML in chunks as parts of the tree are ready. Browser parses earlier chunks while server computes later ones. Lower TTFB, faster First Contentful Paint."
+        },
+        {
+          "question": "Edge functions vs serverless?",
+          "answer": "Serverless (Lambda) runs in a few regions. Edge runs in 200+ edges close to users. Lower latency but stricter runtime (no Node APIs, smaller bundle, less CPU). Use for fast HTML, auth checks, redirects."
+        },
+        {
+          "question": "How does ISR help TTFB?",
+          "answer": "Incremental Static Regeneration: generate pages once, serve as static (single-digit ms TTFB), regenerate in background on a schedule. Best of static + dynamic."
+        }
+      ]
+    },
+    {
+      "id": "perf-main-thread",
+      "topicId": "performance",
+      "title": "Main thread work and long tasks",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["fundamentals"],
+      "answer": "The main thread runs JS, rendering, and user input handling. A 'long task' is any task >50ms — during it, no input is processed (this hurts INP). Mitigate: break work into chunks with `setTimeout(0)` / `scheduler.yield()` / `requestIdleCallback`, move work to Web Workers, defer non-critical JS, use `useTransition` in React.",
+      "codeSnippet": "// Yield to the event loop between chunks\nasync function processBigList(items) {\n  for (let i = 0; i < items.length; i++) {\n    process(items[i]);\n    if (i % 100 === 0) await new Promise(r => setTimeout(r, 0));\n  }\n}\n\n// Or scheduler.yield() in newer browsers\nawait scheduler.yield();",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "// Observe long tasks\nif ('PerformanceObserver' in self) {\n  const obs = new PerformanceObserver(list => {\n    list.getEntries().forEach(t => console.log(`Long task: ${t.duration.toFixed(0)}ms`));\n  });\n  try { obs.observe({ type: 'longtask', buffered: true }); } catch {}\n}\n\n// Simulate a long task\nconst start = Date.now();\nwhile (Date.now() - start < 200) {} // blocks 200ms\nconsole.log('done');\n"
+        }
+      },
+      "realWorldUsage": "Hydrating SSR apps, parsing large JSON, building large lists, expensive selectors. Where INP regresses, look here.",
+      "commonMistakes": [
+        "Trying to defer rendering, not the underlying work — yielding doesn't help if the work itself takes 500ms.",
+        "Using setTimeout(0) on every iteration of a small loop — overhead exceeds savings.",
+        "Forgetting that hydration is a long task on big React apps — RSC and progressive hydration help."
+      ],
+      "followUps": [
+        {
+          "question": "What is `scheduler.yield()`?",
+          "answer": "Newer browser API to explicitly yield to the event loop while continuing the same task soon. Better than `setTimeout(0)` (which may take ~4ms minimum and lose priority). Available in Chrome 129+."
+        },
+        {
+          "question": "Total Blocking Time (TBT)?",
+          "answer": "Lab metric: sum of how much each long task exceeded 50ms during page load. Correlates with INP in the field. Lighthouse reports it; aim for <200ms."
+        },
+        {
+          "question": "When is a worker overkill?",
+          "answer": "For one-off, short work (<100ms total). Setup cost (~1ms) + serialization dwarfs the savings. Workers shine for sustained or repeated heavy work."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/performance/performance"
+    },
+    {
+      "id": "perf-tree-shaking",
+      "topicId": "performance",
+      "title": "Tree shaking deep dive",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 7,
+      "tags": ["bundling"],
+      "answer": "Bundlers eliminate dead exports by tracing imports through ESM. Requirements: ES module syntax (not CJS), `sideEffects: false` (or specific files listed) in `package.json`, no top-level side effects (e.g., a `console.log` outside a function would prevent removal). Imports must be statically analyzable — dynamic `import(name)` defeats it.",
+      "codeSnippet": "// package.json — tells the bundler to drop unused exports\n{\n  \"sideEffects\": false\n}\n\n// or\n{\n  \"sideEffects\": [\"./src/polyfills.js\", \"*.css\"]\n}",
+      "realWorldUsage": "Every modern library should ship ESM and declare sideEffects. Big libraries (lodash, date-fns) have moved to tree-shakable variants.",
+      "commonMistakes": [
+        "Importing `* as`: `import * as utils from './utils'` — bundler keeps everything.",
+        "CSS or polyfill side effects without declaring them — they get stripped silently.",
+        "Re-exporting from a barrel file (`export * from`) — sometimes prevents tree shaking depending on bundler."
+      ],
+      "followUps": [
+        {
+          "question": "Why does my library still ship lodash whole?",
+          "answer": "Likely importing `lodash` instead of `lodash-es` or per-function (`lodash/debounce`). `lodash` is CJS, can't tree-shake. `lodash-es` is ESM."
+        },
+        {
+          "question": "What is `sideEffects`?",
+          "answer": "package.json hint: setting `false` tells bundlers that importing a module has no observable side effects, so unused imports can be dropped. Setting an array lists files that DO have side effects (often CSS, polyfills)."
+        },
+        {
+          "question": "Tree shaking vs scope hoisting?",
+          "answer": "Tree shaking removes unused code. Scope hoisting (a.k.a. module concatenation) combines modules into one scope — smaller bundles, faster runtime. Most modern bundlers do both."
+        }
+      ]
+    },
+    {
+      "id": "perf-critical-css",
+      "topicId": "performance",
+      "title": "Critical CSS",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 6,
+      "tags": ["css", "techniques"],
+      "answer": "CSS is render-blocking — until it loads and parses, the browser doesn't paint. Critical CSS = the minimum styles needed for above-the-fold content, inlined in the HTML. The rest loads async. Cuts hundreds of ms off First Contentful Paint. Tools like Critters (Next.js, Nuxt build it in) automate it.",
+      "codeSnippet": "<head>\n  <style>/* inlined critical CSS for above-the-fold */</style>\n  <link rel=\"preload\" href=\"/full.css\" as=\"style\" onload=\"this.rel='stylesheet'\">\n  <noscript><link rel=\"stylesheet\" href=\"/full.css\"></noscript>\n</head>",
+      "realWorldUsage": "Marketing pages, blogs, product landing pages — anywhere FCP is a conversion lever.",
+      "commonMistakes": [
+        "Inlining ALL CSS — bloats HTML, defeats caching.",
+        "Forgetting to load the rest async — `<link onload>` trick or media query swap.",
+        "Hand-curating critical CSS for SPAs — too brittle; let tooling do it."
+      ],
+      "followUps": [
+        {
+          "question": "How big should critical CSS be?",
+          "answer": "Aim for under 14KB inline (fits in the first TCP slow-start packet). Roughly the CSS used by the initial viewport."
+        },
+        {
+          "question": "Does it help SPAs?",
+          "answer": "Less — SPAs typically ship a global CSS bundle anyway. Critical CSS shines on multi-page sites with unique CSS per page (marketing, content)."
+        },
+        {
+          "question": "What's `media=\"print\"` trick for non-critical CSS?",
+          "answer": "`<link rel=\"stylesheet\" href=\"big.css\" media=\"print\" onload=\"this.media='all'\">` — browser loads it as low priority (print), then switches to all media. Effective and JS-free."
+        }
+      ]
+    },
+    {
+      "id": "perf-third-party-scripts",
+      "topicId": "performance",
+      "title": "Taming third-party scripts",
+      "difficulty": "Medium",
+      "frequency": 3,
+      "timeToComplete": 7,
+      "tags": ["network"],
+      "answer": "Analytics, A/B testing, chat widgets, ads — each adds JS that competes with your main thread. Strategies: load with `async` or `defer`, lazy-load below-the-fold scripts after `requestIdleCallback`, use facade techniques (fake the YouTube embed until clicked), audit regularly — 50% of third-party JS is unused.",
+      "codeSnippet": "// Defer non-essential third-party until idle\nrequestIdleCallback(() => {\n  const s = document.createElement('script');\n  s.src = 'https://chat.example.com/widget.js';\n  s.async = true;\n  document.body.appendChild(s);\n});\n\n// async — order doesn't matter\n<script async src=\"/analytics.js\"></script>",
+      "realWorldUsage": "Every commercial site. Some sites have 30+ third parties — diet first, optimize later.",
+      "commonMistakes": [
+        "Synchronous third-party scripts in `<head>` — blocks render.",
+        "Multiple analytics tools doing the same thing.",
+        "Embedding YouTube iframes by default — each adds ~600KB before user interaction."
+      ],
+      "followUps": [
+        {
+          "question": "async vs defer?",
+          "answer": "Both don't block HTML parsing. `async` executes ASAP after download (order not guaranteed). `defer` executes in order, after parsing. Use `defer` for scripts that depend on DOM or each other; `async` for independent ones (analytics)."
+        },
+        {
+          "question": "What is a facade?",
+          "answer": "A lightweight placeholder for a heavy embed. e.g., a static image+button for YouTube; only load the real iframe when the user clicks. Saves hundreds of KB."
+        },
+        {
+          "question": "Partytown?",
+          "answer": "Library that runs third-party JS in a Web Worker, off the main thread. Best for analytics and tag managers. Tradeoff: not all third parties work in worker context (they need DOM)."
+        }
+      ]
+    },
+    {
+      "id": "perf-rum-vs-lab",
+      "topicId": "performance",
+      "title": "RUM vs synthetic monitoring",
+      "difficulty": "Easy",
+      "frequency": 2,
+      "timeToComplete": 5,
+      "tags": ["monitoring"],
+      "answer": "Real User Monitoring (RUM) collects metrics from actual users (web-vitals lib → your analytics). Synthetic = scripted tests in controlled environments (Lighthouse CI, WebPageTest). RUM = field truth. Synthetic = repeatable regression detection. Use both: synthetic in CI gates, RUM for ongoing reality check.",
+      "codeSnippet": "import { onLCP, onINP, onCLS, onFCP, onTTFB } from 'web-vitals';\n\nfunction report({ name, value, id }) {\n  navigator.sendBeacon('/rum', JSON.stringify({ name, value, id }));\n}\n\n[onLCP, onINP, onCLS, onFCP, onTTFB].forEach(fn => fn(report));",
+      "realWorldUsage": "Every team running production sites. Vercel, Sentry, DataDog, SpeedCurve sell RUM SaaS. Or roll your own with web-vitals + analytics.",
+      "commonMistakes": [
+        "Trusting Lighthouse alone — a fast lab test on a slow user device = unhappy users.",
+        "Sampling RUM too aggressively — small sample misses the tail.",
+        "No alerting on regressions — by the time you notice, it's been a week."
+      ],
+      "followUps": [
+        {
+          "question": "What is CrUX?",
+          "answer": "Chrome User Experience Report — public RUM dataset from real Chrome users. Free, available via PageSpeed Insights and BigQuery. Google uses it for Core Web Vitals ranking."
+        },
+        {
+          "question": "How to track INP in RUM?",
+          "answer": "web-vitals v3+ has `onINP`. Collects throughout the page lifetime and reports the worst interaction. Backend aggregates per-page, per-device."
+        },
+        {
+          "question": "What's the p75 metric goal?",
+          "answer": "Google ranks based on the 75th percentile across users for each Core Web Vital. So your 'p75 LCP' should be <2.5s — meaning 75% of loads must hit it."
+        }
+      ]
+    },
+    {
+      "id": "perf-intersection-observer",
+      "topicId": "performance",
+      "title": "IntersectionObserver for lazy loading and infinite scroll",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 6,
+      "tags": ["api", "lazy"],
+      "answer": "IntersectionObserver notifies you when a target enters or leaves a viewport (or any scrolling ancestor). It runs OFF the scroll path and batches reports via the browser scheduler — unlike scroll listeners that fire on every tick. Use it for: lazy-loading images, infinite scroll sentinels, sticky-header toggles, ad impression tracking, animation-on-scroll triggers.",
+      "codeSnippet": "const io = new IntersectionObserver(\n  entries => {\n    for (const e of entries) {\n      if (e.isIntersecting) {\n        loadContent(e.target);\n        io.unobserve(e.target);  // stop watching once handled\n      }\n    }\n  },\n  { root: null, rootMargin: '200px', threshold: 0.1 },\n);\nio.observe(sentinelEl);",
+      "playground": {
+        "language": "javascript",
+        "files": {
+          "/index.js": "document.body.innerHTML = `\n  <div id=scroller style=\"height:200px;overflow:auto\">\n    ${Array.from({ length: 20 }, (_, i) => `<div data-i=\"${i}\" style=\"height:60px;border:1px solid #ccc;padding:8px\">Row ${i}</div>`).join('')}\n  </div>\n`;\nconst root = document.getElementById('scroller');\nconst io = new IntersectionObserver(entries => {\n  for (const e of entries) {\n    if (e.isIntersecting) console.log('visible:', e.target.dataset.i);\n  }\n}, { root, threshold: 0.5 });\nroot.querySelectorAll('[data-i]').forEach(el => io.observe(el));\n"
+        }
+      },
+      "realWorldUsage": "Image lazy-load polyfills, infinite scroll lists, autoplay-on-visible video, analytics impression tracking, animate-on-scroll libraries.",
+      "commonMistakes": [
+        "Not calling unobserve on resolved targets — keeps an observer fired forever and leaks memory.",
+        "Using a threshold of 1.0 for elements taller than the viewport — they can never fully intersect, so the callback never fires.",
+        "Forgetting `rootMargin: '200px 0px'` to load BEFORE the user reaches the sentinel — feels less abrupt."
+      ],
+      "followUps": [
+        {
+          "question": "What's a sentinel for infinite scroll?",
+          "answer": "An invisible div at the bottom of the list. Observed by IO; when it enters the viewport you load the next page and append rows. The sentinel moves with the list."
+        },
+        {
+          "question": "When still use scroll listeners?",
+          "answer": "When you need precise scroll position (e.g., parallax). Use a passive listener + rAF throttle. For 'did X enter the viewport', IO wins."
+        },
+        {
+          "question": "What's the relationship with ResizeObserver?",
+          "answer": "Same family — different trigger. ResizeObserver fires when an element's size changes. Used for responsive components (container queries before they existed) and auto-sizing layouts."
+        }
+      ],
+      "relatedVisualizer": "/visualizer/web-api/intersection-observer"
+    },
+    {
+      "id": "perf-mutation-observer",
+      "topicId": "performance",
+      "title": "MutationObserver",
+      "difficulty": "Medium",
+      "frequency": 2,
+      "timeToComplete": 5,
+      "tags": ["api"],
+      "answer": "MutationObserver fires when DOM nodes change — children added, attributes mutated, text content updated. Unlike the legacy mutation events, it batches reports asynchronously. Useful for integrating with code you don't control: third-party widgets injecting DOM, frameworks rendering outside your tree, content-script use cases.",
+      "codeSnippet": "const obs = new MutationObserver(records => {\n  for (const r of records) {\n    if (r.type === 'childList' && r.addedNodes.length) {\n      r.addedNodes.forEach(node => decorate(node));\n    }\n  }\n});\nobs.observe(document.body, { childList: true, subtree: true, attributes: false });",
+      "realWorldUsage": "Browser extensions, A/B testing tools, accessibility audits running over dynamic apps.",
+      "commonMistakes": [
+        "Observing the whole document with subtree:true and not throttling work — performance suicide on dynamic apps.",
+        "Forgetting to disconnect when the watched node is removed.",
+        "Mutating the DOM inside the callback without guards — triggers more callbacks, can loop."
+      ],
+      "followUps": [
+        {
+          "question": "Is it sync or async?",
+          "answer": "Async. Mutations are batched and the callback runs as a microtask. So you can change many things and get one callback per microtask flush."
+        },
+        {
+          "question": "When use ResizeObserver instead?",
+          "answer": "Use MutationObserver to react to DOM structure changes. Use ResizeObserver to react to size changes (regardless of cause)."
+        },
+        {
+          "question": "Why not use the deprecated mutation events?",
+          "answer": "DOMNodeInserted etc. fired synchronously on every mutation — devastating perf. MutationObserver batches and was added specifically to replace them."
+        }
+      ]
+    },
+    {
+      "id": "perf-code-splitting",
+      "topicId": "performance",
+      "title": "Code splitting strategies",
+      "difficulty": "Medium",
+      "frequency": 4,
+      "timeToComplete": 7,
+      "tags": ["bundling"],
+      "answer": "Splitting your JS into multiple chunks loaded on demand. Three levels: (1) Route-based — each route is its own chunk via `React.lazy(() => import('./Route'))`. (2) Feature-based — heavy modals, charts, editors loaded only when opened. (3) Vendor-split — large libraries (PDF viewer, three.js) isolated so they're cacheable across deploys. Combined with prefetch hints (`<link rel=modulepreload>`) you get small initial bundle AND fast follow-on navigation.",
+      "codeSnippet": "// Route\nconst Settings = React.lazy(() => import('./Settings'));\n\n// Preload on hover for snappy nav\n<Link\n  to=\"/settings\"\n  onMouseEnter={() => import('./Settings')}\n>Settings</Link>\n\n// Vite build hint — split vendor\nbuild: {\n  rollupOptions: {\n    output: {\n      manualChunks: { pdf: ['pdfjs-dist'] },\n    },\n  },\n}",
+      "realWorldUsage": "Every modern app over a few MB. Routes are the most common split point. Heavy features (rich text editor, video player) the next.",
+      "commonMistakes": [
+        "Splitting too granularly — many tiny chunks have HTTP overhead and serialization cost.",
+        "Forgetting to preload on hover — users see a spinner when they could have seen content.",
+        "Lazy-loading critical components (the first thing users see) — adds round trips before the page is interactive."
+      ],
+      "followUps": [
+        {
+          "question": "Async vs dynamic chunks?",
+          "answer": "Same thing. The bundler emits a separate file; the loader fetches it when the import promise resolves."
+        },
+        {
+          "question": "What about chunk preloading?",
+          "answer": "Add `<link rel=modulepreload href=...>` for chunks you know are next. Or call `import('./Foo')` ahead of time on hover/idle — same effect."
+        },
+        {
+          "question": "What's a chunk-load error?",
+          "answer": "Network drop or post-deploy cache invalidation. Browser asks for a chunk that no longer exists. Solution: error boundary that triggers `location.reload()` on chunk errors."
+        }
+      ]
+    }
+  ]
+}
