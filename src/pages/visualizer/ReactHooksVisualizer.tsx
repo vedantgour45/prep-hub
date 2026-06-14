@@ -100,7 +100,7 @@ function buildTimeline(): Frame[] {
     caption: 'After commit, React runs the effect. renders.current is bumped to 1.',
   });
 
-  // Render 2 — after a setCount(c => c + 1)
+  // Render 2 - after a setCount(c => c + 1)
   frames.push({
     line: 1,
     renderNo: 2,
@@ -185,7 +185,7 @@ export function ReactHooksVisualizer() {
         </div>
 
         <div className="lg:col-span-7">
-          <Panel title={`Hook slots — render #${frame.renderNo}`}>
+          <Panel title={`Hook slots - render #${frame.renderNo}`}>
             <div className="p-4 space-y-2 min-h-[260px]">
               <AnimatePresence initial={false}>
                 {frame.slots.map((s) => (

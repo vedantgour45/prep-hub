@@ -53,7 +53,7 @@ function buildTimeline(): Frame[] {
   push({
     line: 1,
     chain: [{ id: 'p1', label: 'fetch(...)', state: 'pending' }],
-    caption: 'fetch() returns a Promise in the pending state — request is in flight.',
+    caption: 'fetch() returns a Promise in the pending state - request is in flight.',
   });
   push({
     line: 2,
@@ -236,9 +236,9 @@ export function PromiseVisualizer() {
 
 function StateBadge({ state }: { state: State }) {
   const map: Record<State, string> = {
-    pending: 'bg-amber-100 text-amber-800 border border-amber-200',
-    fulfilled: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-    rejected: 'bg-rose-100 text-rose-800 border border-rose-200',
+    pending: 'bg-[hsl(var(--warning)/0.15)] text-[hsl(var(--warning))] border border-[hsl(var(--warning)/0.35)]',
+    fulfilled: 'bg-[hsl(var(--success)/0.15)] text-[hsl(var(--success))] border border-[hsl(var(--success)/0.35)]',
+    rejected: 'bg-[hsl(var(--danger)/0.15)] text-[hsl(var(--danger))] border border-[hsl(var(--danger)/0.35)]',
   };
   return (
     <span className={cn('text-[10px] font-medium px-2 py-0.5 rounded uppercase tracking-wider w-20 text-center', map[state])}>

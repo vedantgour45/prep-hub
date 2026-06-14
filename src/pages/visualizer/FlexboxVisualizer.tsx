@@ -39,7 +39,7 @@ export function FlexboxVisualizer() {
               {Array.from({ length: items }, (_, i) => (
                 <div
                   key={i}
-                  className="bg-[hsl(var(--primary))] text-white px-4 py-3 rounded-md text-sm font-medium grid place-items-center transition-all"
+                  className="bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] px-4 py-3 rounded-md text-sm font-medium grid place-items-center transition-all"
                   style={{
                     minWidth: 60,
                     minHeight: 60,
@@ -93,7 +93,7 @@ export function FlexboxVisualizer() {
                   className={cn(
                     'h-8 px-3 rounded-md text-xs font-medium border',
                     wrap
-                      ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                       : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
                   )}
                 >
@@ -138,7 +138,7 @@ function Choice<T extends string>({
             className={cn(
               'h-7 px-2.5 rounded text-[12px] font-medium border transition-colors',
               value === opt
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]',
             )}
           >

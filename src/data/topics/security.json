@@ -2,7 +2,7 @@
   "id": "security",
   "title": "Security",
   "icon": "shield",
-  "description": "XSS, CSRF, CSP, JWT, OAuth — how to ship a frontend that doesn't get owned.",
+  "description": "XSS, CSRF, CSP, JWT, OAuth - how to ship a frontend that doesn't get owned.",
   "color": "from-red-500 to-red-700",
   "accent": "red",
   "defaultPlayground": "javascript",
@@ -16,7 +16,7 @@
       "timeToComplete": 8,
       "tags": ["xss"],
       "answer": "Cross-Site Scripting: attacker injects script that runs in another user's browser, with that user's permissions (cookies, session). Three types: reflected (input echoed back), stored (saved in DB), DOM-based (client JS writes untrusted data into the page). Prevention: never inject user input as HTML; framework auto-escaping (React's `{value}` is safe, `dangerouslySetInnerHTML` is not), Content Security Policy as defense-in-depth, sanitize when HTML is required (DOMPurify).",
-      "codeSnippet": "// Safe — React escapes\n<div>{userInput}</div>\n\n// Dangerous — only with sanitized input\n<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userMarkdown) }} />",
+      "codeSnippet": "// Safe - React escapes\n<div>{userInput}</div>\n\n// Dangerous - only with sanitized input\n<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userMarkdown) }} />",
       "realWorldUsage": "Comment sections, profiles, rich text editors. The OWASP #1 issue for over a decade.",
       "commonMistakes": [
         "Trusting `dangerouslySetInnerHTML` without sanitization.",
@@ -47,13 +47,13 @@
       "frequency": 4,
       "timeToComplete": 7,
       "tags": ["csrf"],
-      "answer": "Cross-Site Request Forgery: attacker tricks a logged-in user's browser to send a state-changing request to your site (e.g., POST /transfer). Browser sends cookies automatically. Prevention: SameSite cookies (Lax/Strict — default in modern browsers), CSRF tokens (per-form random value verified server-side), check Origin/Referer headers, use POST for state changes (GET should be safe).",
+      "answer": "Cross-Site Request Forgery: attacker tricks a logged-in user's browser to send a state-changing request to your site (e.g., POST /transfer). Browser sends cookies automatically. Prevention: SameSite cookies (Lax/Strict - default in modern browsers), CSRF tokens (per-form random value verified server-side), check Origin/Referer headers, use POST for state changes (GET should be safe).",
       "codeSnippet": "// Cookie set with SameSite=Lax\nSet-Cookie: session=abc; SameSite=Lax; Secure; HttpOnly\n\n// CSRF token in form\n<input type=\"hidden\" name=\"_csrf\" value={csrfToken} />\n\n// In API: verify token matches user's session\nif (req.body._csrf !== req.session.csrfToken) reject();",
       "realWorldUsage": "Any state-changing action: payments, password change, settings update. SameSite=Lax (modern browser default) blocks most CSRF automatically.",
       "commonMistakes": [
-        "Using GET for state changes — easy CSRF target.",
+        "Using GET for state changes - easy CSRF target.",
         "Same-site Lax sounds safe but allows top-level navigation GETs.",
-        "Custom tokens stored in localStorage — XSS reads them, defeating protection."
+        "Custom tokens stored in localStorage - XSS reads them, defeating protection."
       ],
       "followUps": [
         {
@@ -82,9 +82,9 @@
       "codeSnippet": "Content-Security-Policy:\n  default-src 'self';\n  script-src 'self' 'nonce-abc123' 'strict-dynamic';\n  style-src 'self' 'unsafe-inline';\n  img-src 'self' data: https://images.cdn.com;\n  connect-src 'self' https://api.site.com;\n  object-src 'none';\n  base-uri 'self';\n  frame-ancestors 'none';",
       "realWorldUsage": "Security-conscious orgs, payment pages (PCI compliance often requires CSP), banking, healthcare.",
       "commonMistakes": [
-        "Using `unsafe-inline` for scripts — defeats most of CSP's value.",
-        "Allow-listing `*.cdn.com` — attacker hosts a malicious file there.",
-        "No `report-uri` — you don't know what's being blocked."
+        "Using `unsafe-inline` for scripts - defeats most of CSP's value.",
+        "Allow-listing `*.cdn.com` - attacker hosts a malicious file there.",
+        "No `report-uri` - you don't know what's being blocked."
       ],
       "followUps": [
         {
@@ -113,9 +113,9 @@
       "codeSnippet": "// Decode (NOT verify) for inspection\nfunction decode(jwt) {\n  return JSON.parse(atob(jwt.split('.')[1]));\n}\n\n// Verify on server\nimport jwt from 'jsonwebtoken';\nconst claims = jwt.verify(token, secret, { algorithms: ['HS256'] });",
       "realWorldUsage": "API auth, OAuth flows, microservices, mobile apps. Often combined with refresh tokens.",
       "commonMistakes": [
-        "Storing JWT in localStorage — XSS-readable. Cookies (HttpOnly) are safer.",
-        "Long-lived JWT with no refresh — can't revoke compromised tokens.",
-        "Trusting the `alg` header — attacker can set `alg: none` if you don't pin algorithms."
+        "Storing JWT in localStorage - XSS-readable. Cookies (HttpOnly) are safer.",
+        "Long-lived JWT with no refresh - can't revoke compromised tokens.",
+        "Trusting the `alg` header - attacker can set `alg: none` if you don't pin algorithms."
       ],
       "followUps": [
         {
@@ -128,7 +128,7 @@
         },
         {
           "question": "What is JWE?",
-          "answer": "JSON Web Encryption — encrypted version of JWT. Payload not visible. Slower, more complex. Use when claims contain secrets (rare for client tokens)."
+          "answer": "JSON Web Encryption - encrypted version of JWT. Payload not visible. Slower, more complex. Use when claims contain secrets (rare for client tokens)."
         }
       ],
       "relatedVisualizer": "/visualizer/security/jwt-auth"
@@ -141,13 +141,13 @@
       "frequency": 4,
       "timeToComplete": 7,
       "tags": ["browser"],
-      "answer": "Same-Origin Policy blocks JS from reading responses from different origins. CORS lets servers OPT IN to cross-origin sharing via response headers (`Access-Control-Allow-Origin`). Browser enforces it — server has no obligation. Preflight: for non-simple requests, browser sends OPTIONS first to check allowed methods/headers. CORS is about reading; sending cross-origin requests is largely unrestricted (which is why CSRF exists).",
+      "answer": "Same-Origin Policy blocks JS from reading responses from different origins. CORS lets servers OPT IN to cross-origin sharing via response headers (`Access-Control-Allow-Origin`). Browser enforces it - server has no obligation. Preflight: for non-simple requests, browser sends OPTIONS first to check allowed methods/headers. CORS is about reading; sending cross-origin requests is largely unrestricted (which is why CSRF exists).",
       "codeSnippet": "// Server response for cross-origin GET\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Allow-Credentials: true\n\n// For preflight\nAccess-Control-Allow-Methods: GET, POST, PUT\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Max-Age: 86400",
       "realWorldUsage": "API consumed from a different domain than the frontend, third-party widgets, JS SDKs.",
       "commonMistakes": [
-        "Setting `Access-Control-Allow-Origin: *` with credentials — browsers block this combo.",
+        "Setting `Access-Control-Allow-Origin: *` with credentials - browsers block this combo.",
         "Forgetting OPTIONS preflight needs the same allow headers.",
-        "Adding CORS to fix something that's not a CORS issue — many '500' errors masquerade."
+        "Adding CORS to fix something that's not a CORS issue - many '500' errors masquerade."
       ],
       "followUps": [
         {
@@ -173,13 +173,13 @@
       "frequency": 3,
       "timeToComplete": 6,
       "tags": ["transport"],
-      "answer": "HTTPS = HTTP over TLS. Encrypts traffic, authenticates the server (cert chain), protects integrity. Required for many APIs (service workers, geolocation, HTTP/2). HSTS header tells browsers 'always use HTTPS for this host' — prevents downgrade attacks. Modern setup: Let's Encrypt cert (free, auto-renewed), HSTS with preload, redirect HTTP to HTTPS.",
+      "answer": "HTTPS = HTTP over TLS. Encrypts traffic, authenticates the server (cert chain), protects integrity. Required for many APIs (service workers, geolocation, HTTP/2). HSTS header tells browsers 'always use HTTPS for this host' - prevents downgrade attacks. Modern setup: Let's Encrypt cert (free, auto-renewed), HSTS with preload, redirect HTTP to HTTPS.",
       "codeSnippet": "// HSTS header\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\n\n// Force HTTPS\nif (req.protocol !== 'https') {\n  return res.redirect(301, `https://${req.host}${req.url}`);\n}",
       "realWorldUsage": "Every site. Browsers mark HTTP as 'not secure'. Many features (service workers, push) require HTTPS.",
       "commonMistakes": [
-        "Mixed content: HTTPS page loading HTTP images/scripts — browser blocks.",
-        "Forgetting to renew certs — outage.",
-        "HSTS without testing — locks browsers into HTTPS; can't revert easily."
+        "Mixed content: HTTPS page loading HTTP images/scripts - browser blocks.",
+        "Forgetting to renew certs - outage.",
+        "HSTS without testing - locks browsers into HTTPS; can't revert easily."
       ],
       "followUps": [
         {
@@ -208,9 +208,9 @@
       "codeSnippet": "// 1. Redirect to provider\nwindow.location = `https://provider/oauth/authorize?\n  client_id=${id}&\n  redirect_uri=${cb}&\n  response_type=code&\n  scope=openid+profile&\n  state=${random}&\n  code_challenge=${pkceChallenge}&\n  code_challenge_method=S256`;\n\n// 2. Provider redirects back with ?code=...\n// 3. Exchange code for token (POST to /token)",
       "realWorldUsage": "'Sign in with Google/GitHub/Apple'. Internal SSO. Any third-party API requiring user auth.",
       "commonMistakes": [
-        "Implicit flow (legacy) for SPAs — deprecated. Use Authorization Code + PKCE.",
-        "Storing tokens in localStorage — XSS risk. Use HttpOnly cookies via BFF pattern.",
-        "Skipping `state` parameter — vulnerable to CSRF on the redirect."
+        "Implicit flow (legacy) for SPAs - deprecated. Use Authorization Code + PKCE.",
+        "Storing tokens in localStorage - XSS risk. Use HttpOnly cookies via BFF pattern.",
+        "Skipping `state` parameter - vulnerable to CSRF on the redirect."
       ],
       "followUps": [
         {
@@ -239,14 +239,14 @@
       "codeSnippet": "Set-Cookie: session=abc;\n  HttpOnly;\n  Secure;\n  SameSite=Lax;\n  Path=/;\n  Max-Age=86400",
       "realWorldUsage": "Every session cookie, CSRF tokens, anti-bot cookies, anywhere a cookie carries auth info.",
       "commonMistakes": [
-        "Setting Secure: false in dev and accidentally shipping — HTTP cookies leak.",
-        "Storing JWT in non-HttpOnly cookies so JS can read — defeats HttpOnly.",
-        "SameSite=None without Secure — modern browsers reject."
+        "Setting Secure: false in dev and accidentally shipping - HTTP cookies leak.",
+        "Storing JWT in non-HttpOnly cookies so JS can read - defeats HttpOnly.",
+        "SameSite=None without Secure - modern browsers reject."
       ],
       "followUps": [
         {
           "question": "SameSite Lax vs Strict?",
-          "answer": "Lax: cookies sent on top-level cross-site navigation (links). Strict: never on cross-site requests. Strict breaks 'click email link, land on site already logged in' — use Lax for sessions."
+          "answer": "Lax: cookies sent on top-level cross-site navigation (links). Strict: never on cross-site requests. Strict breaks 'click email link, land on site already logged in' - use Lax for sessions."
         },
         {
           "question": "What is __Host- prefix?",
@@ -270,14 +270,14 @@
       "codeSnippet": "// CI step\nnpm audit --audit-level=high\nnpx renovate # or Dependabot via GitHub\n\n// Lockfile review\ndiff package-lock.json # examine new deps added by upgrade",
       "realWorldUsage": "Every project. Famous incidents: event-stream (2018), ua-parser-js (2021), Polyfill.io (2024). Supply chain is the #1 emerging vector.",
       "commonMistakes": [
-        "No lockfile — every install differs, security audit useless.",
+        "No lockfile - every install differs, security audit useless.",
         "Adding deps without checking maintainer + popularity.",
         "Ignoring `npm audit` warnings."
       ],
       "followUps": [
         {
           "question": "What is SBOM?",
-          "answer": "Software Bill of Materials — list of everything in your build. Tools: CycloneDX, SPDX. Required by some regulations (US executive order 14028). Enables faster response when a CVE hits a transitive dep."
+          "answer": "Software Bill of Materials - list of everything in your build. Tools: CycloneDX, SPDX. Required by some regulations (US executive order 14028). Enables faster response when a CVE hits a transitive dep."
         },
         {
           "question": "How to verify package integrity?",
@@ -285,7 +285,7 @@
         },
         {
           "question": "Best practices for adding deps?",
-          "answer": "Check weekly downloads (>100k usually safer), maintainer activity, last release date, GitHub stars, alternatives. 'Smaller is better' isn't always — a tiny popular lib beats a tiny unknown one."
+          "answer": "Check weekly downloads (>100k usually safer), maintainer activity, last release date, GitHub stars, alternatives. 'Smaller is better' isn't always - a tiny popular lib beats a tiny unknown one."
         }
       ]
     },
@@ -299,10 +299,10 @@
       "tags": ["browser"],
       "answer": "Clickjacking: attacker embeds your site in an invisible iframe over a fake UI; user clicks 'cute kitten' but actually clicks 'delete account' on your site. Prevent with `X-Frame-Options: DENY` (or SAMEORIGIN) or modern `Content-Security-Policy: frame-ancestors 'none'`. Sensitive actions: also require re-authentication.",
       "codeSnippet": "// Block all framing\nX-Frame-Options: DENY\nContent-Security-Policy: frame-ancestors 'none'\n\n// Allow same-origin embeds only\nX-Frame-Options: SAMEORIGIN\nContent-Security-Policy: frame-ancestors 'self'",
-      "realWorldUsage": "Banking apps, payment confirmations, admin panels — anywhere a click commits a sensitive action.",
+      "realWorldUsage": "Banking apps, payment confirmations, admin panels - anywhere a click commits a sensitive action.",
       "commonMistakes": [
-        "Only setting X-Frame-Options (legacy) — CSP frame-ancestors is the modern way.",
-        "Allowing framing via wildcards — defeats the protection.",
+        "Only setting X-Frame-Options (legacy) - CSP frame-ancestors is the modern way.",
+        "Allowing framing via wildcards - defeats the protection.",
         "Forgetting iframe sandbox attribute on your own embeds."
       ],
       "followUps": [
@@ -316,7 +316,7 @@
         },
         {
           "question": "What is COEP/COOP/CORP?",
-          "answer": "Cross-Origin Embedder/Opener/Resource Policies — newer headers isolating documents to mitigate Spectre-class attacks. Required for SharedArrayBuffer, high-precision timers."
+          "answer": "Cross-Origin Embedder/Opener/Resource Policies - newer headers isolating documents to mitigate Spectre-class attacks. Required for SharedArrayBuffer, high-precision timers."
         }
       ]
     },
@@ -329,8 +329,8 @@
       "timeToComplete": 5,
       "tags": ["secrets"],
       "answer": "Frontend code is fully visible. Never put secrets (API keys with privileges, DB credentials, signing keys) in client bundles. Public anon keys (Supabase anon, Stripe publishable) are designed to be exposed and pair with server-side authorization. Anything that grants more than 'public user' access goes through a server. Check committed files, env vars exposed via Vite's `VITE_` / Next's `NEXT_PUBLIC_`, and CI logs.",
-      "codeSnippet": "// Vite — exposed to client\nimport.meta.env.VITE_API_URL    // OK\nimport.meta.env.VITE_PRIVATE    // WRONG — anything with VITE_ prefix is public\n\n// Server-side env\nprocess.env.STRIPE_SECRET_KEY  // OK (server only)",
-      "realWorldUsage": "Every API integration. Stripe, Mapbox, Supabase, Auth0 — all have public + private keys; only use private server-side.",
+      "codeSnippet": "// Vite - exposed to client\nimport.meta.env.VITE_API_URL    // OK\nimport.meta.env.VITE_PRIVATE    // WRONG - anything with VITE_ prefix is public\n\n// Server-side env\nprocess.env.STRIPE_SECRET_KEY  // OK (server only)",
+      "realWorldUsage": "Every API integration. Stripe, Mapbox, Supabase, Auth0 - all have public + private keys; only use private server-side.",
       "commonMistakes": [
         "Committing .env to git.",
         "Prefixing private keys with VITE_/NEXT_PUBLIC_.",
@@ -363,9 +363,9 @@
       "codeSnippet": "import { z } from 'zod';\n\nconst Schema = z.object({\n  email: z.string().email(),\n  age: z.number().int().min(13).max(120),\n});\n\n// Same schema on both sides\nasync function handler(req) {\n  const result = Schema.safeParse(req.body);\n  if (!result.success) return Response.json({ error: 'invalid' }, { status: 400 });\n  // result.data is typed and validated\n}",
       "realWorldUsage": "Every API endpoint. Every form. Every file upload.",
       "commonMistakes": [
-        "Only validating client-side — POSTing directly bypasses.",
-        "Trusting types from `req.body` — runtime data doesn't match TS types until checked.",
-        "No length limits on text inputs — DOS via huge payloads."
+        "Only validating client-side - POSTing directly bypasses.",
+        "Trusting types from `req.body` - runtime data doesn't match TS types until checked.",
+        "No length limits on text inputs - DOS via huge payloads."
       ],
       "followUps": [
         {

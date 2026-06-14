@@ -73,7 +73,7 @@ function buildTimeline(): Frame[] {
   push({
     phase: 'target',
     current: 'span',
-    caption: 'Reach the target — the <span> that was clicked.',
+    caption: 'Reach the target - the <span> that was clicked.',
   });
   push({
     phase: 'bubble',
@@ -87,7 +87,7 @@ function buildTimeline(): Frame[] {
     log: ['e.target = <span>', "closest('li') → <li data-id=\"2\">", 'clicked 2'],
     caption: 'Listener on <ul> fires. e.target is the span; closest("li") finds the row. Logged "clicked 2".',
   });
-  push({ current: 'document', caption: 'Continue bubbling to document. No other listeners — event ends.' });
+  push({ current: 'document', caption: 'Continue bubbling to document. No other listeners - event ends.' });
 
   return frames;
 }
@@ -103,7 +103,7 @@ export function EventDelegationVisualizer() {
   return (
     <VisualizerShell
       title="Event delegation"
-      subtitle="One listener on the parent handles clicks on any child — past or future."
+      subtitle="One listener on the parent handles clicks on any child - past or future."
       actions={
         <StepControls
           step={step}
@@ -157,13 +157,13 @@ export function EventDelegationVisualizer() {
                       isCurrent
                         ? 'border-[hsl(var(--primary))] bg-[hsl(var(--primary-soft))]'
                         : fired
-                        ? 'border-emerald-200 bg-emerald-50'
+                        ? 'border-[hsl(var(--success)/0.35)] bg-[hsl(var(--success)/0.1)]'
                         : 'border-[hsl(var(--border-soft))] bg-[hsl(var(--surface))]',
                     )}
                   >
                     <span className="font-mono text-[13px]">{node.label}</span>
                     {fired && (
-                      <span className="ml-auto text-[10px] uppercase tracking-wider text-emerald-700">
+                      <span className="ml-auto text-[10px] uppercase tracking-wider text-[hsl(var(--success))]">
                         ✓ fired
                       </span>
                     )}

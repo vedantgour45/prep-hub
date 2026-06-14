@@ -37,7 +37,7 @@ function buildSuccess(): Frame[] {
       jsLoaded: false,
       interactive: false,
       errors: [],
-      caption: 'Server streams HTML to the browser. Page paints — content is visible, but the button is dead.',
+      caption: 'Server streams HTML to the browser. Page paints - content is visible, but the button is dead.',
     },
     {
       stage: 'js-loading',
@@ -53,7 +53,7 @@ function buildSuccess(): Frame[] {
       jsLoaded: true,
       interactive: false,
       errors: [],
-      caption: 'React mounts on top of the existing DOM. It walks the tree and attaches event listeners — no DOM mutations if the trees match.',
+      caption: 'React mounts on top of the existing DOM. It walks the tree and attaches event listeners - no DOM mutations if the trees match.',
     },
     {
       stage: 'interactive',
@@ -102,7 +102,7 @@ function buildMismatch(): Frame[] {
         'Expected: "Server says: 1700000000"',
         'Got: "Server says: 1700000123"',
       ],
-      caption: 'Client tree differs from server HTML. React warns, throws away the SSR markup, and re-renders from scratch — losing the perf win.',
+      caption: 'Client tree differs from server HTML. React warns, throws away the SSR markup, and re-renders from scratch - losing the perf win.',
     },
   ];
 }
@@ -152,7 +152,7 @@ export function HydrationVisualizer() {
             className={cn(
               'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
               scenario === s
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
             )}
           >
@@ -173,14 +173,14 @@ export function HydrationVisualizer() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   className={cn(
-                    'rounded-md bg-white border p-4 font-mono text-[13px] leading-relaxed',
-                    frame.stage === 'mismatch' ? 'border-rose-300' : 'border-[hsl(var(--border-soft))]',
+                    'rounded-md bg-white text-zinc-900 border p-4 font-mono text-[13px] leading-relaxed',
+                    frame.stage === 'mismatch' ? 'border-[hsl(var(--danger)/0.5)]' : 'border-[hsl(var(--border-soft))]',
                   )}
                   dangerouslySetInnerHTML={{ __html: frame.html }}
                 />
               ) : (
                 <p className="text-xs text-[hsl(var(--subtle-foreground))]">
-                  No HTML yet — server is rendering.
+                  No HTML yet - server is rendering.
                 </p>
               )}
             </div>
@@ -196,7 +196,7 @@ export function HydrationVisualizer() {
           {frame.errors.length > 0 && (
             <div className="mt-4">
               <Panel title="Console errors">
-                <pre className="p-4 text-[12.5px] font-mono leading-relaxed bg-rose-50 text-rose-900">
+                <pre className="p-4 text-[12.5px] font-mono leading-relaxed bg-[hsl(var(--danger)/0.1)] text-[hsl(var(--danger))]">
                   {frame.errors.join('\n')}
                 </pre>
               </Panel>
@@ -210,7 +210,7 @@ export function HydrationVisualizer() {
             <ul className="p-4 text-[13px] space-y-1.5 text-[hsl(var(--muted-foreground))]">
               <li>• Date / random / Math.random() rendered without guards</li>
               <li>• window / localStorage reads during render (server has neither)</li>
-              <li>• Time zones — server local vs client local</li>
+              <li>• Time zones - server local vs client local</li>
               <li>• Browser extensions injecting attributes into the HTML</li>
               <li>• Whitespace / invalid HTML nesting (e.g. &lt;div&gt; inside &lt;p&gt;)</li>
             </ul>
@@ -236,16 +236,16 @@ function Badge({
       className={cn(
         'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider',
         !on && 'bg-[hsl(var(--surface-muted))] text-[hsl(var(--subtle-foreground))]',
-        on && tone === 'normal' && 'bg-emerald-100 text-emerald-800',
-        on && tone === 'danger' && 'bg-rose-100 text-rose-800',
+        on && tone === 'normal' && 'bg-[hsl(var(--success)/0.15)] text-[hsl(var(--success))]',
+        on && tone === 'danger' && 'bg-[hsl(var(--danger)/0.15)] text-[hsl(var(--danger))]',
       )}
     >
       <span
         className={cn(
           'w-1.5 h-1.5 rounded-full',
           !on && 'bg-[hsl(var(--border))]',
-          on && tone === 'normal' && 'bg-emerald-500',
-          on && tone === 'danger' && 'bg-rose-500',
+          on && tone === 'normal' && 'bg-[hsl(var(--success))]',
+          on && tone === 'danger' && 'bg-[hsl(var(--danger))]',
         )}
       />
       {label}

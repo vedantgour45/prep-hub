@@ -11,7 +11,7 @@ export function ContainerQueriesVisualizer() {
   return (
     <VisualizerShell
       title="Container queries"
-      subtitle="The card decides its own layout based on its container's width — not the viewport."
+      subtitle="The card decides its own layout based on its container's width - not the viewport."
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7">
@@ -68,10 +68,10 @@ export function ContainerQueriesVisualizer() {
             step={width}
             text={
               variant === 'compact'
-                ? 'Below 280px — stack everything vertically.'
+                ? 'Below 280px - stack everything vertically.'
                 : variant === 'medium'
-                ? 'Above 280px — show avatar + body side by side.'
-                : 'Above 480px — add the trailing action column.'
+                ? 'Above 280px - show avatar + body side by side.'
+                : 'Above 480px - add the trailing action column.'
             }
           />
 
@@ -95,7 +95,7 @@ function Card() {
           width: 80px;
           height: 80px;
           border-radius: 12px;
-          background: hsl(258 70% 80%);
+          background: hsl(var(--accent) / 0.4);
           grid-column: 1;
           flex-shrink: 0;
         }
@@ -106,16 +106,17 @@ function Card() {
           margin: 0;
           font-size: 16px;
           font-weight: 600;
+          color: hsl(var(--foreground));
         }
         .demo-card .body p {
           margin: 4px 0 0;
-          color: hsl(230 10% 42%);
+          color: hsl(var(--muted-foreground));
           font-size: 13px;
         }
         .demo-card .action {
           grid-column: 1;
-          background: hsl(258 72% 56%);
-          color: white;
+          background: hsl(var(--accent));
+          color: #fff;
           padding: 6px 12px;
           border-radius: 6px;
           font-size: 12px;

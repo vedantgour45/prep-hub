@@ -73,7 +73,7 @@ function buildTimeline(): Frame[] {
       { name: 'a', kind: 'var', state: 'hoisted', value: 'undefined' },
       { name: 'b', kind: 'let', state: 'tdz', value: '<uninitialized>' },
     ],
-    caption: 'let b is hoisted but not initialized — it sits in the Temporal Dead Zone.',
+    caption: 'let b is hoisted but not initialized - it sits in the Temporal Dead Zone.',
   });
   push({
     bindings: [
@@ -81,14 +81,14 @@ function buildTimeline(): Frame[] {
       { name: 'b', kind: 'let', state: 'tdz', value: '<uninitialized>' },
       { name: 'greet', kind: 'function', state: 'initialized', value: '[Function greet]' },
     ],
-    caption: 'Function declarations are fully hoisted — name AND body. Callable from anywhere in the scope.',
+    caption: 'Function declarations are fully hoisted - name AND body. Callable from anywhere in the scope.',
   });
 
   push({
     phase: 'execution',
     line: 1,
     output: ['undefined'],
-    caption: "console.log(a) reads the var binding — it's undefined, not a reference error.",
+    caption: "console.log(a) reads the var binding - it's undefined, not a reference error.",
   });
   push({
     line: 2,
@@ -140,7 +140,7 @@ export function HoistingVisualizer() {
                     initial={{ opacity: 0, x: -4 }}
                     animate={{ opacity: 1, x: 0 }}
                     className={cn(
-                      o.startsWith('ReferenceError') && 'text-rose-700',
+                      o.startsWith('ReferenceError') && 'text-[hsl(var(--danger))]',
                     )}
                   >
                     {o}
@@ -163,12 +163,13 @@ export function HoistingVisualizer() {
                     layout
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.25 }}
                     className={cn(
                       'flex items-center gap-3 p-3 rounded-md border',
-                      b.state === 'tdz' && 'bg-rose-50 border-rose-200',
-                      b.state === 'hoisted' && 'bg-amber-50 border-amber-200',
-                      b.state === 'initialized' && 'bg-emerald-50 border-emerald-200',
+                      b.state === 'tdz' && 'bg-[hsl(var(--danger)/0.1)] border-[hsl(var(--danger)/0.35)]',
+                      b.state === 'hoisted' && 'bg-[hsl(var(--warning)/0.1)] border-[hsl(var(--warning)/0.35)]',
+                      b.state === 'initialized' && 'bg-[hsl(var(--success)/0.1)] border-[hsl(var(--success)/0.35)]',
                     )}
                   >
                     <span className="text-[11px] font-mono uppercase tracking-wider text-[hsl(var(--muted-foreground))] w-16">
@@ -179,9 +180,9 @@ export function HoistingVisualizer() {
                     <span className="font-mono text-[13px] flex-1">{b.value}</span>
                     <span className={cn(
                       'text-[10px] font-medium px-2 py-0.5 rounded uppercase tracking-wider',
-                      b.state === 'tdz' && 'bg-rose-200 text-rose-900',
-                      b.state === 'hoisted' && 'bg-amber-200 text-amber-900',
-                      b.state === 'initialized' && 'bg-emerald-200 text-emerald-900',
+                      b.state === 'tdz' && 'bg-[hsl(var(--danger)/0.15)] text-[hsl(var(--danger))]',
+                      b.state === 'hoisted' && 'bg-[hsl(var(--warning)/0.15)] text-[hsl(var(--warning))]',
+                      b.state === 'initialized' && 'bg-[hsl(var(--success)/0.15)] text-[hsl(var(--success))]',
                     )}>
                       {b.state}
                     </span>

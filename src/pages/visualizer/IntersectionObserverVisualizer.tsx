@@ -106,7 +106,7 @@ export function IntersectionObserverVisualizer() {
                     <span
                       className={cn(
                         'text-[10px] uppercase tracking-wider font-medium',
-                        r.loaded ? 'text-emerald-700' : 'text-[hsl(var(--subtle-foreground))]',
+                        r.loaded ? 'text-[hsl(var(--success))]' : 'text-[hsl(var(--subtle-foreground))]',
                       )}
                     >
                       {r.loaded ? '✓ loaded' : 'placeholder'}
@@ -114,7 +114,7 @@ export function IntersectionObserverVisualizer() {
                   </div>
                   {r.loaded ? (
                     <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
-                      Real content for row {r.id}. Image, comments, expensive widget — whatever was deferred.
+                      Real content for row {r.id}. Image, comments, expensive widget - whatever was deferred.
                     </p>
                   ) : (
                     <div className="mt-2 space-y-1.5">
@@ -171,7 +171,7 @@ io.observe(rowEl);`}</pre>
 
           <Caption
             step={rows.filter((r) => r.loaded).length}
-            text={`${rows.filter((r) => r.loaded).length} / ${rows.length} rows loaded so far. The observer batches reports and runs off the scroll path — no jank.`}
+            text={`${rows.filter((r) => r.loaded).length} / ${rows.length} rows loaded so far. The observer batches reports and runs off the scroll path - no jank.`}
           />
           <InterviewAnswer text="IntersectionObserver tells you when an element enters or leaves the viewport (or any scrolling ancestor you nominate as root). It batches reports via the browser scheduler, so unlike scroll listeners it doesn't run on every scroll tick. Use it for lazy images, infinite scroll sentinels, sticky-header toggles, ad impression tracking. Disconnect or unobserve when you're done." />
         </div>

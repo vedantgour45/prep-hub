@@ -116,7 +116,7 @@ function buildPreflight(): Frame[] {
         body: '',
       },
       delivered: null,
-      caption: 'Server says yes. Max-Age caches this approval for 24h — no preflight on repeat calls.',
+      caption: 'Server says yes. Max-Age caches this approval for 24h - no preflight on repeat calls.',
     },
     {
       mode: 'preflight',
@@ -173,7 +173,7 @@ function buildBlocked(): Frame[] {
         body: '{ secret: 42 }',
       },
       delivered: null,
-      caption: 'Server responds with the body. But — no Access-Control-Allow-Origin header.',
+      caption: 'Server responds with the body. But - no Access-Control-Allow-Origin header.',
     },
     {
       mode: 'blocked',
@@ -256,7 +256,7 @@ export function CORSVisualizer() {
           </div>
 
           {frame.request && (
-            <Panel title={`Request — ${frame.request.method}`}>
+            <Panel title={`Request - ${frame.request.method}`}>
               <pre className="p-4 text-[12.5px] font-mono leading-relaxed">
 {`${frame.request.method} ${frame.request.url}
 ${frame.request.headers.join('\n')}`}
@@ -266,7 +266,7 @@ ${frame.request.headers.join('\n')}`}
 
           {frame.response && (
             <Panel
-              title={`Response — ${frame.response.status}${
+              title={`Response - ${frame.response.status}${
                 frame.delivered === false ? ' (blocked by CORS)' : ''
               }`}
             >

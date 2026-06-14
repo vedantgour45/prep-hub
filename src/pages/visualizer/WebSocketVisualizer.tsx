@@ -46,7 +46,7 @@ function buildTimeline(): Frame[] {
       status: 'open',
       messages: [m(1, 'client→server', '{ "type":"join","room":"general" }')],
       active: 'client',
-      caption: 'Client sends a JSON frame. No HTTP overhead — just framed bytes over the open socket.',
+      caption: 'Client sends a JSON frame. No HTTP overhead - just framed bytes over the open socket.',
     },
     {
       status: 'open',
@@ -65,7 +65,7 @@ function buildTimeline(): Frame[] {
         m(3, 'server→client', '{ "type":"msg","from":"Ada","text":"hi!" }'),
       ],
       active: 'server',
-      caption: 'Another push from the server — a chat message from someone else. Server can speak any time.',
+      caption: 'Another push from the server - a chat message from someone else. Server can speak any time.',
     },
     {
       status: 'open',
@@ -76,7 +76,7 @@ function buildTimeline(): Frame[] {
         m(4, 'client→server', '{ "type":"msg","text":"hello, everyone" }'),
       ],
       active: 'client',
-      caption: 'Client sends its own message. Both directions are independent — full duplex.',
+      caption: 'Client sends its own message. Both directions are independent - full duplex.',
     },
     {
       status: 'closed',
@@ -132,10 +132,10 @@ export function WebSocketVisualizer() {
                       frame.status === 'open' || frame.status === 'closed' ? '100%' : '40%',
                     backgroundColor:
                       frame.status === 'open'
-                        ? 'hsl(258 72% 56%)'
+                        ? 'hsl(248 70% 64%)'
                         : frame.status === 'closed'
-                        ? 'hsl(0 70% 50%)'
-                        : 'hsl(38 80% 45%)',
+                        ? 'hsl(4 72% 55%)'
+                        : 'hsl(40 80% 50%)',
                   }}
                   transition={{ duration: 0.3 }}
                   className="h-full"
@@ -159,7 +159,7 @@ export function WebSocketVisualizer() {
                         'rounded-md border px-3 py-2 font-mono text-[12.5px]',
                         m.direction === 'client→server'
                           ? 'bg-[hsl(var(--primary-soft))] border-[hsl(var(--primary))]/30 mr-12'
-                          : 'bg-emerald-50 border-emerald-200 ml-12',
+                          : 'bg-emerald-500/10 border-emerald-500/30 ml-12',
                       )}
                     >
                       <p className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))]">

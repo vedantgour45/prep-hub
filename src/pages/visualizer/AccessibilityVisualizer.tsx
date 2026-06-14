@@ -38,7 +38,7 @@ const GOOD: NodeView[] = [
 const BAD: NodeView[] = [
   { id: 'h1', html: '<div class="title-big">Settings</div>', axName: null, axRole: 'generic', notes: 'No heading semantics. SR users can\'t jump to it.' },
   { id: 'label', html: '<span>Email</span>', axName: null, axRole: 'generic', notes: 'Not associated with the input.' },
-  { id: 'input', html: '<input placeholder="Email">', axName: 'Email', axRole: 'textbox', notes: 'Placeholder is announced — disappears on type.' },
+  { id: 'input', html: '<input placeholder="Email">', axName: 'Email', axRole: 'textbox', notes: 'Placeholder is announced - disappears on type.' },
   { id: 'btn', html: '<div class="btn" onclick>Save</div>', axName: null, axRole: 'generic', notes: 'Not focusable. Not announced as a button. Enter/Space do nothing.' },
 ];
 
@@ -47,7 +47,7 @@ function buildGood(): Frame[] {
     { scenario: 'good', focus: null, announcement: '', caption: 'Press Tab. Watch how the screen reader reads each element.' },
     { scenario: 'good', focus: 'h1', announcement: 'Settings, heading level 1', caption: 'h1 is a landmark. Screen reader announces text + role.' },
     { scenario: 'good', focus: 'input', announcement: 'Email, edit text, required', caption: 'Tab moves to the input. Label, role, and required state all announced.' },
-    { scenario: 'good', focus: 'btn', announcement: 'Save, button', caption: 'Tab to button. Pressing Enter or Space activates it — free behavior from native <button>.' },
+    { scenario: 'good', focus: 'btn', announcement: 'Save, button', caption: 'Tab to button. Pressing Enter or Space activates it - free behavior from native <button>.' },
   ];
 }
 
@@ -55,7 +55,7 @@ function buildBad(): Frame[] {
   return [
     { scenario: 'bad', focus: null, announcement: '', caption: 'Same UI, but built with divs and spans. Watch what breaks.' },
     { scenario: 'bad', focus: 'input', announcement: 'edit text', caption: 'Tab lands on the input. No label association → "edit text" with no context. Placeholder disappears on focus.' },
-    { scenario: 'bad', focus: null, announcement: '', caption: 'Tab again — focus skips the div-button entirely. Keyboard users can\'t reach Save.' },
+    { scenario: 'bad', focus: null, announcement: '', caption: 'Tab again - focus skips the div-button entirely. Keyboard users can\'t reach Save.' },
   ];
 }
 
@@ -92,7 +92,7 @@ export function AccessibilityVisualizer() {
             className={cn(
               'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
               scenario === s
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
             )}
           >

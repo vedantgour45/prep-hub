@@ -65,13 +65,13 @@ function buildTimeline(): Frame[] {
     phase: 'effect',
     highlight: ['effect'],
     log: [...frames.at(-1)!.log, 'useEffect: subscribe to /api/feed'],
-    caption: 'useEffect fires after paint. Good place for async work — never blocks the first frame.',
+    caption: 'useEffect fires after paint. Good place for async work - never blocks the first frame.',
   });
 
   push({
     phase: 'render',
     highlight: ['render'],
-    log: [...frames.at(-1)!.log, '— state change —', 'render: new JSX'],
+    log: [...frames.at(-1)!.log, '- state change -', 'render: new JSX'],
     caption: 'State changes (new feed arrives). React re-renders.',
   });
   push({
@@ -167,8 +167,8 @@ export function ReactLifecycleVisualizer() {
                   initial={{ opacity: 0, x: -4 }}
                   animate={{ opacity: 1, x: 0 }}
                   className={cn(
-                    l.includes('cleanup') && 'text-rose-700',
-                    l.startsWith('—') && 'text-[hsl(var(--primary))] font-semibold',
+                    l.includes('cleanup') && 'text-[hsl(var(--danger))]',
+                    l.startsWith('-') && 'text-[hsl(var(--primary))] font-semibold',
                   )}
                 >
                   {l}

@@ -44,7 +44,7 @@ function buildAll(): Frame[] {
     { promises: withStatus({}), result: null, resultKind: 'pending', caption: 'Promise.all waits for every promise to fulfill. Any reject = whole thing rejects immediately.' },
     { promises: withStatus({ a: 'fulfilled' }), result: null, resultKind: 'pending', caption: 'fetchUser resolves at 200ms. Still waiting on the rest.' },
     { promises: withStatus({ a: 'fulfilled', b: 'rejected' }), result: 'Error "500"', resultKind: 'rejected', caption: 'fetchPosts rejects at 500ms. Promise.all rejects RIGHT NOW with that error. Pending ones keep running but their results are ignored.' },
-    { promises: withStatus({ a: 'fulfilled', b: 'rejected', c: 'fulfilled' }), result: 'Error "500"', resultKind: 'rejected', caption: 'fetchPrefs eventually resolves — too late. The aggregate is already rejected.' },
+    { promises: withStatus({ a: 'fulfilled', b: 'rejected', c: 'fulfilled' }), result: 'Error "500"', resultKind: 'rejected', caption: 'fetchPrefs eventually resolves - too late. The aggregate is already rejected.' },
   ];
 }
 
@@ -52,27 +52,27 @@ function buildAllSettled(): Frame[] {
   return [
     { promises: withStatus({}), result: null, resultKind: 'pending', caption: 'allSettled waits for ALL to settle (fulfill OR reject) and returns one entry per input.' },
     { promises: withStatus({ a: 'fulfilled' }), result: null, resultKind: 'pending', caption: 'fetchUser fulfills. Keep waiting.' },
-    { promises: withStatus({ a: 'fulfilled', b: 'rejected' }), result: null, resultKind: 'pending', caption: 'fetchPosts rejects. allSettled does NOT short-circuit — keep going.' },
+    { promises: withStatus({ a: 'fulfilled', b: 'rejected' }), result: null, resultKind: 'pending', caption: 'fetchPosts rejects. allSettled does NOT short-circuit - keep going.' },
     {
       promises: withStatus({ a: 'fulfilled', b: 'rejected', c: 'fulfilled' }),
       result: '[ {status:"fulfilled",value:User}, {status:"rejected",reason:Error}, {status:"fulfilled",value:Prefs} ]',
       resultKind: 'fulfilled',
-      caption: 'All settled. Returns one structured result per promise — winners + losers. Best when you want partial success.',
+      caption: 'All settled. Returns one structured result per promise - winners + losers. Best when you want partial success.',
     },
   ];
 }
 
 function buildRace(): Frame[] {
   return [
-    { promises: withStatus({}), result: null, resultKind: 'pending', caption: 'race settles with the FIRST settled — whether fulfilled or rejected.' },
-    { promises: withStatus({ a: 'fulfilled' }), result: 'User { id:1 }', resultKind: 'fulfilled', caption: 'fetchUser fulfills at 200ms — race is done. The other two keep running but their results are ignored.' },
+    { promises: withStatus({}), result: null, resultKind: 'pending', caption: 'race settles with the FIRST settled - whether fulfilled or rejected.' },
+    { promises: withStatus({ a: 'fulfilled' }), result: 'User { id:1 }', resultKind: 'fulfilled', caption: 'fetchUser fulfills at 200ms - race is done. The other two keep running but their results are ignored.' },
   ];
 }
 
 function buildAny(): Frame[] {
   return [
     { promises: withStatus({}), result: null, resultKind: 'pending', caption: 'any resolves with the first FULFILLED, ignoring rejections. Rejects only if ALL reject.' },
-    { promises: withStatus({ a: 'fulfilled' }), result: 'User { id:1 }', resultKind: 'fulfilled', caption: 'fetchUser fulfills first — any settles with that value. The rejection from fetchPosts is ignored.' },
+    { promises: withStatus({ a: 'fulfilled' }), result: 'User { id:1 }', resultKind: 'fulfilled', caption: 'fetchUser fulfills first - any settles with that value. The rejection from fetchPosts is ignored.' },
   ];
 }
 
@@ -122,7 +122,7 @@ export function PromiseApiVisualizer() {
             className={cn(
               'h-auto px-3 py-2 rounded-md text-left text-xs border transition-colors',
               api === a
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
             )}
           >
@@ -130,7 +130,9 @@ export function PromiseApiVisualizer() {
             <p
               className={cn(
                 'mt-0.5 text-[11px]',
-                api === a ? 'text-white/80' : 'text-[hsl(var(--muted-foreground))]',
+                api === a
+                  ? 'text-[hsl(var(--primary-foreground)/0.8)]'
+                  : 'text-[hsl(var(--muted-foreground))]',
               )}
             >
               {APIS[a].description}
@@ -151,9 +153,9 @@ export function PromiseApiVisualizer() {
                   layout
                   className={cn(
                     'flex items-center gap-3 p-3 rounded-md border',
-                    p.status === 'pending' && 'bg-amber-50 border-amber-200',
-                    p.status === 'fulfilled' && 'bg-emerald-50 border-emerald-200',
-                    p.status === 'rejected' && 'bg-rose-50 border-rose-200',
+                    p.status === 'pending' && 'bg-[hsl(var(--warning)/0.1)] border-[hsl(var(--warning)/0.35)]',
+                    p.status === 'fulfilled' && 'bg-[hsl(var(--success)/0.1)] border-[hsl(var(--success)/0.35)]',
+                    p.status === 'rejected' && 'bg-[hsl(var(--danger)/0.1)] border-[hsl(var(--danger)/0.35)]',
                   )}
                 >
                   <span className="text-[10px] font-medium uppercase tracking-wider w-20">
@@ -180,12 +182,12 @@ export function PromiseApiVisualizer() {
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   'mt-1 font-mono text-[13px] break-words',
-                  frame.resultKind === 'rejected' && 'text-rose-700',
-                  frame.resultKind === 'fulfilled' && 'text-emerald-700',
-                  frame.resultKind === 'pending' && 'text-amber-700',
+                  frame.resultKind === 'rejected' && 'text-[hsl(var(--danger))]',
+                  frame.resultKind === 'fulfilled' && 'text-[hsl(var(--success))]',
+                  frame.resultKind === 'pending' && 'text-[hsl(var(--warning))]',
                 )}
               >
-                {frame.result ?? '— pending —'}
+                {frame.result ?? '- pending -'}
               </motion.p>
             </div>
           </Panel>

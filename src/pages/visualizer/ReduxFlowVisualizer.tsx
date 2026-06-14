@@ -24,8 +24,8 @@ interface Frame {
 const NODES: { id: Node; label: string; description: string }[] = [
   { id: 'ui', label: 'UI', description: "Component calls dispatch(addItem('Book'))" },
   { id: 'action', label: 'Action', description: '{ type: "cart/add", payload: "Book" }' },
-  { id: 'middleware', label: 'Middleware', description: 'Logger, thunks, RTK Query — runs before reducer' },
-  { id: 'reducer', label: 'Reducer', description: '(state, action) → new state — pure function' },
+  { id: 'middleware', label: 'Middleware', description: 'Logger, thunks, RTK Query - runs before reducer' },
+  { id: 'reducer', label: 'Reducer', description: '(state, action) → new state - pure function' },
   { id: 'store', label: 'Store', description: 'Holds the single immutable state' },
   { id: 'subscribers', label: 'Subscribers', description: 'useSelector hooks re-run; matching components re-render' },
 ];
@@ -60,7 +60,7 @@ function buildTimeline(): Frame[] {
       payload: '{ type: "cart/add", payload: "Book" }',
       storeBefore: before,
       storeAfter: before,
-      caption: 'Middleware sees the action first — logger prints it, thunks may dispatch more actions.',
+      caption: 'Middleware sees the action first - logger prints it, thunks may dispatch more actions.',
     },
     {
       active: 'reducer',
@@ -130,7 +130,7 @@ export function ReduxFlowVisualizer() {
                     >
                       <span className={cn(
                         'w-7 h-7 rounded-md grid place-items-center text-[12px] font-semibold',
-                        active ? 'bg-[hsl(var(--primary))] text-white' : 'bg-[hsl(var(--surface-muted))] text-[hsl(var(--muted-foreground))]',
+                        active ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]' : 'bg-[hsl(var(--surface-muted))] text-[hsl(var(--muted-foreground))]',
                       )}>
                         {i + 1}
                       </span>
@@ -180,10 +180,10 @@ export function ReduxFlowVisualizer() {
                 <p className="text-[10px] uppercase tracking-wider text-[hsl(var(--subtle-foreground))]">after</p>
                 <motion.p
                   key={frame.storeAfter}
-                  initial={{ scale: 0.98, color: 'hsl(258 72% 56%)' }}
-                  animate={{ scale: 1, color: 'hsl(230 20% 14%)' }}
+                  initial={{ scale: 1.1, opacity: 0.5 }}
+                  animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.4 }}
-                  className="font-mono text-[13px]"
+                  className="font-mono text-[13px] text-[hsl(var(--foreground))]"
                 >
                   {frame.storeAfter}
                 </motion.p>

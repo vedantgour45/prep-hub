@@ -25,7 +25,7 @@ const STAGES: { id: Stage; label: string; ms: number; description: string }[] = 
   { id: 'tcp', label: 'TCP handshake', ms: 60, description: 'Three-way SYN / SYN-ACK / ACK to open a socket.' },
   { id: 'tls', label: 'TLS handshake', ms: 80, description: 'Negotiate cipher, exchange keys. TLS 1.3 is 1-RTT.' },
   { id: 'request', label: 'Send request', ms: 20, description: 'Browser writes request headers + body to the socket.' },
-  { id: 'server', label: 'Server processes', ms: 120, description: 'TTFB — time until the first response byte. Dominated by DB + app code.' },
+  { id: 'server', label: 'Server processes', ms: 120, description: 'TTFB - time until the first response byte. Dominated by DB + app code.' },
   { id: 'response', label: 'Receive response', ms: 50, description: 'Server streams response headers + body back.' },
   { id: 'close', label: 'Reuse / close', ms: 0, description: 'HTTP/2 keeps the connection open for the next request.' },
 ];
@@ -110,9 +110,9 @@ export function HttpCycleVisualizer() {
               <span className="text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Cumulative</span>
               <motion.span
                 key={frame.ms}
-                initial={{ scale: 1.1, color: 'hsl(258 72% 56%)' }}
-                animate={{ scale: 1, color: 'hsl(230 20% 14%)' }}
-                className="font-mono text-sm"
+                initial={{ scale: 1.15, opacity: 0.5 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="font-mono text-sm text-[hsl(var(--foreground))]"
               >
                 {frame.ms}ms
               </motion.span>

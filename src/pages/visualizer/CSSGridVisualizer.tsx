@@ -56,7 +56,7 @@ export function CSSGridVisualizer() {
               {Array.from({ length: items }, (_, i) => (
                 <div
                   key={i}
-                  className="bg-[hsl(var(--primary))] text-white grid place-items-center rounded-md text-sm font-medium transition-all"
+                  className="bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] grid place-items-center rounded-md text-sm font-medium transition-all"
                   style={{ minHeight: 50 }}
                 >
                   {i + 1}
@@ -84,7 +84,7 @@ export function CSSGridVisualizer() {
                   className={cn(
                     'h-9 rounded-md text-xs font-medium border transition-colors',
                     preset === p
-                      ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                       : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]',
                   )}
                 >

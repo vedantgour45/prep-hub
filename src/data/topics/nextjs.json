@@ -2,7 +2,7 @@
   "id": "nextjs",
   "title": "Next.js",
   "icon": "triangle",
-  "description": "App Router, Server Components, Server Actions, caching — the full-stack React framework.",
+  "description": "App Router, Server Components, Server Actions, caching - the full-stack React framework.",
   "color": "from-slate-700 to-slate-900",
   "accent": "slate",
   "defaultPlayground": "react",
@@ -14,19 +14,21 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 7,
-      "tags": ["routing"],
+      "tags": [
+        "routing"
+      ],
       "answer": "Pages Router (`/pages`): file-based routing, getStaticProps/getServerSideProps for data, client-rendered React. App Router (`/app`): nested layouts, React Server Components by default, async components, Server Actions, streaming. App Router is the recommended path for new apps. Pages Router still works and Next.js continues to support it; migration can be incremental.",
-      "codeSnippet": "// app/page.tsx — Server Component by default\nexport default async function Page() {\n  const data = await db.posts.findAll(); // direct DB access\n  return <PostList posts={data} />;\n}\n\n// app/layout.tsx — wraps every page beneath it\nexport default function Layout({ children }) {\n  return <html><body>{children}</body></html>;\n}",
+      "codeSnippet": "// app/page.tsx - Server Component by default\nexport default async function Page() {\n  const data = await db.posts.findAll(); // direct DB access\n  return <PostList posts={data} />;\n}\n\n// app/layout.tsx - wraps every page beneath it\nexport default function Layout({ children }) {\n  return <html><body>{children}</body></html>;\n}",
       "realWorldUsage": "Every new Next.js app. App Router unlocks RSC, simpler data fetching, automatic loading/error UI.",
       "commonMistakes": [
-        "Mixing `'use client'` everywhere out of habit — kills the bundle-size benefit.",
-        "Forgetting layouts persist across navigations — they don't re-render unless their slot changes.",
+        "Mixing `'use client'` everywhere out of habit - kills the bundle-size benefit.",
+        "Forgetting layouts persist across navigations - they don't re-render unless their slot changes.",
         "Treating Server Components like normal components and trying to add state."
       ],
       "followUps": [
         {
           "question": "Can I use both routers?",
-          "answer": "Yes — Next.js supports them side by side during migration. Routes don't overlap (App Router wins for the same path). Useful for incremental migration of large apps."
+          "answer": "Yes - Next.js supports them side by side during migration. Routes don't overlap (App Router wins for the same path). Useful for incremental migration of large apps."
         },
         {
           "question": "Why are layouts powerful?",
@@ -45,12 +47,14 @@
       "difficulty": "Hard",
       "frequency": 5,
       "timeToComplete": 9,
-      "tags": ["rsc"],
+      "tags": [
+        "rsc"
+      ],
       "answer": "Server Components run on the server, send rendered output + a serialized tree to the client. Zero JS bundle cost. They can be async, fetch data directly, access secrets. They can't use state, effects, browser APIs. Mark a component with `'use client'` to opt into client rendering. Server components can import client components; the reverse needs props (Server components can pass JSX as children to client components).",
       "codeSnippet": "// Server component (default)\nexport default async function Posts() {\n  const posts = await fetch('https://api/posts', { next: { revalidate: 60 } }).then(r => r.json());\n  return posts.map(p => <Post key={p.id} post={p} />);\n}\n\n// Client component\n'use client';\nimport { useState } from 'react';\nexport function Like() {\n  const [liked, setLiked] = useState(false);\n  return <button onClick={() => setLiked(!liked)}>{liked ? '♥' : '♡'}</button>;\n}",
       "realWorldUsage": "Data fetching close to the source, smaller client bundles, instant cacheable HTML. Best for content-heavy apps with isolated interactivity.",
       "commonMistakes": [
-        "Passing functions as props from Server to Client components — not serializable.",
+        "Passing functions as props from Server to Client components - not serializable.",
         "Importing client-only code (browser APIs) into a Server Component.",
         "Splattering `'use client'` at the top of files that don't need it."
       ],
@@ -61,11 +65,11 @@
         },
         {
           "question": "Do RSCs reduce bundle size?",
-          "answer": "Yes — any module imported only in server components is excluded from the client bundle. Heavy deps (markdown parsers, database clients) become free."
+          "answer": "Yes - any module imported only in server components is excluded from the client bundle. Heavy deps (markdown parsers, database clients) become free."
         },
         {
           "question": "Can I use Context in RSCs?",
-          "answer": "No — Context is client-only. Pass data as props from server, or read it inside a client component below a Provider."
+          "answer": "No - Context is client-only. Pass data as props from server, or read it inside a client component below a Provider."
         }
       ]
     },
@@ -76,14 +80,16 @@
       "difficulty": "Hard",
       "frequency": 4,
       "timeToComplete": 8,
-      "tags": ["mutations"],
-      "answer": "Functions marked `'use server'` that you can call from a form or client component — they execute on the server. Replaces traditional API routes for many mutations. Works without JS (progressive enhancement on `<form action={action}>`). Type-safe end-to-end. Combined with `revalidatePath` / `revalidateTag` for cache invalidation.",
+      "tags": [
+        "mutations"
+      ],
+      "answer": "Functions marked `'use server'` that you can call from a form or client component - they execute on the server. Replaces traditional API routes for many mutations. Works without JS (progressive enhancement on `<form action={action}>`). Type-safe end-to-end. Combined with `revalidatePath` / `revalidateTag` for cache invalidation.",
       "codeSnippet": "// app/actions.ts\n'use server';\nimport { revalidatePath } from 'next/cache';\n\nexport async function createPost(formData: FormData) {\n  const title = formData.get('title') as string;\n  await db.post.create({ data: { title } });\n  revalidatePath('/posts');\n}\n\n// app/new/page.tsx\nimport { createPost } from '../actions';\nexport default function NewPost() {\n  return (\n    <form action={createPost}>\n      <input name=\"title\" />\n      <button>Save</button>\n    </form>\n  );\n}",
-      "realWorldUsage": "Form submissions, deletes, updates. Reduces boilerplate vs writing API routes + fetch + useState.",
+      "realWorldUsage": "Vercel uses Server Actions in the Next.js App Router for their dashboard's form submissions - no separate API route needed. The T3 Stack (popular full-stack starter using Next.js + tRPC) is migrating toward Server Actions for simple mutations. Next.js's own examples use Server Actions for todo CRUD operations, blog post creation, and authentication forms.",
       "commonMistakes": [
-        "Returning non-serializable data — Server Action results must be serializable.",
-        "Forgetting auth checks inside the action — server actions are public endpoints.",
-        "Calling revalidate excessively — invalidates more than needed."
+        "Returning non-serializable data - Server Action results must be serializable.",
+        "Forgetting auth checks inside the action - server actions are public endpoints.",
+        "Calling revalidate excessively - invalidates more than needed."
       ],
       "followUps": [
         {
@@ -107,13 +113,15 @@
       "difficulty": "Hard",
       "frequency": 4,
       "timeToComplete": 10,
-      "tags": ["caching"],
-      "answer": "Next.js 13+ has four caches: Request Memoization (per-request fetch dedupe), Data Cache (persistent fetch cache across requests), Full Route Cache (rendered HTML/RSC payload), Router Cache (client-side route state). Each has its own invalidation triggers. App Router 15+ made fetches uncached by default (less surprising) — opt in with `cache: 'force-cache'` or `revalidate`.",
+      "tags": [
+        "caching"
+      ],
+      "answer": "Next.js 13+ has four caches: Request Memoization (per-request fetch dedupe), Data Cache (persistent fetch cache across requests), Full Route Cache (rendered HTML/RSC payload), Router Cache (client-side route state). Each has its own invalidation triggers. App Router 15+ made fetches uncached by default (less surprising) - opt in with `cache: 'force-cache'` or `revalidate`.",
       "codeSnippet": "// Force cache\nfetch(url, { cache: 'force-cache' });\n// Revalidate every 60s\nfetch(url, { next: { revalidate: 60 } });\n// Tag-based revalidation\nfetch(url, { next: { tags: ['posts'] } });\n\n// Invalidate by tag from a Server Action\nimport { revalidateTag } from 'next/cache';\nawait revalidateTag('posts');",
-      "realWorldUsage": "Content sites, e-commerce, blogs — anywhere you want SSG-fast pages with on-demand updates.",
+      "realWorldUsage": "Content sites, e-commerce, blogs - anywhere you want SSG-fast pages with on-demand updates.",
       "commonMistakes": [
         "Confusing the four caches and not knowing which to invalidate.",
-        "Forgetting `revalidatePath` after a Server Action — stale data.",
+        "Forgetting `revalidatePath` after a Server Action - stale data.",
         "Relying on cached fetch responses for personalized data."
       ],
       "followUps": [
@@ -123,11 +131,11 @@
         },
         {
           "question": "revalidatePath vs revalidateTag?",
-          "answer": "Path: invalidate cache for a specific route. Tag: invalidate all fetches tagged with that key, across any page. Tags are more targeted — invalidate 'posts' once, refresh every page that fetches them."
+          "answer": "Path: invalidate cache for a specific route. Tag: invalidate all fetches tagged with that key, across any page. Tags are more targeted - invalidate 'posts' once, refresh every page that fetches them."
         },
         {
           "question": "How to skip all caching?",
-          "answer": "`export const dynamic = 'force-dynamic'` at the page/layout level. Or read `cookies()`/`headers()` — implicitly forces dynamic. Or pass `cache: 'no-store'` on individual fetches."
+          "answer": "`export const dynamic = 'force-dynamic'` at the page/layout level. Or read `cookies()`/`headers()` - implicitly forces dynamic. Or pass `cache: 'no-store'` on individual fetches."
         }
       ]
     },
@@ -138,12 +146,14 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["routing"],
+      "tags": [
+        "routing"
+      ],
       "answer": "File-based routing in App Router. `[id]` = dynamic segment. `[...slug]` = catch-all. `[[...slug]]` = optional catch-all. `(group)` = route group, doesn't affect URL but lets you organize files / use a different layout. `@slot` = parallel route. Special files: `page`, `layout`, `loading`, `error`, `not-found`, `template`.",
-      "codeSnippet": "app/\n  layout.tsx                    // root layout\n  page.tsx                      // /\n  blog/\n    [slug]/page.tsx             // /blog/:slug\n    layout.tsx                  // applies to all /blog/*\n  docs/\n    [...path]/page.tsx          // /docs/*\n  (marketing)/\n    about/page.tsx              // /about — no /marketing prefix\n  @modal/\n    default.tsx                 // parallel slot",
+      "codeSnippet": "app/\n  layout.tsx                    // root layout\n  page.tsx                      // /\n  blog/\n    [slug]/page.tsx             // /blog/:slug\n    layout.tsx                  // applies to all /blog/*\n  docs/\n    [...path]/page.tsx          // /docs/*\n  (marketing)/\n    about/page.tsx              // /about - no /marketing prefix\n  @modal/\n    default.tsx                 // parallel slot",
       "realWorldUsage": "Blogs, docs sites, e-commerce catalogs, multi-tenant SaaS, modal routes.",
       "commonMistakes": [
-        "Forgetting `page.tsx` — the folder exists but no route matches.",
+        "Forgetting `page.tsx` - the folder exists but no route matches.",
         "Catch-all eating routes that should be specific.",
         "Route groups affecting URL when you didn't intend (parentheses).",
         "Layout state lost because you moved to a different layout subtree."
@@ -159,7 +169,7 @@
         },
         {
           "question": "How is middleware different?",
-          "answer": "`middleware.ts` runs before any route — for auth checks, redirects, rewrites, A/B tests. Runs on the edge. Limited Node API surface."
+          "answer": "`middleware.ts` runs before any route - for auth checks, redirects, rewrites, A/B tests. Runs on the edge. Limited Node API surface."
         }
       ]
     },
@@ -170,10 +180,12 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 8,
-      "tags": ["data"],
+      "tags": [
+        "data"
+      ],
       "answer": "App Router: fetch directly in Server Components (with Next's enhanced fetch for caching). Client Components: React Query/SWR + fetch, or a Server Action that returns data. Streaming: wrap slow sections in `<Suspense>` so the rest renders first. Parallel fetching: kick off promises before awaiting (`const [a, b] = await Promise.all(...)`) or rely on parallel-by-default in different components.",
       "codeSnippet": "// Parallel via component composition (preferred)\n<Suspense fallback={<Skeleton />}><Posts /></Suspense>\n<Suspense fallback={<Skeleton />}><Sidebar /></Suspense>\n\n// Or kick off promises early\nasync function Page() {\n  const postsPromise = fetch('/api/posts');\n  const userPromise = fetch('/api/user');\n  const [posts, user] = await Promise.all([postsPromise, userPromise]);\n}",
-      "realWorldUsage": "Every page. Streaming is great for dashboards where some data is fast and some isn't.",
+      "realWorldUsage": "Shopify's custom storefronts use Next.js ISR to rebuild product pages on demand when inventory changes. The Vercel blog uses Static Generation with revalidation so new posts appear without redeployment. Stripe's documentation site uses getStaticProps to pre-build 5000+ API reference pages at build time.",
       "commonMistakes": [
         "Sequential awaits when parallel would do.",
         "Fetching the same data twice (forgot the fetch is auto-deduped within a request).",
@@ -182,7 +194,7 @@
       "followUps": [
         {
           "question": "Is fetch deduped?",
-          "answer": "Yes — Next.js memoizes fetches within a single render. Two components calling `fetch('/api/user')` result in one network request. Different URLs or options bypass."
+          "answer": "Yes - Next.js memoizes fetches within a single render. Two components calling `fetch('/api/user')` result in one network request. Different URLs or options bypass."
         },
         {
           "question": "Loading.tsx vs Suspense?",
@@ -201,13 +213,15 @@
       "difficulty": "Easy",
       "frequency": 4,
       "timeToComplete": 6,
-      "tags": ["images"],
+      "tags": [
+        "images"
+      ],
       "answer": "Optimized image component. Generates responsive srcset, auto-converts to AVIF/WebP, lazy-loads by default, reserves layout space. Two modes: with explicit width/height (intrinsic) or `fill` (parent must be relative). Configure `images` in `next.config.js` to allow remote sources. Often the biggest LCP and CLS win on a Next.js site.",
       "codeSnippet": "import Image from 'next/image';\n\n<Image\n  src=\"/hero.jpg\"\n  width={1200}\n  height={630}\n  alt=\"\"\n  priority   // for LCP image\n/>\n\n// Fill (parent must be position: relative)\n<div style={{ position: 'relative', height: 400 }}>\n  <Image src={url} alt=\"\" fill sizes=\"100vw\" />\n</div>",
-      "realWorldUsage": "Every Next.js app with images. Default win on Core Web Vitals.",
+      "realWorldUsage": "Shopify Storefront API + Next.js integrations automatically pass product images through next/image for AVIF conversion and responsive sizing. Unsplash's Next.js frontend uses next/image for every photo. The Vercel AI SDK playground uses next/image for model output images with automatic optimization.",
       "commonMistakes": [
-        "Forgetting `sizes` prop with `fill` — browser can't pick right resolution.",
-        "`priority` on every image — defeats prioritization.",
+        "Forgetting `sizes` prop with `fill` - browser can't pick right resolution.",
+        "`priority` on every image - defeats prioritization.",
         "Remote images without configuring `images.domains` / `images.remotePatterns`."
       ],
       "followUps": [
@@ -232,19 +246,21 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["seo"],
+      "tags": [
+        "seo"
+      ],
       "answer": "Export `metadata` (static) or `generateMetadata` (async, dynamic) from a layout or page. Next generates the right `<meta>` tags. Covers title, description, Open Graph, Twitter, robots, viewport, icons. The closest export wins (layout < page). Use `metadataBase` for relative URLs.",
       "codeSnippet": "export const metadata: Metadata = {\n  title: 'My App',\n  description: 'The fastest…',\n  openGraph: {\n    title: 'My App',\n    images: ['/og.png'],\n  },\n};\n\n// Dynamic\nexport async function generateMetadata({ params }) {\n  const post = await getPost(params.slug);\n  return { title: post.title, description: post.excerpt };\n}",
-      "realWorldUsage": "Every page. Required for SEO, social sharing previews, browser tab titles.",
+      "realWorldUsage": "The Next.js documentation site uses the Metadata API to generate OpenGraph images dynamically for every doc page. Vercel's marketing site uses metadata API for SEO-optimized titles and descriptions. The Loom website uses Next.js's generateMetadata for per-video Open Graph images so shared links preview correctly on Twitter and Slack.",
       "commonMistakes": [
-        "Relative image URLs without `metadataBase` — break in social previews.",
-        "Missing OG image — bland link previews.",
+        "Relative image URLs without `metadataBase` - break in social previews.",
+        "Missing OG image - bland link previews.",
         "Not localizing metadata for multi-language sites."
       ],
       "followUps": [
         {
           "question": "How does title.template work?",
-          "answer": "`title: { default: 'My App', template: '%s | My App' }` — pages export a string, becomes 'Page | My App'. Saves repeating the brand suffix."
+          "answer": "`title: { default: 'My App', template: '%s | My App' }` - pages export a string, becomes 'Page | My App'. Saves repeating the brand suffix."
         },
         {
           "question": "Generate sitemap and robots?",
@@ -263,14 +279,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["routing"],
-      "answer": "`middleware.ts` at the project root runs on every matched request — before page/route handling. Use for auth checks, redirects, A/B testing, geolocation routing, header injection. Runs on the Edge runtime (limited Node API). Configure `matcher` to limit which routes it runs on (otherwise slow).",
+      "tags": [
+        "routing"
+      ],
+      "answer": "`middleware.ts` at the project root runs on every matched request - before page/route handling. Use for auth checks, redirects, A/B testing, geolocation routing, header injection. Runs on the Edge runtime (limited Node API). Configure `matcher` to limit which routes it runs on (otherwise slow).",
       "codeSnippet": "import { NextResponse, NextRequest } from 'next/server';\n\nexport function middleware(req: NextRequest) {\n  const token = req.cookies.get('session');\n  if (!token && req.nextUrl.pathname.startsWith('/dashboard')) {\n    return NextResponse.redirect(new URL('/login', req.url));\n  }\n  return NextResponse.next();\n}\n\nexport const config = {\n  matcher: ['/dashboard/:path*', '/api/admin/:path*'],\n};",
-      "realWorldUsage": "Auth gates, feature flags via cookies, redirect old URLs, attach correlation IDs, geo-redirect.",
+      "realWorldUsage": "Clerk's authentication middleware runs on every Next.js request to check session cookies at the edge before the page renders. Vercel Analytics uses Edge Middleware to inject tracking without adding client-side scripts. A/B testing platforms like Optimizely run their variant selection in middleware so the correct page variant is server-rendered without flicker.",
       "commonMistakes": [
-        "Heavy work in middleware — slows every request.",
-        "Forgetting to set matcher — runs on static assets too.",
-        "Using Node-only APIs (fs, crypto.createHash) — Edge runtime."
+        "Heavy work in middleware - slows every request.",
+        "Forgetting to set matcher - runs on static assets too.",
+        "Using Node-only APIs (fs, crypto.createHash) - Edge runtime."
       ],
       "followUps": [
         {
@@ -283,7 +301,7 @@
         },
         {
           "question": "Can middleware modify the response?",
-          "answer": "Yes — set headers, rewrite URLs, redirect, return a Response directly. Can't easily modify body of the downstream response (use rewrites)."
+          "answer": "Yes - set headers, rewrite URLs, redirect, return a Response directly. Can't easily modify body of the downstream response (use rewrites)."
         }
       ]
     },
@@ -294,13 +312,15 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["deploy"],
-      "answer": "Native deploy: Vercel (made by Next.js team — best feature support). Also Netlify, Cloudflare, AWS Amplify, self-hosted (Docker). For static export (`output: 'export'`), any static host works but you lose ISR, image optimization, middleware. For full Next features, you need a Node runtime + image optimizer.",
-      "codeSnippet": "// next.config.js — static export\nmodule.exports = {\n  output: 'export',\n  images: { unoptimized: true }, // required for static\n};\n\n// Self-host with Docker\n// Use the standalone build for smaller image\nmodule.exports = { output: 'standalone' };",
+      "tags": [
+        "deploy"
+      ],
+      "answer": "Native deploy: Vercel (made by Next.js team - best feature support). Also Netlify, Cloudflare, AWS Amplify, self-hosted (Docker). For static export (`output: 'export'`), any static host works but you lose ISR, image optimization, middleware. For full Next features, you need a Node runtime + image optimizer.",
+      "codeSnippet": "// next.config.js - static export\nmodule.exports = {\n  output: 'export',\n  images: { unoptimized: true }, // required for static\n};\n\n// Self-host with Docker\n// Use the standalone build for smaller image\nmodule.exports = { output: 'standalone' };",
       "realWorldUsage": "Every Next.js app. Hosting choice affects performance, cost, features available.",
       "commonMistakes": [
-        "Trying to use ISR/middleware on a static export — silently breaks.",
-        "Self-hosting without `output: 'standalone'` — huge node_modules in image.",
+        "Trying to use ISR/middleware on a static export - silently breaks.",
+        "Self-hosting without `output: 'standalone'` - huge node_modules in image.",
         "Forgetting that image optimization needs a service (Next.js's built-in OR external like Cloudinary)."
       ],
       "followUps": [
@@ -310,7 +330,7 @@
         },
         {
           "question": "ISR on self-hosted?",
-          "answer": "Works — Next regenerates pages on demand. Multi-instance: use shared cache (Redis adapter) or accept eventual consistency across replicas."
+          "answer": "Works - Next regenerates pages on demand. Multi-instance: use shared cache (Redis adapter) or accept eventual consistency across replicas."
         },
         {
           "question": "Vercel vs self-host?",
@@ -325,14 +345,17 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["ssr", "performance"],
+      "tags": [
+        "ssr",
+        "performance"
+      ],
       "answer": "Streaming SSR flushes HTML to the browser in chunks as parts of the tree become ready, instead of waiting for everything. Slow data sections render their `<Suspense fallback>` markup first; when the data resolves, the server streams the resolved chunk plus an inline script that swaps it into place. Lower TTFB (server doesn't wait), faster FCP (shell renders first), no blocking on the slowest API. Next.js App Router and React 18's renderToPipeableStream make this the default.",
-      "codeSnippet": "// app/page.tsx — instant shell + streamed children\nexport default function Page() {\n  return (\n    <main>\n      <Header />                {/* renders immediately */}\n      <Suspense fallback={<Skeleton />}>\n        <SlowFeed />            {/* streams when ready */}\n      </Suspense>\n      <Suspense fallback={<Skeleton />}>\n        <SlowComments />        {/* streams independently */}\n      </Suspense>\n    </main>\n  );\n}",
+      "codeSnippet": "// app/page.tsx - instant shell + streamed children\nexport default function Page() {\n  return (\n    <main>\n      <Header />                {/* renders immediately */}\n      <Suspense fallback={<Skeleton />}>\n        <SlowFeed />            {/* streams when ready */}\n      </Suspense>\n      <Suspense fallback={<Skeleton />}>\n        <SlowComments />        {/* streams independently */}\n      </Suspense>\n    </main>\n  );\n}",
       "realWorldUsage": "News sites, dashboards, e-commerce. Anywhere different sections have different data latencies.",
       "commonMistakes": [
-        "Wrapping the whole tree in one Suspense — defeats streaming. Wrap the slow parts only.",
-        "Forgetting that CDNs may buffer streamed responses — check that yours doesn't (Cloudflare, Vercel are fine).",
-        "Trying to use streaming with `dynamic = 'force-static'` — incompatible."
+        "Wrapping the whole tree in one Suspense - defeats streaming. Wrap the slow parts only.",
+        "Forgetting that CDNs may buffer streamed responses - check that yours doesn't (Cloudflare, Vercel are fine).",
+        "Trying to use streaming with `dynamic = 'force-static'` - incompatible."
       ],
       "followUps": [
         {
@@ -357,14 +380,17 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["ssg", "ssr"],
+      "tags": [
+        "ssg",
+        "ssr"
+      ],
       "answer": "ISR lets you keep pages static (CDN-fast, near-zero TTFB) but regenerate them in the background. Configure with `revalidate` (time-based) or `revalidatePath` / `revalidateTag` (on-demand from a Server Action). First request after the TTL expires serves the stale page AND triggers a background rebuild; subsequent requests get the fresh one. Best of both: SSG speed + reasonable freshness.",
       "codeSnippet": "// Time-based: regenerate at most every 60s\nexport const revalidate = 60;\n\nexport default async function Page() {\n  const data = await fetch('https://api/posts', { next: { revalidate: 60 } });\n  return <PostList posts={await data.json()} />;\n}\n\n// On-demand: from a server action / route handler\nimport { revalidatePath } from 'next/cache';\nexport async function onPublish() {\n  'use server';\n  await db.publish(post);\n  revalidatePath('/posts');\n}",
       "realWorldUsage": "Blogs, product catalogs, marketing pages. Anywhere content changes but not on every visit.",
       "commonMistakes": [
-        "Setting revalidate too short (5-10s) and effectively re-fetching every request — defeats the point.",
-        "Forgetting that ISR needs persistent storage when self-hosting — the regenerated cache must outlive the request.",
-        "Mixing dynamic functions (cookies, headers) into an ISR route — forces it dynamic."
+        "Setting revalidate too short (5-10s) and effectively re-fetching every request - defeats the point.",
+        "Forgetting that ISR needs persistent storage when self-hosting - the regenerated cache must outlive the request.",
+        "Mixing dynamic functions (cookies, headers) into an ISR route - forces it dynamic."
       ],
       "followUps": [
         {
@@ -388,14 +414,17 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["architecture", "ssr"],
-      "answer": "Most of the page is static HTML. Only the interactive bits (search input, like button, comments widget) ship JS and hydrate as independent 'islands'. The rest of the page is just markup — zero JS cost. Astro popularized this; React's Server Components express the same idea (server-only by default, opt-in to 'use client'). Result: tiny client bundle, fast TTI, easy mental model.",
+      "tags": [
+        "architecture",
+        "ssr"
+      ],
+      "answer": "Most of the page is static HTML. Only the interactive bits (search input, like button, comments widget) ship JS and hydrate as independent 'islands'. The rest of the page is just markup - zero JS cost. Astro popularized this; React's Server Components express the same idea (server-only by default, opt-in to 'use client'). Result: tiny client bundle, fast TTI, easy mental model.",
       "codeSnippet": "// Astro\n---\nimport LikeButton from './LikeButton.astro';\nconst post = await getPost();\n---\n<article>\n  <h1>{post.title}</h1>          {/* static */}\n  <p>{post.body}</p>             {/* static */}\n  <LikeButton client:visible />  {/* hydrates only when visible */}\n</article>\n\n// React Server Components equivalent\nfunction Post({ post }) {       // server component\n  return (\n    <article>\n      <h1>{post.title}</h1>\n      <p>{post.body}</p>\n      <LikeButton postId={post.id} />  {/* 'use client' inside */}\n    </article>\n  );\n}",
       "realWorldUsage": "Content-heavy sites with isolated interactivity: blogs, docs, marketing, e-commerce product pages.",
       "commonMistakes": [
-        "Making everything an island — same JS cost as a normal SPA.",
-        "Forgetting hydration order — Astro's client:visible, client:idle, client:load matter for above-the-fold.",
-        "Using islands for SPAs (dashboards with constant interaction) — wrong tool."
+        "Making everything an island - same JS cost as a normal SPA.",
+        "Forgetting hydration order - Astro's client:visible, client:idle, client:load matter for above-the-fold.",
+        "Using islands for SPAs (dashboards with constant interaction) - wrong tool."
       ],
       "followUps": [
         {

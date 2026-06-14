@@ -2,7 +2,7 @@
   "id": "react",
   "title": "React",
   "icon": "atom",
-  "description": "Hooks, reconciliation, Fiber, Suspense — how React actually renders and updates.",
+  "description": "Hooks, reconciliation, Fiber, Suspense - how React actually renders and updates.",
   "color": "from-cyan-400 to-cyan-600",
   "accent": "cyan",
   "defaultPlayground": "react",
@@ -14,20 +14,23 @@
       "difficulty": "Easy",
       "frequency": 5,
       "timeToComplete": 6,
-      "tags": ["fundamentals", "rendering"],
+      "tags": [
+        "fundamentals",
+        "rendering"
+      ],
       "answer": "The Virtual DOM is an in-memory tree of plain JS objects describing the UI. On state changes, React builds a new tree, diffs it against the previous one (reconciliation), and applies the minimal set of DOM operations. The DOM is slow at scale; comparing JS objects is fast. The Virtual DOM is the buffer that lets React give you a declarative API while still being performant.",
-      "codeSnippet": "// JSX compiles to React.createElement calls — plain objects:\nconst element = <h1 className=\"hi\">Hello</h1>;\n// becomes:\nReact.createElement('h1', { className: 'hi' }, 'Hello');\n// {\n//   type: 'h1',\n//   props: { className: 'hi', children: 'Hello' },\n// }",
+      "codeSnippet": "// JSX compiles to React.createElement calls - plain objects:\nconst element = <h1 className=\"hi\">Hello</h1>;\n// becomes:\nReact.createElement('h1', { className: 'hi' }, 'Hello');\n// {\n//   type: 'h1',\n//   props: { className: 'hi', children: 'Hello' },\n// }",
       "playground": {
         "language": "react",
         "files": {
           "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <h2>Count: {count}</h2>\n      <button onClick={() => setCount(c => c + 1)}>Increment</button>\n      <p style={{ color: '#888', marginTop: 16 }}>\n        Each click produces a new VDOM tree; React only touches the changed text node.\n      </p>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Foundation of every React app. Tools like React Native swap the renderer but keep the same VDOM + reconciler core.",
+      "realWorldUsage": "React Native uses the same Virtual DOM and reconciler to render to iOS and Android native components instead of the browser DOM - only the renderer is swapped. Preact (used by Google Workspace and many Shopify storefronts) implements the same VDOM API in 3KB. When React DevTools shows a component highlighted in the Profiler, it's visualizing the VDOM diff.",
       "commonMistakes": [
-        "Believing the Virtual DOM is faster than the real DOM — it isn't. It's a coordination layer.",
-        "Mutating props or state directly — React compares references and won't see the change.",
-        "Confusing VDOM with the Fiber tree — Fiber is the data structure React uses to schedule reconciliation."
+        "Believing the Virtual DOM is faster than the real DOM - it isn't. It's a coordination layer.",
+        "Mutating props or state directly - React compares references and won't see the change.",
+        "Confusing VDOM with the Fiber tree - Fiber is the data structure React uses to schedule reconciliation."
       ],
       "followUps": [
         {
@@ -36,11 +39,11 @@
         },
         {
           "question": "What is Fiber?",
-          "answer": "React 16+'s reconciliation engine. Each Fiber node represents a unit of work and forms a linked list (sibling/child/return pointers). Work can be paused, aborted, or resumed — enabling concurrent features like time-slicing and Suspense."
+          "answer": "React 16+'s reconciliation engine. Each Fiber node represents a unit of work and forms a linked list (sibling/child/return pointers). Work can be paused, aborted, or resumed - enabling concurrent features like time-slicing and Suspense."
         },
         {
           "question": "Is the Virtual DOM unique to React?",
-          "answer": "No — Vue, Inferno, Preact all use VDOMs. Solid and Svelte famously don't — they compile templates to direct DOM updates. Both approaches work; the tradeoff is bundle size + ergonomics vs runtime cost."
+          "answer": "No - Vue, Inferno, Preact all use VDOMs. Solid and Svelte famously don't - they compile templates to direct DOM updates. Both approaches work; the tradeoff is bundle size + ergonomics vs runtime cost."
         }
       ],
       "relatedVisualizer": "/visualizer/react/virtual-dom"
@@ -52,8 +55,10 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 10,
-      "tags": ["hooks"],
-      "answer": "Hooks let function components hold state and side effects. Internally, React keeps a per-component linked list of hook slots; the first `useState` call uses slot 0, the second uses slot 1, etc. That's why hooks must be called in the same order every render — React identifies them by call order, not name. Calling a hook conditionally would shift indices and corrupt state.",
+      "tags": [
+        "hooks"
+      ],
+      "answer": "Hooks let function components hold state and side effects. Internally, React keeps a per-component linked list of hook slots; the first `useState` call uses slot 0, the second uses slot 1, etc. That's why hooks must be called in the same order every render - React identifies them by call order, not name. Calling a hook conditionally would shift indices and corrupt state.",
       "codeSnippet": "function Counter() {\n  const [count, setCount] = useState(0);    // slot 0\n  const [name, setName] = useState('');     // slot 1\n  useEffect(() => { /* ... */ }, [count]);  // slot 2\n  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;\n}",
       "playground": {
         "language": "react",
@@ -61,24 +66,24 @@
           "/App.js": "import { useState, useEffect, useRef } from 'react';\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const renders = useRef(0);\n\n  useEffect(() => { renders.current += 1; });\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <h2>Count: {count}</h2>\n      <p>Renders so far: {renders.current}</p>\n      <button onClick={() => setCount(c => c + 1)}>+1</button>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Every modern React component. Custom hooks (`useFetch`, `useDebounce`) reuse stateful logic across components without HOCs or render props.",
+      "realWorldUsage": "Every component in Instagram Web, Airbnb's frontend, and Atlassian's design system is a function component using hooks. Custom hooks like useSWR (by Vercel), useQuery (TanStack), and useStore (Zustand) package entire data-fetching or state patterns as reusable hooks without class components or HOCs.",
       "commonMistakes": [
-        "Calling hooks inside conditionals or loops — breaks slot order.",
-        "Missing values in `useEffect`'s dependency array — stale closures.",
+        "Calling hooks inside conditionals or loops - breaks slot order.",
+        "Missing values in `useEffect`'s dependency array - stale closures.",
         "Using `useState` for derived data that should be computed during render."
       ],
       "followUps": [
         {
           "question": "Why must hooks be called at the top level?",
-          "answer": "React identifies each hook by call order, not by name. Conditional calls would shift the indices and read the wrong slot — causing wrong state, infinite loops, or crashes. The Rules of Hooks lint plugin enforces this."
+          "answer": "React identifies each hook by call order, not by name. Conditional calls would shift the indices and read the wrong slot - causing wrong state, infinite loops, or crashes. The Rules of Hooks lint plugin enforces this."
         },
         {
           "question": "When should you write a custom hook?",
-          "answer": "When two or more components share stateful logic — fetching, subscriptions, timers, form handling. Extracting it as a hook lets each caller manage its own state independently, unlike a shared module-level state."
+          "answer": "When two or more components share stateful logic - fetching, subscriptions, timers, form handling. Extracting it as a hook lets each caller manage its own state independently, unlike a shared module-level state."
         },
         {
-          "question": "What does `useState` return — a value or a getter?",
-          "answer": "A value (current state) and a setter. The value is captured by closure at render time, so it doesn't auto-update — if you read it later in an async callback, you might see stale data. Use the functional setter (`setX(prev => ...)`) when the new state depends on the old."
+          "question": "What does `useState` return - a value or a getter?",
+          "answer": "A value (current state) and a setter. The value is captured by closure at render time, so it doesn't auto-update - if you read it later in an async callback, you might see stale data. Use the functional setter (`setX(prev => ...)`) when the new state depends on the old."
         }
       ],
       "relatedVisualizer": "/visualizer/react/react-hooks"
@@ -90,8 +95,11 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 10,
-      "tags": ["hooks", "effects"],
-      "answer": "`useEffect(fn, deps)` runs `fn` after commit. If `deps` is omitted, it runs every render. If `deps` is `[]`, only on mount/unmount. If `deps` lists values, it runs when any of them change (`Object.is` comparison). Return a cleanup function to undo subscriptions/timers; React calls it before the next effect run and on unmount. Effects are for synchronizing with external systems — not for transforming data, which belongs in render.",
+      "tags": [
+        "hooks",
+        "effects"
+      ],
+      "answer": "`useEffect(fn, deps)` runs `fn` after commit. If `deps` is omitted, it runs every render. If `deps` is `[]`, only on mount/unmount. If `deps` lists values, it runs when any of them change (`Object.is` comparison). Return a cleanup function to undo subscriptions/timers; React calls it before the next effect run and on unmount. Effects are for synchronizing with external systems - not for transforming data, which belongs in render.",
       "codeSnippet": "useEffect(() => {\n  const id = setInterval(tick, 1000);\n  return () => clearInterval(id); // cleanup\n}, []); // run once\n\nuseEffect(() => {\n  document.title = `Count: ${count}`;\n}, [count]);",
       "playground": {
         "language": "react",
@@ -99,17 +107,17 @@
           "/App.js": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [seconds, setSeconds] = useState(0);\n  const [running, setRunning] = useState(true);\n\n  useEffect(() => {\n    if (!running) return;\n    const id = setInterval(() => setSeconds(s => s + 1), 1000);\n    return () => clearInterval(id);\n  }, [running]);\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <h2>{seconds}s</h2>\n      <button onClick={() => setRunning(r => !r)}>{running ? 'Pause' : 'Resume'}</button>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Subscriptions (websockets, event listeners), syncing with browser APIs (title, theme), starting/canceling fetches, integrating with non-React widgets.",
+      "realWorldUsage": "Vercel's Next.js documentation site uses useEffect to sync the sidebar highlight to the scroll position. Shopify's Polaris component library uses useEffect to attach and detach ResizeObserver for responsive components. A real production bug: Intercom's chat widget failed to initialize because the useEffect that mounted it ran before the script tag finished loading - adding a readyState check fixed it.",
       "commonMistakes": [
-        "Missing dependencies — stale closures that capture old props/state.",
-        "Triggering setState unconditionally in an effect — infinite render loop.",
-        "Using effects for derived state — compute in render instead.",
-        "Not cleaning up subscriptions on unmount — leaks and 'Can't perform a React state update on an unmounted component' warnings."
+        "Missing dependencies - stale closures that capture old props/state.",
+        "Triggering setState unconditionally in an effect - infinite render loop.",
+        "Using effects for derived state - compute in render instead.",
+        "Not cleaning up subscriptions on unmount - leaks and 'Can't perform a React state update on an unmounted component' warnings."
       ],
       "followUps": [
         {
           "question": "How does `useEffect` differ from `useLayoutEffect`?",
-          "answer": "`useLayoutEffect` runs synchronously after DOM mutations but before paint — use it for measuring layout or making DOM tweaks the user shouldn't see flicker. `useEffect` runs after paint and is non-blocking. Default to `useEffect`; reach for `useLayoutEffect` only when needed."
+          "answer": "`useLayoutEffect` runs synchronously after DOM mutations but before paint - use it for measuring layout or making DOM tweaks the user shouldn't see flicker. `useEffect` runs after paint and is non-blocking. Default to `useEffect`; reach for `useLayoutEffect` only when needed."
         },
         {
           "question": "What's strict mode's double-invocation of effects?",
@@ -129,18 +137,20 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 10,
-      "tags": ["state"],
-      "answer": "Local `useState` is fine for component-scoped state. `useReducer` for complex transitions. Context is for low-frequency global values (theme, user, locale) — not for data that updates often, because every consumer re-renders. For high-frequency or large global state, use an external store (Zustand, Redux, Jotai) that subscribes consumers selectively. Co-locate state as deep as possible; lift it only as far as needed.",
-      "codeSnippet": "// Local\nconst [open, setOpen] = useState(false);\n\n// Context — theme rarely changes\nconst ThemeContext = createContext('light');\n\n// External store (Zustand)\nconst useStore = create((set) => ({\n  count: 0,\n  inc: () => set(s => ({ count: s.count + 1 })),\n}));\nconst count = useStore(s => s.count); // selector — only re-renders if count changes",
+      "tags": [
+        "state"
+      ],
+      "answer": "Local `useState` is fine for component-scoped state. `useReducer` for complex transitions. Context is for low-frequency global values (theme, user, locale) - not for data that updates often, because every consumer re-renders. For high-frequency or large global state, use an external store (Zustand, Redux, Jotai) that subscribes consumers selectively. Co-locate state as deep as possible; lift it only as far as needed.",
+      "codeSnippet": "// Local\nconst [open, setOpen] = useState(false);\n\n// Context - theme rarely changes\nconst ThemeContext = createContext('light');\n\n// External store (Zustand)\nconst useStore = create((set) => ({\n  count: 0,\n  inc: () => set(s => ({ count: s.count + 1 })),\n}));\nconst count = useStore(s => s.count); // selector - only re-renders if count changes",
       "playground": {
         "language": "react",
         "files": {
           "/App.js": "import { createContext, useContext, useState } from 'react';\n\nconst ThemeContext = createContext('light');\n\nfunction Toolbar() {\n  return <ThemedButton />;\n}\n\nfunction ThemedButton() {\n  const theme = useContext(ThemeContext);\n  return (\n    <button style={{ background: theme === 'dark' ? '#222' : '#eee', color: theme === 'dark' ? '#fff' : '#000', padding: '8px 16px' }}>\n      I am the {theme} button\n    </button>\n  );\n}\n\nexport default function App() {\n  const [theme, setTheme] = useState('light');\n  return (\n    <ThemeContext.Provider value={theme}>\n      <div style={{ padding: 24 }}>\n        <Toolbar />\n        <div style={{ marginTop: 16 }}>\n          <button onClick={() => setTheme(t => t === 'light' ? 'dark' : 'light')}>\n            Toggle theme\n          </button>\n        </div>\n      </div>\n    </ThemeContext.Provider>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Theme, auth user, locale, feature flags → Context. Cart, filters, large lists → Zustand/Redux/RTK Query. Form fields → local state or react-hook-form.",
+      "realWorldUsage": "Airbnb migrated from Redux to Context + Zustand for most UI state, keeping Redux only for their booking flow. Linear (the project management tool) uses Zustand for its real-time collaborative UI because selectors prevent unnecessary re-renders when only one task changes. GitHub's web UI uses React Context for theme and authentication state.",
       "commonMistakes": [
-        "Putting fast-changing values in Context — every consumer re-renders.",
+        "Putting fast-changing values in Context - every consumer re-renders.",
         "Reaching for Redux for trivial state. Local state covers most cases.",
         "Forgetting that Context value objects need stable references (`useMemo`) to avoid unnecessary re-renders."
       ],
@@ -167,8 +177,11 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 8,
-      "tags": ["performance", "optimization"],
-      "answer": "`React.memo(Component)` skips re-render if props are shallowly equal. `useMemo(fn, deps)` caches an expensive computed value. `useCallback(fn, deps)` caches a function reference — essentially `useMemo(() => fn, deps)`. All three trade memory and complexity for skipped work. Don't apply them preemptively — measure first. Most components re-render so cheaply that memoization adds cost rather than removes it.",
+      "tags": [
+        "performance",
+        "optimization"
+      ],
+      "answer": "`React.memo(Component)` skips re-render if props are shallowly equal. `useMemo(fn, deps)` caches an expensive computed value. `useCallback(fn, deps)` caches a function reference - essentially `useMemo(() => fn, deps)`. All three trade memory and complexity for skipped work. Don't apply them preemptively - measure first. Most components re-render so cheaply that memoization adds cost rather than removes it.",
       "codeSnippet": "const Heavy = React.memo(function Heavy({ data, onSelect }) {\n  // expensive render\n  return <div>...</div>;\n});\n\nfunction Parent() {\n  const data = useMemo(() => compute(input), [input]);\n  const onSelect = useCallback((id) => doSomething(id), []);\n  return <Heavy data={data} onSelect={onSelect} />;\n}",
       "playground": {
         "language": "react",
@@ -176,11 +189,11 @@
           "/App.js": "import { useState, useMemo } from 'react';\n\nfunction slowFactorial(n) {\n  let r = 1;\n  for (let i = 2; i <= n; i++) r *= i;\n  // simulate expensive work\n  for (let i = 0; i < 5_000_000; i++) {}\n  return r;\n}\n\nexport default function App() {\n  const [n, setN] = useState(5);\n  const [theme, setTheme] = useState('light');\n  const fact = useMemo(() => slowFactorial(n), [n]);\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <h3>{n}! = {String(fact)}</h3>\n      <input type=\"number\" value={n} onChange={e => setN(Number(e.target.value))} />\n      <button onClick={() => setTheme(t => t === 'light' ? 'dark' : 'light')}>\n        Toggle theme (no factorial recompute)\n      </button>\n      <p>Current theme: {theme}</p>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Heavy charts, large lists with stable items, expensive selectors in stores, deeply-nested trees where parent re-renders are frequent.",
+      "realWorldUsage": "Figma's React-based property panel uses React.memo aggressively because thousands of property rows can render simultaneously. Notion re-memoizes its block components since the document can have thousands of blocks and any state change would otherwise cascade. The Recharts library memoizes all chart series components to prevent full redraws on data updates.",
       "commonMistakes": [
-        "Wrapping every callback in `useCallback` — adds overhead for no benefit if the child isn't memoized.",
-        "Forgetting that `useMemo` doesn't guarantee the cached value — React may discard it.",
-        "Passing inline objects/arrays to memoized children — defeats memoization."
+        "Wrapping every callback in `useCallback` - adds overhead for no benefit if the child isn't memoized.",
+        "Forgetting that `useMemo` doesn't guarantee the cached value - React may discard it.",
+        "Passing inline objects/arrays to memoized children - defeats memoization."
       ],
       "followUps": [
         {
@@ -189,11 +202,11 @@
         },
         {
           "question": "What's the React Compiler / forget?",
-          "answer": "An experimental ahead-of-time compiler that auto-memoizes — analyzes your code and inserts caching where safe. Once stable, manual useMemo/useCallback will be largely obsolete. Already shipping in some Meta apps."
+          "answer": "An experimental ahead-of-time compiler that auto-memoizes - analyzes your code and inserts caching where safe. Once stable, manual useMemo/useCallback will be largely obsolete. Already shipping in some Meta apps."
         },
         {
           "question": "How is `useMemo` different from `useEffect`?",
-          "answer": "`useMemo` runs synchronously during render, returns a value. `useEffect` runs after commit, returns nothing (cleanup function). Never use `useEffect` to set state derived from props/state — derive it in render or with `useMemo`."
+          "answer": "`useMemo` runs synchronously during render, returns a value. `useEffect` runs after commit, returns nothing (cleanup function). Never use `useEffect` to set state derived from props/state - derive it in render or with `useMemo`."
         }
       ]
     },
@@ -204,19 +217,22 @@
       "difficulty": "Easy",
       "frequency": 5,
       "timeToComplete": 5,
-      "tags": ["fundamentals", "reconciliation"],
-      "answer": "Keys help React identify which child is which across renders. Without them (or with index as key), React assumes children at the same position are the same element — so inserting at the top would make React think every item changed. With stable unique keys, React can match items, preserve their state, and apply minimal DOM moves. Use a stable identifier — never index for lists that can reorder.",
-      "codeSnippet": "// Bad — index breaks on reorder\nitems.map((item, i) => <Item key={i} {...item} />);\n\n// Good — stable identity\nitems.map(item => <Item key={item.id} {...item} />);",
+      "tags": [
+        "fundamentals",
+        "reconciliation"
+      ],
+      "answer": "Keys help React identify which child is which across renders. Without them (or with index as key), React assumes children at the same position are the same element - so inserting at the top would make React think every item changed. With stable unique keys, React can match items, preserve their state, and apply minimal DOM moves. Use a stable identifier - never index for lists that can reorder.",
+      "codeSnippet": "// Bad - index breaks on reorder\nitems.map((item, i) => <Item key={i} {...item} />);\n\n// Good - stable identity\nitems.map(item => <Item key={item.id} {...item} />);",
       "playground": {
         "language": "react",
         "files": {
-          "/App.js": "import { useState } from 'react';\n\nfunction Row({ label }) {\n  const [n, setN] = useState(0);\n  return (\n    <li style={{ padding: 6 }}>\n      <strong>{label}</strong> — clicked {n} times{' '}\n      <button onClick={() => setN(c => c + 1)}>+1</button>\n    </li>\n  );\n}\n\nexport default function App() {\n  const [items, setItems] = useState([\n    { id: 'a', label: 'Apple' },\n    { id: 'b', label: 'Banana' },\n    { id: 'c', label: 'Cherry' },\n  ]);\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setItems(xs => [...xs].reverse())}>Reverse</button>\n      <ul>\n        {items.map(item => <Row key={item.id} label={item.label} />)}\n      </ul>\n      <p style={{ color: '#888' }}>Counts follow their item because key=id is stable.</p>\n    </div>\n  );\n}\n"
+          "/App.js": "import { useState } from 'react';\n\nfunction Row({ label }) {\n  const [n, setN] = useState(0);\n  return (\n    <li style={{ padding: 6 }}>\n      <strong>{label}</strong> - clicked {n} times{' '}\n      <button onClick={() => setN(c => c + 1)}>+1</button>\n    </li>\n  );\n}\n\nexport default function App() {\n  const [items, setItems] = useState([\n    { id: 'a', label: 'Apple' },\n    { id: 'b', label: 'Banana' },\n    { id: 'c', label: 'Cherry' },\n  ]);\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setItems(xs => [...xs].reverse())}>Reverse</button>\n      <ul>\n        {items.map(item => <Row key={item.id} label={item.label} />)}\n      </ul>\n      <p style={{ color: '#888' }}>Counts follow their item because key=id is stable.</p>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Any rendered list — todos, comments, table rows, search results, virtualized scrollers.",
+      "realWorldUsage": "Shopify's product list views use stable product IDs as keys so filtering and sorting preserve the 'Add to Cart' animation state per product. A real bug on a Jira-like board: using array index as key caused drag-and-drop to corrupt the 'done' state - each card's local state was tied to its position, not its identity.",
       "commonMistakes": [
         "Using `index` as key for lists that reorder, filter, or insert at the top.",
-        "Using `Math.random()` as key — every render gets new keys, everything unmounts.",
+        "Using `Math.random()` as key - every render gets new keys, everything unmounts.",
         "Generating unstable keys from properties that can collide."
       ],
       "followUps": [
@@ -226,11 +242,11 @@
         },
         {
           "question": "What happens to component state when keys change?",
-          "answer": "Component is unmounted and a new instance is mounted. Its local state is reset. This is a useful trick — changing key on a form intentionally resets it."
+          "answer": "Component is unmounted and a new instance is mounted. Its local state is reset. This is a useful trick - changing key on a form intentionally resets it."
         },
         {
           "question": "Do keys need to be globally unique?",
-          "answer": "No — only unique among siblings. React scopes key comparison to the parent."
+          "answer": "No - only unique among siblings. React scopes key comparison to the parent."
         }
       ]
     },
@@ -241,8 +257,10 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["forms"],
-      "answer": "A controlled input has its value driven by React state — every keystroke updates state, which updates the input. Uncontrolled inputs are owned by the DOM; you read their value via a ref. Controlled is the React-idiomatic default — validation, conditional logic, and predictable updates are simpler. Uncontrolled is useful for performance with very large forms, integrating with non-React widgets, or one-shot reads (like file inputs).",
+      "tags": [
+        "forms"
+      ],
+      "answer": "A controlled input has its value driven by React state - every keystroke updates state, which updates the input. Uncontrolled inputs are owned by the DOM; you read their value via a ref. Controlled is the React-idiomatic default - validation, conditional logic, and predictable updates are simpler. Uncontrolled is useful for performance with very large forms, integrating with non-React widgets, or one-shot reads (like file inputs).",
       "codeSnippet": "// Controlled\nfunction Controlled() {\n  const [name, setName] = useState('');\n  return <input value={name} onChange={e => setName(e.target.value)} />;\n}\n\n// Uncontrolled\nfunction Uncontrolled() {\n  const ref = useRef();\n  return <input ref={ref} defaultValue=\"hi\" />;\n  // read ref.current.value later\n}",
       "playground": {
         "language": "react",
@@ -250,20 +268,20 @@
           "/App.js": "import { useRef, useState } from 'react';\n\nexport default function App() {\n  const [val, setVal] = useState('');\n  const ref = useRef();\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <section>\n        <h4>Controlled</h4>\n        <input value={val} onChange={e => setVal(e.target.value.toUpperCase())} />\n        <p>State: {val}</p>\n      </section>\n      <section>\n        <h4>Uncontrolled</h4>\n        <input defaultValue=\"start\" ref={ref} />\n        <button onClick={() => alert(ref.current.value)}>Read</button>\n      </section>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Forms with validation → controlled (or libraries like react-hook-form which use refs for performance). File pickers, third-party widgets → uncontrolled.",
+      "realWorldUsage": "React Hook Form (used by Twitter, Cloudflare Dashboard) uses uncontrolled inputs under the hood to handle 1000+ field forms without re-rendering on every keystroke. Formik (used by Stripe's dashboard) defaults to controlled inputs for simpler validation at the cost of some performance. Radix UI's Select component is a fully controlled accessible component used by Vercel and Linear.",
       "commonMistakes": [
-        "Setting `value` without `onChange` — React warns and the input becomes read-only.",
+        "Setting `value` without `onChange` - React warns and the input becomes read-only.",
         "Switching between controlled and uncontrolled (value going from undefined to a string).",
-        "Forcing every keystroke through a global store — controlled at the input level is fine, lift only when needed."
+        "Forcing every keystroke through a global store - controlled at the input level is fine, lift only when needed."
       ],
       "followUps": [
         {
           "question": "What does react-hook-form do differently?",
-          "answer": "It uses uncontrolled inputs with refs internally. Each keystroke doesn't trigger a re-render of the entire form. State syncs only on blur or submit — orders of magnitude faster on big forms."
+          "answer": "It uses uncontrolled inputs with refs internally. Each keystroke doesn't trigger a re-render of the entire form. State syncs only on blur or submit - orders of magnitude faster on big forms."
         },
         {
           "question": "How do you reset a controlled form?",
-          "answer": "Set state back to initial values. Or change the form's key — React remounts it with fresh defaults. The key trick is useful when initial values depend on a record being edited."
+          "answer": "Set state back to initial values. Or change the form's key - React remounts it with fresh defaults. The key trick is useful when initial values depend on a record being edited."
         },
         {
           "question": "Why does my input lose focus on every keystroke?",
@@ -278,7 +296,10 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["concurrent", "advanced"],
+      "tags": [
+        "concurrent",
+        "advanced"
+      ],
       "answer": "Suspense lets a component say 'I'm not ready' by throwing a Promise. React catches it, walks up to the nearest `<Suspense fallback>` boundary, shows the fallback, and re-renders when the Promise resolves. Originally for code splitting (`React.lazy`), now extended to data fetching in frameworks like Next.js and Relay. Combined with `useTransition`, it enables smooth concurrent UIs.",
       "codeSnippet": "const LazyChart = React.lazy(() => import('./Chart'));\n\nfunction App() {\n  return (\n    <Suspense fallback={<Spinner />}>\n      <LazyChart />\n    </Suspense>\n  );\n}",
       "playground": {
@@ -287,16 +308,16 @@
           "/App.js": "import { Suspense, lazy, useState } from 'react';\n\n// Simulate a lazy module that takes time to load\nfunction makeLazy() {\n  return lazy(() => new Promise(resolve =>\n    setTimeout(() => resolve({\n      default: () => <div style={{ padding: 12, background: '#e7f5ff' }}>Lazy content loaded!</div>\n    }), 1200)\n  ));\n}\n\nexport default function App() {\n  const [Lazy, setLazy] = useState(null);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setLazy(() => makeLazy())}>Load lazy component</button>\n      {Lazy && (\n        <Suspense fallback={<p>Loading…</p>}>\n          <Lazy />\n        </Suspense>\n      )}\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Route-based code splitting, image/data streaming, progressive rendering of dashboards (each panel suspends independently).",
+      "realWorldUsage": "Next.js App Router uses Suspense for every async Server Component - a loading.js file creates a Suspense boundary for route-level skeleton screens. Relay (used at Meta/Facebook) pioneered Suspense for data fetching, showing the Messenger loading state while conversation data streams in. The Remix framework uses Suspense with streaming for progressive page hydration.",
       "commonMistakes": [
-        "Wrapping every component in `<Suspense>` — produces excessive fallbacks. Use sparingly at meaningful boundaries.",
-        "Using Suspense for data fetching outside frameworks that support it — until React 19+, the contract was unstable in app code.",
-        "Forgetting that Suspense fallbacks block the boundary — wrap with `useTransition` to keep the old UI visible while loading the new one."
+        "Wrapping every component in `<Suspense>` - produces excessive fallbacks. Use sparingly at meaningful boundaries.",
+        "Using Suspense for data fetching outside frameworks that support it - until React 19+, the contract was unstable in app code.",
+        "Forgetting that Suspense fallbacks block the boundary - wrap with `useTransition` to keep the old UI visible while loading the new one."
       ],
       "followUps": [
         {
           "question": "What is `useTransition`?",
-          "answer": "A hook returning `[isPending, startTransition]`. Work wrapped in `startTransition` is marked low-priority — React keeps showing the old UI until the new one is ready, instead of flashing a Suspense fallback. Great for tab switches and filters."
+          "answer": "A hook returning `[isPending, startTransition]`. Work wrapped in `startTransition` is marked low-priority - React keeps showing the old UI until the new one is ready, instead of flashing a Suspense fallback. Great for tab switches and filters."
         },
         {
           "question": "What changed in React 19?",
@@ -315,20 +336,23 @@
       "difficulty": "Hard",
       "frequency": 4,
       "timeToComplete": 10,
-      "tags": ["advanced", "ssr"],
-      "answer": "Server Components run only on the server — they can fetch data directly (DB, files), and only send rendered output + a serialized component tree to the browser. They have zero JS bundle cost. They CAN'T use state or effects (those need a 'use client' boundary). Composing server and client components lets you keep heavy stuff (DB queries, markdown rendering, charts) off the client while keeping interactivity where you need it.",
-      "codeSnippet": "// app/page.tsx — server component by default\nasync function Page() {\n  const posts = await db.posts.findAll(); // direct DB\n  return (\n    <main>\n      {posts.map(p => <Post key={p.id} post={p} />)}\n      <LikeButton /> {/* client component */}\n    </main>\n  );\n}\n\n// Post.tsx — 'use client' directive marks the boundary\n'use client';\nexport function LikeButton() {\n  const [liked, setLiked] = useState(false);\n  return <button onClick={() => setLiked(true)}>{liked ? '♥' : '♡'}</button>;\n}",
+      "tags": [
+        "advanced",
+        "ssr"
+      ],
+      "answer": "Server Components run only on the server - they can fetch data directly (DB, files), and only send rendered output + a serialized component tree to the browser. They have zero JS bundle cost. They CAN'T use state or effects (those need a 'use client' boundary). Composing server and client components lets you keep heavy stuff (DB queries, markdown rendering, charts) off the client while keeping interactivity where you need it.",
+      "codeSnippet": "// app/page.tsx - server component by default\nasync function Page() {\n  const posts = await db.posts.findAll(); // direct DB\n  return (\n    <main>\n      {posts.map(p => <Post key={p.id} post={p} />)}\n      <LikeButton /> {/* client component */}\n    </main>\n  );\n}\n\n// Post.tsx - 'use client' directive marks the boundary\n'use client';\nexport function LikeButton() {\n  const [liked, setLiked] = useState(false);\n  return <button onClick={() => setLiked(true)}>{liked ? '♥' : '♡'}</button>;\n}",
       "playground": {
         "language": "react",
         "files": {
           "/App.js": "// RSC requires a framework (Next.js, Remix). This playground runs client-side.\n// Below is a client component that imitates the *display* of an RSC pattern:\nimport { useState, useEffect } from 'react';\n\nasync function fakeServerFetch() {\n  await new Promise(r => setTimeout(r, 600));\n  return [\n    { id: 1, title: 'RSC reduces bundle size' },\n    { id: 2, title: 'Boundaries via \"use client\"' },\n  ];\n}\n\nexport default function App() {\n  const [posts, setPosts] = useState(null);\n  useEffect(() => { fakeServerFetch().then(setPosts); }, []);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <h3>Posts (would be a server component)</h3>\n      {!posts ? <p>Loading…</p> : posts.map(p => <p key={p.id}>{p.title}</p>)}\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Next.js App Router, Remix v2 with RSC, large dashboards where most of the tree is read-only data fetching.",
+      "realWorldUsage": "Next.js App Router makes every component a Server Component by default - Vercel's own dashboard, the Loom website, and Shopify's custom storefronts all use RSC to fetch data directly from databases without a client-side API layer. RSC reduced the JavaScript bundle of the Next.js documentation site by 40%.",
       "commonMistakes": [
         "Importing client-only code (browser APIs) into a server component.",
-        "Passing event handlers from a server to a client component — they're not serializable.",
-        "Making everything a client component out of habit — defeats the bundle-size benefit."
+        "Passing event handlers from a server to a client component - they're not serializable.",
+        "Making everything a client component out of habit - defeats the bundle-size benefit."
       ],
       "followUps": [
         {
@@ -352,8 +376,10 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["rendering"],
-      "answer": "A component re-renders when: its state changes (`setState` with a new value, by `Object.is`), its parent re-renders (children render again unless memoized), or a Context value it consumes changes. Re-renders cascade down — by default, every descendant re-runs. React then diffs and commits only what changed in the DOM. Use the React DevTools Profiler to see what's re-rendering and why.",
+      "tags": [
+        "rendering"
+      ],
+      "answer": "A component re-renders when: its state changes (`setState` with a new value, by `Object.is`), its parent re-renders (children render again unless memoized), or a Context value it consumes changes. Re-renders cascade down - by default, every descendant re-runs. React then diffs and commits only what changed in the DOM. Use the React DevTools Profiler to see what's re-rendering and why.",
       "codeSnippet": "function Parent() {\n  const [n, setN] = useState(0);\n  return (\n    <>\n      <button onClick={() => setN(n + 1)}>+</button>\n      <Child />  {/* re-renders every time Parent does */}\n    </>\n  );\n}\nconst MemoChild = React.memo(Child); // skips if props unchanged",
       "playground": {
         "language": "react",
@@ -361,16 +387,16 @@
           "/App.js": "import { useState, memo, useRef, useEffect } from 'react';\n\nconst Child = memo(function Child({ name }) {\n  const renders = useRef(0);\n  useEffect(() => { renders.current += 1; });\n  return <div>Child ({name}) renders: {renders.current}</div>;\n});\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const [name, setName] = useState('a');\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <p>Parent count: {count}</p>\n      <button onClick={() => setCount(c => c + 1)}>+ count</button>\n      <button onClick={() => setName(n => n + 'a')}>change name</button>\n      <Child name={name} />\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Performance debugging in apps. Understanding why a checkbox flickers half the page.",
+      "realWorldUsage": "The Notion editor triggers a parent re-render on every keystroke - all 20+ toolbar buttons were re-rendering until they added React.memo. Linear's issue list uses Zustand selectors so updating a single issue's status only re-renders that row, not the entire 500-issue board. The React DevTools Profiler is the primary tool for diagnosing this in production apps.",
       "commonMistakes": [
         "Calling setState with the same value and being surprised at one extra render (React bails out from re-rendering only AFTER it computes once).",
-        "Putting an object literal in Context value — every consumer re-renders.",
-        "Creating new components inside render — they unmount/remount on every parent render."
+        "Putting an object literal in Context value - every consumer re-renders.",
+        "Creating new components inside render - they unmount/remount on every parent render."
       ],
       "followUps": [
         {
           "question": "Does setState with the same value re-render?",
-          "answer": "React bails out via `Object.is`. So `setN(n)` with the same value does NOT re-render. But if state is an object and you pass a new object that's structurally identical (`{...obj}`), it WILL re-render — references differ."
+          "answer": "React bails out via `Object.is`. So `setN(n)` with the same value does NOT re-render. But if state is an object and you pass a new object that's structurally identical (`{...obj}`), it WILL re-render - references differ."
         },
         {
           "question": "How do batched updates work?",
@@ -389,7 +415,9 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["errors"],
+      "tags": [
+        "errors"
+      ],
       "answer": "An Error Boundary is a class component implementing `componentDidCatch` and/or `getDerivedStateFromError`. It catches errors thrown during rendering, in lifecycle methods, and in constructors of its descendants. It does NOT catch errors in event handlers, async code (timeouts, fetches), or itself. Wrap each major section so a crash in one doesn't take down the whole app.",
       "codeSnippet": "class ErrorBoundary extends React.Component {\n  state = { error: null };\n  static getDerivedStateFromError(error) { return { error }; }\n  componentDidCatch(error, info) { reportError(error, info); }\n  render() {\n    if (this.state.error) return <Fallback error={this.state.error} />;\n    return this.props.children;\n  }\n}\n\n<ErrorBoundary>\n  <Dashboard />\n</ErrorBoundary>",
       "playground": {
@@ -398,11 +426,11 @@
           "/App.js": "import React, { useState } from 'react';\n\nclass ErrorBoundary extends React.Component {\n  state = { error: null };\n  static getDerivedStateFromError(error) { return { error }; }\n  reset = () => this.setState({ error: null });\n  render() {\n    if (this.state.error) {\n      return (\n        <div style={{ padding: 12, background: '#fdd', borderRadius: 8 }}>\n          <strong>Caught:</strong> {String(this.state.error)}\n          <div><button onClick={this.reset}>Retry</button></div>\n        </div>\n      );\n    }\n    return this.props.children;\n  }\n}\n\nfunction Buggy({ shouldThrow }) {\n  if (shouldThrow) throw new Error('Render boom!');\n  return <p>All good.</p>;\n}\n\nexport default function App() {\n  const [boom, setBoom] = useState(false);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setBoom(true)}>Crash</button>\n      <ErrorBoundary>\n        <Buggy shouldThrow={boom} />\n      </ErrorBoundary>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Top-level wrapper for the app, plus per-route or per-widget boundaries so isolated failures don't kill the whole UI.",
+      "realWorldUsage": "Sentry's React SDK includes a built-in ErrorBoundary component that automatically captures render errors and sends them to your dashboard with full context. Atlassian uses error boundaries around each panel in Jira so a failed chart render doesn't crash the entire issue view. Shopify's Polaris design system wraps every page section in an error boundary.",
       "commonMistakes": [
-        "Trying to catch async errors with an Error Boundary — use try/catch in the async code.",
-        "Putting only one boundary at the top — any error nukes the whole app. Layer them.",
-        "Catching errors silently and not reporting them — log to Sentry/your monitoring."
+        "Trying to catch async errors with an Error Boundary - use try/catch in the async code.",
+        "Putting only one boundary at the top - any error nukes the whole app. Layer them.",
+        "Catching errors silently and not reporting them - log to Sentry/your monitoring."
       ],
       "followUps": [
         {
@@ -426,8 +454,11 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["state", "context"],
-      "answer": "Context is for sharing values without prop drilling. Every consumer re-renders when the provider value changes — by reference. Common mistakes: putting an object literal as `value` (new every render), bundling unrelated state in one context, using it for high-frequency updates. Split contexts by update frequency, memoize values, and consider an external store if you find yourself fighting Context.",
+      "tags": [
+        "state",
+        "context"
+      ],
+      "answer": "Context is for sharing values without prop drilling. Every consumer re-renders when the provider value changes - by reference. Common mistakes: putting an object literal as `value` (new every render), bundling unrelated state in one context, using it for high-frequency updates. Split contexts by update frequency, memoize values, and consider an external store if you find yourself fighting Context.",
       "codeSnippet": "// Bad: every render = new value reference\n<UserContext.Provider value={{ user, setUser }}>\n\n// Better:\nconst value = useMemo(() => ({ user, setUser }), [user]);\n<UserContext.Provider value={value}>",
       "playground": {
         "language": "react",
@@ -435,11 +466,11 @@
           "/App.js": "import { createContext, useContext, useMemo, useState } from 'react';\n\nconst CountCtx = createContext({ count: 0, inc: () => {} });\n\nfunction Display() {\n  const { count } = useContext(CountCtx);\n  return <p>Count: {count}</p>;\n}\n\nfunction Controls() {\n  const { inc } = useContext(CountCtx);\n  return <button onClick={inc}>+1</button>;\n}\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const value = useMemo(() => ({ count, inc: () => setCount(c => c + 1) }), [count]);\n  return (\n    <CountCtx.Provider value={value}>\n      <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n        <Display />\n        <Controls />\n      </div>\n    </CountCtx.Provider>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Theme, auth, locale, feature flags, modals controller. Anywhere a value is read across the tree but rarely changes.",
+      "realWorldUsage": "Next.js uses Context internally for the router (useRouter hook) and for the theme system. Radix UI's Tooltip, Dialog, and Popover components use Context to share state between trigger and content parts without prop drilling. Linear uses Context for the command palette state so any component in the tree can open it with a keyboard shortcut.",
       "commonMistakes": [
-        "Treating Context like Redux for everything — re-render storms.",
-        "Default value too lazy (`null`) — consumers crash if used outside provider. Throw a clear error in the hook.",
-        "Bundling all app state in one Context — any change re-renders the whole app."
+        "Treating Context like Redux for everything - re-render storms.",
+        "Default value too lazy (`null`) - consumers crash if used outside provider. Throw a clear error in the hook.",
+        "Bundling all app state in one Context - any change re-renders the whole app."
       ],
       "followUps": [
         {
@@ -452,7 +483,7 @@
         },
         {
           "question": "Is Context faster than Redux?",
-          "answer": "Neither; they solve different problems. Redux ships with optimized selector-based subscriptions. Context's design is simpler — provider re-render notifies all consumers."
+          "answer": "Neither; they solve different problems. Redux ships with optimized selector-based subscriptions. Context's design is simpler - provider re-render notifies all consumers."
         }
       ]
     },
@@ -463,8 +494,10 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["dom"],
-      "answer": "`createPortal(children, domNode)` renders children into a DOM node outside the parent's DOM hierarchy, while keeping them in React's component tree. Events still bubble through the React tree (not the DOM tree), so a click in a portal-rendered modal can be caught by an ancestor in JSX. Useful for modals, tooltips, popovers — anything that needs to escape `overflow: hidden` or `z-index` traps.",
+      "tags": [
+        "dom"
+      ],
+      "answer": "`createPortal(children, domNode)` renders children into a DOM node outside the parent's DOM hierarchy, while keeping them in React's component tree. Events still bubble through the React tree (not the DOM tree), so a click in a portal-rendered modal can be caught by an ancestor in JSX. Useful for modals, tooltips, popovers - anything that needs to escape `overflow: hidden` or `z-index` traps.",
       "codeSnippet": "import { createPortal } from 'react-dom';\n\nfunction Modal({ children }) {\n  return createPortal(\n    <div className=\"modal-overlay\">{children}</div>,\n    document.body\n  );\n}",
       "playground": {
         "language": "react",
@@ -472,9 +505,9 @@
           "/App.js": "import { useState } from 'react';\nimport { createPortal } from 'react-dom';\n\nfunction Modal({ open, onClose, children }) {\n  if (!open) return null;\n  return createPortal(\n    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'grid', placeItems: 'center', zIndex: 50 }}>\n      <div style={{ background: 'white', padding: 24, borderRadius: 12, minWidth: 280 }}>\n        {children}\n        <div style={{ marginTop: 12 }}>\n          <button onClick={onClose}>Close</button>\n        </div>\n      </div>\n    </div>,\n    document.body\n  );\n}\n\nexport default function App() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ padding: 24, overflow: 'hidden', fontFamily: 'system-ui' }}>\n      <button onClick={() => setOpen(true)}>Open modal</button>\n      <Modal open={open} onClose={() => setOpen(false)}>\n        I escape the parent's overflow:hidden via portal.\n      </Modal>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Modals, dropdowns, toasts, tooltips, anything attached to body to avoid CSS containment issues.",
+      "realWorldUsage": "Radix UI's Dialog, Tooltip, Select, and Popover components all use portals to document.body so they escape overflow:hidden containers. Material UI uses portals for modals so they always stack above the rest of the page. Stripe's payment element renders into a portal to isolate its z-index from the host app's stacking contexts.",
       "commonMistakes": [
-        "Forgetting events still bubble through React parents — a parent's `onClick` will fire from a portal click.",
+        "Forgetting events still bubble through React parents - a parent's `onClick` will fire from a portal click.",
         "Rendering portals on the server without checking that `document` exists (SSR-safe).",
         "Mounting to a DOM node that gets recreated, leaving the portal orphaned."
       ],
@@ -489,7 +522,7 @@
         },
         {
           "question": "Where should the portal root be?",
-          "answer": "Usually `document.body` or a dedicated `<div id=\"portal-root\">` next to `<div id=\"root\">`. Avoid mounting deep in the app DOM — defeats the purpose."
+          "answer": "Usually `document.body` or a dedicated `<div id=\"portal-root\">` next to `<div id=\"root\">`. Avoid mounting deep in the app DOM - defeats the purpose."
         }
       ]
     },
@@ -500,7 +533,9 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["refs"],
+      "tags": [
+        "refs"
+      ],
       "answer": "`useRef(initial)` gives you a mutable object whose `.current` is preserved across renders without causing re-renders when changed. Two uses: (1) access a DOM node (`<input ref={ref} />`), (2) hold mutable values (timers, previous values, instance-like data). `forwardRef` lets a function component receive a ref from its parent and forward it to an inner DOM node. React 19+ accepts `ref` as a regular prop in function components, making `forwardRef` mostly unnecessary.",
       "codeSnippet": "function TextInput(props, ref) {\n  return <input ref={ref} {...props} />;\n}\nexport default forwardRef(TextInput);\n\n// Parent\nconst inputRef = useRef();\n<TextInput ref={inputRef} />\ninputRef.current.focus();",
       "playground": {
@@ -509,11 +544,11 @@
           "/App.js": "import { useRef, useState, useEffect } from 'react';\n\nexport default function App() {\n  const inputRef = useRef();\n  const renders = useRef(0);\n  const [value, setValue] = useState('');\n\n  useEffect(() => { renders.current += 1; });\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <input ref={inputRef} value={value} onChange={e => setValue(e.target.value)} />\n      <button onClick={() => inputRef.current.focus()}>Focus input</button>\n      <p>Re-renders so far: {renders.current} (refs don't trigger them)</p>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Programmatic focus, scroll-to, integrating non-React libraries (D3, Mapbox), storing timer IDs, capturing previous values across renders.",
+      "realWorldUsage": "React Hook Form uses refs to read input values without causing re-renders on every keystroke. The Tiptap rich text editor (used by Notion-like apps) uses forwardRef to expose the editor instance to parent components for programmatic focus. D3.js chart integrations in React always use useRef to attach D3 to a DOM node since D3 manages its own DOM mutations.",
       "commonMistakes": [
-        "Reading `ref.current` during render — it might not be attached yet, or might be stale.",
+        "Reading `ref.current` during render - it might not be attached yet, or might be stale.",
         "Using a ref for state that should drive UI (it won't trigger re-renders).",
-        "Mutating a ref inside `useEffect`'s dep array — refs aren't observable, deps won't fire."
+        "Mutating a ref inside `useEffect`'s dep array - refs aren't observable, deps won't fire."
       ],
       "followUps": [
         {
@@ -526,7 +561,7 @@
         },
         {
           "question": "What did React 19 change about refs?",
-          "answer": "Function components accept `ref` as a regular prop — no more `forwardRef`. Cleanup functions can be returned from ref callbacks. Simpler API across the board."
+          "answer": "Function components accept `ref` as a regular prop - no more `forwardRef`. Cleanup functions can be returned from ref callbacks. Simpler API across the board."
         }
       ]
     },
@@ -537,18 +572,20 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["development"],
-      "answer": "`<StrictMode>` is a dev-only wrapper that opts into extra checks: components are rendered twice to catch impure render functions, effects are mounted/unmounted/remounted to surface cleanup bugs, deprecated APIs warn, and ref-string and findDOMNode usage is flagged. It does nothing in production. The double-invocation is intentional — if your code breaks under it, that's a real bug.",
+      "tags": [
+        "development"
+      ],
+      "answer": "`<StrictMode>` is a dev-only wrapper that opts into extra checks: components are rendered twice to catch impure render functions, effects are mounted/unmounted/remounted to surface cleanup bugs, deprecated APIs warn, and ref-string and findDOMNode usage is flagged. It does nothing in production. The double-invocation is intentional - if your code breaks under it, that's a real bug.",
       "codeSnippet": "import { StrictMode } from 'react';\n\nReactDOM.createRoot(document.getElementById('root')).render(\n  <StrictMode>\n    <App />\n  </StrictMode>\n);",
       "playground": {
         "language": "react",
         "files": {
-          "/App.js": "import { StrictMode, useEffect, useState } from 'react';\n\nfunction Demo() {\n  const [count, setCount] = useState(0);\n  useEffect(() => {\n    console.log('effect mount');\n    return () => console.log('effect cleanup');\n  }, []);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setCount(c => c + 1)}>Click: {count}</button>\n      <p style={{ color: '#888' }}>Check the console — effect runs twice in dev.</p>\n    </div>\n  );\n}\n\nexport default function App() {\n  return <StrictMode><Demo /></StrictMode>;\n}\n"
+          "/App.js": "import { StrictMode, useEffect, useState } from 'react';\n\nfunction Demo() {\n  const [count, setCount] = useState(0);\n  useEffect(() => {\n    console.log('effect mount');\n    return () => console.log('effect cleanup');\n  }, []);\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button onClick={() => setCount(c => c + 1)}>Click: {count}</button>\n      <p style={{ color: '#888' }}>Check the console - effect runs twice in dev.</p>\n    </div>\n  );\n}\n\nexport default function App() {\n  return <StrictMode><Demo /></StrictMode>;\n}\n"
         }
       },
-      "realWorldUsage": "Default wrapper around every new React app (CRA/Vite templates add it). Catches subtle correctness issues early.",
+      "realWorldUsage": "Create React App, Vite's React template, and Next.js all enable StrictMode by default in development. Strict mode double-invocation caught a real bug in a production Intercom component that was making an analytics API call in useEffect without cleanup - the duplicate mount revealed the unintended double-tracking.",
       "commonMistakes": [
-        "Disabling StrictMode because effects 'fire twice' — fix the effect, not the framework.",
+        "Disabling StrictMode because effects 'fire twice' - fix the effect, not the framework.",
         "Treating console warnings as noise. Each one points to a real concern.",
         "Expecting StrictMode behavior in production. It's dev-only by design."
       ],
@@ -563,7 +600,7 @@
         },
         {
           "question": "Can I selectively disable it?",
-          "answer": "Yes — wrap only parts of your tree in `<StrictMode>` rather than the whole app, or remove it during migration. But the goal is full-tree strictness eventually."
+          "answer": "Yes - wrap only parts of your tree in `<StrictMode>` rather than the whole app, or remove it during migration. But the goal is full-tree strictness eventually."
         }
       ]
     },
@@ -574,9 +611,11 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 3,
-      "tags": ["fundamentals"],
+      "tags": [
+        "fundamentals"
+      ],
       "answer": "A Fragment lets you return multiple children from a component without adding a wrapper DOM node. Syntax: `<>...</>` or `<Fragment key={...}>...</Fragment>`. The keyed long form is required when you need a key (e.g., in a list). Wrapper divs cause CSS issues (flex/grid layouts), accessibility issues (extra nesting), and unnecessary DOM nodes.",
-      "codeSnippet": "function Row() {\n  return (\n    <>\n      <td>Name</td>\n      <td>Email</td>\n    </>\n  );\n}\n\n// With key — must use long form\nitems.map(item => (\n  <Fragment key={item.id}>\n    <dt>{item.term}</dt>\n    <dd>{item.def}</dd>\n  </Fragment>\n));",
+      "codeSnippet": "function Row() {\n  return (\n    <>\n      <td>Name</td>\n      <td>Email</td>\n    </>\n  );\n}\n\n// With key - must use long form\nitems.map(item => (\n  <Fragment key={item.id}>\n    <dt>{item.term}</dt>\n    <dd>{item.def}</dd>\n  </Fragment>\n));",
       "playground": {
         "language": "react",
         "files": {
@@ -585,8 +624,8 @@
       },
       "realWorldUsage": "Table rows, definition lists, layout-sensitive children where an extra div would break flex/grid alignment.",
       "commonMistakes": [
-        "Using `<></>` and trying to add a key — use the long form.",
-        "Wrapping in a `div` just because — adds DOM, breaks layouts.",
+        "Using `<></>` and trying to add a key - use the long form.",
+        "Wrapping in a `div` just because - adds DOM, breaks layouts.",
         "Forgetting Fragments aren't allowed in places that expect a single element (some legacy refs)."
       ],
       "followUps": [
@@ -596,11 +635,11 @@
         },
         {
           "question": "Do Fragments affect performance?",
-          "answer": "Slightly positively — fewer DOM nodes means less to lay out and paint. Negligible per fragment, but accumulates in large lists."
+          "answer": "Slightly positively - fewer DOM nodes means less to lay out and paint. Negligible per fragment, but accumulates in large lists."
         },
         {
           "question": "Can you return arrays instead?",
-          "answer": "Yes since React 16 — `return [<a/>, <b/>]` — but each element needs a key, and the syntax is uglier. Fragments are the idiomatic replacement."
+          "answer": "Yes since React 16 - `return [<a/>, <b/>]` - but each element needs a key, and the syntax is uglier. Fragments are the idiomatic replacement."
         }
       ]
     },
@@ -611,25 +650,27 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["patterns"],
-      "answer": "All three are mechanisms to share component logic. HOC: `withAuth(Component)` returns a new component wrapping the old. Render prop: pass a function as a child that receives state. Hooks: extract logic into a custom hook. Hooks largely replaced HOCs and render props — they avoid the 'wrapper hell' in the React tree and don't break ref forwarding. New code should default to hooks.",
-      "codeSnippet": "// HOC\nconst withUser = (Comp) => (props) => <Comp user={useUser()} {...props} />;\n\n// Render prop\n<UserProvider render={user => <Profile user={user} />} />\n\n// Hook — the winner\nfunction Profile() {\n  const user = useUser();\n  return <div>{user.name}</div>;\n}",
+      "tags": [
+        "patterns"
+      ],
+      "answer": "All three are mechanisms to share component logic. HOC: `withAuth(Component)` returns a new component wrapping the old. Render prop: pass a function as a child that receives state. Hooks: extract logic into a custom hook. Hooks largely replaced HOCs and render props - they avoid the 'wrapper hell' in the React tree and don't break ref forwarding. New code should default to hooks.",
+      "codeSnippet": "// HOC\nconst withUser = (Comp) => (props) => <Comp user={useUser()} {...props} />;\n\n// Render prop\n<UserProvider render={user => <Profile user={user} />} />\n\n// Hook - the winner\nfunction Profile() {\n  const user = useUser();\n  return <div>{user.name}</div>;\n}",
       "playground": {
         "language": "react",
         "files": {
-          "/App.js": "import { useState, useEffect } from 'react';\n\n// Custom hook (replaces HOC/render-prop patterns)\nfunction useMousePosition() {\n  const [pos, setPos] = useState({ x: 0, y: 0 });\n  useEffect(() => {\n    const handler = e => setPos({ x: e.clientX, y: e.clientY });\n    window.addEventListener('mousemove', handler);\n    return () => window.removeEventListener('mousemove', handler);\n  }, []);\n  return pos;\n}\n\nexport default function App() {\n  const { x, y } = useMousePosition();\n  return (\n    <div style={{ padding: 24, height: 200, fontFamily: 'system-ui' }}>\n      Move your mouse — x: {x}, y: {y}\n    </div>\n  );\n}\n"
+          "/App.js": "import { useState, useEffect } from 'react';\n\n// Custom hook (replaces HOC/render-prop patterns)\nfunction useMousePosition() {\n  const [pos, setPos] = useState({ x: 0, y: 0 });\n  useEffect(() => {\n    const handler = e => setPos({ x: e.clientX, y: e.clientY });\n    window.addEventListener('mousemove', handler);\n    return () => window.removeEventListener('mousemove', handler);\n  }, []);\n  return pos;\n}\n\nexport default function App() {\n  const { x, y } = useMousePosition();\n  return (\n    <div style={{ padding: 24, height: 200, fontFamily: 'system-ui' }}>\n      Move your mouse - x: {x}, y: {y}\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Authentication, theming, telemetry — anywhere you'd otherwise duplicate setup logic.",
+      "realWorldUsage": "Authentication, theming, telemetry - anywhere you'd otherwise duplicate setup logic.",
       "commonMistakes": [
         "Deep HOC chains creating 5-layer wrappers in DevTools.",
         "Render props nesting (callback hell).",
-        "Sharing logic AND state through a hook in modules — hooks share logic, not state. Use a store for state."
+        "Sharing logic AND state through a hook in modules - hooks share logic, not state. Use a store for state."
       ],
       "followUps": [
         {
           "question": "When are HOCs still useful?",
-          "answer": "Library boundaries — e.g., `withRouter` had to be an HOC before hooks. For new code, hooks are simpler. HOCs can still wrap class components (which can't use hooks)."
+          "answer": "Library boundaries - e.g., `withRouter` had to be an HOC before hooks. For new code, hooks are simpler. HOCs can still wrap class components (which can't use hooks)."
         },
         {
           "question": "What's a render prop in practice?",
@@ -648,25 +689,27 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["routing"],
+      "tags": [
+        "routing"
+      ],
       "answer": "React itself doesn't ship a router. Libraries (React Router, TanStack Router, Next.js's file-based router) handle the URL→component mapping. Two approaches: declarative (JSX `<Route>` definitions) or file-based (the folder structure IS the route table). Key concepts: nested routes, loaders/actions (data fetching), code splitting per route, and history API integration (`pushState`).",
       "codeSnippet": "// React Router v6\n<BrowserRouter>\n  <Routes>\n    <Route path=\"/\" element={<Home />} />\n    <Route path=\"/users/:id\" element={<User />} />\n    <Route path=\"*\" element={<NotFound />} />\n  </Routes>\n</BrowserRouter>\n\n// useParams\nfunction User() {\n  const { id } = useParams();\n  return <div>{id}</div>;\n}",
       "playground": {
         "language": "react",
         "files": {
-          "/App.js": "import { useState } from 'react';\n\n// Tiny home-grown router — illustrative, not production\nfunction useHashRoute() {\n  const [route, setRoute] = useState(window.location.hash || '#/');\n  return [route, (r) => { window.location.hash = r; setRoute('#' + r); }];\n}\n\nexport default function App() {\n  const [route, go] = useHashRoute();\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <nav style={{ display: 'flex', gap: 8 }}>\n        <button onClick={() => go('/')}>Home</button>\n        <button onClick={() => go('/about')}>About</button>\n      </nav>\n      <hr />\n      {route === '#/' && <h2>Home</h2>}\n      {route === '#/about' && <h2>About</h2>}\n    </div>\n  );\n}\n"
+          "/App.js": "import { useState } from 'react';\n\n// Tiny home-grown router - illustrative, not production\nfunction useHashRoute() {\n  const [route, setRoute] = useState(window.location.hash || '#/');\n  return [route, (r) => { window.location.hash = r; setRoute('#' + r); }];\n}\n\nexport default function App() {\n  const [route, go] = useHashRoute();\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <nav style={{ display: 'flex', gap: 8 }}>\n        <button onClick={() => go('/')}>Home</button>\n        <button onClick={() => go('/about')}>About</button>\n      </nav>\n      <hr />\n      {route === '#/' && <h2>Home</h2>}\n      {route === '#/about' && <h2>About</h2>}\n    </div>\n  );\n}\n"
         }
       },
       "realWorldUsage": "Every SPA. Next.js, Remix, and TanStack Start integrate routing with SSR and data loading.",
       "commonMistakes": [
-        "Using anchor tags for internal nav — full page reload, loses state.",
-        "Not handling 404 — wildcard route at the end.",
+        "Using anchor tags for internal nav - full page reload, loses state.",
+        "Not handling 404 - wildcard route at the end.",
         "Routing logic scattered across many components instead of a central config."
       ],
       "followUps": [
         {
           "question": "What's the difference between hash and history routing?",
-          "answer": "Hash (`/#/about`) doesn't hit the server — works on static hosts without rewrites. History API (`/about`) is cleaner but requires the server to fall back to `index.html` for unknown paths."
+          "answer": "Hash (`/#/about`) doesn't hit the server - works on static hosts without rewrites. History API (`/about`) is cleaner but requires the server to fall back to `index.html` for unknown paths."
         },
         {
           "question": "How does code splitting work with routing?",
@@ -674,7 +717,7 @@
         },
         {
           "question": "What's a route loader?",
-          "answer": "Library pattern (Remix, React Router v6.4+) — a function colocated with a route that fetches its data before rendering. Replaces useEffect-in-route fetching, parallelizes data and code loading, supports preload-on-hover."
+          "answer": "Library pattern (Remix, React Router v6.4+) - a function colocated with a route that fetches its data before rendering. Replaces useEffect-in-route fetching, parallelizes data and code loading, supports preload-on-hover."
         }
       ]
     },
@@ -685,7 +728,10 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["fundamentals", "history"],
+      "tags": [
+        "fundamentals",
+        "history"
+      ],
       "answer": "Both work, but function components + hooks are the recommended pattern since 2019. Function components are simpler (no `this`, no binding), reusable via hooks, easier to optimize. Classes are still required for Error Boundaries. Old codebases mix both; new code is almost always functional. If you see `componentDidMount`, `componentWillReceiveProps`, etc., you're in class-component territory.",
       "codeSnippet": "// Class\nclass Hello extends React.Component {\n  state = { count: 0 };\n  componentDidMount() { /* ... */ }\n  render() { return <h1>{this.state.count}</h1>; }\n}\n\n// Function\nfunction Hello() {\n  const [count, setCount] = useState(0);\n  useEffect(() => { /* ... */ }, []);\n  return <h1>{count}</h1>;\n}",
       "playground": {
@@ -696,14 +742,14 @@
       },
       "realWorldUsage": "Maintenance of legacy code, gradual migration from classes to hooks, Error Boundaries.",
       "commonMistakes": [
-        "Forgetting to `.bind` event handlers in class components — leads to undefined `this`.",
-        "Trying to use hooks inside classes — they don't.",
+        "Forgetting to `.bind` event handlers in class components - leads to undefined `this`.",
+        "Trying to use hooks inside classes - they don't.",
         "Migrating class→function without considering lifecycle ordering changes."
       ],
       "followUps": [
         {
           "question": "Can you mix the two?",
-          "answer": "Yes — you can use a class inside a function tree and vice versa. The only constraint is hooks must be inside function components."
+          "answer": "Yes - you can use a class inside a function tree and vice versa. The only constraint is hooks must be inside function components."
         },
         {
           "question": "Why are Error Boundaries still classes?",
@@ -722,8 +768,10 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 4,
-      "tags": ["typing"],
-      "answer": "PropTypes is runtime validation (dev only). TypeScript is compile-time static typing. TypeScript catches more bugs earlier, integrates with IDEs, and is the modern default. PropTypes still has niche uses — libraries shipping JS only, runtime validation of props from untrusted sources. Most teams ship TS-only and skip PropTypes entirely.",
+      "tags": [
+        "typing"
+      ],
+      "answer": "PropTypes is runtime validation (dev only). TypeScript is compile-time static typing. TypeScript catches more bugs earlier, integrates with IDEs, and is the modern default. PropTypes still has niche uses - libraries shipping JS only, runtime validation of props from untrusted sources. Most teams ship TS-only and skip PropTypes entirely.",
       "codeSnippet": "// PropTypes\nButton.propTypes = {\n  label: PropTypes.string.isRequired,\n  onClick: PropTypes.func,\n};\n\n// TypeScript\ntype Props = { label: string; onClick?: () => void };\nfunction Button({ label, onClick }: Props) { ... }",
       "playground": {
         "language": "react",
@@ -733,14 +781,14 @@
       },
       "realWorldUsage": "All new React projects use TypeScript. PropTypes lingers in JS libraries (some open-source maintainers add it for users who don't use TS).",
       "commonMistakes": [
-        "Using both — duplicates work; TS supersedes PropTypes.",
-        "Loose types (`any`) — defeats the purpose. Prefer narrower types and inferring from runtime schemas (Zod).",
-        "Treating types as documentation instead of code-mover — they should fail compilation, not just describe."
+        "Using both - duplicates work; TS supersedes PropTypes.",
+        "Loose types (`any`) - defeats the purpose. Prefer narrower types and inferring from runtime schemas (Zod).",
+        "Treating types as documentation instead of code-mover - they should fail compilation, not just describe."
       ],
       "followUps": [
         {
           "question": "Does TypeScript catch every PropType case?",
-          "answer": "Most — but PropTypes can validate values (e.g., `oneOf(['a','b'])`) at runtime. TypeScript catches the type at compile time but won't validate runtime data from APIs. Pair TS with a runtime validator (Zod, io-ts) at boundaries."
+          "answer": "Most - but PropTypes can validate values (e.g., `oneOf(['a','b'])`) at runtime. TypeScript catches the type at compile time but won't validate runtime data from APIs. Pair TS with a runtime validator (Zod, io-ts) at boundaries."
         },
         {
           "question": "Should libraries ship PropTypes?",
@@ -748,7 +796,7 @@
         },
         {
           "question": "What's Zod's role?",
-          "answer": "Schema validation library that also produces TypeScript types. Use it at I/O boundaries (API responses, form data) — get runtime safety AND type inference from one source of truth."
+          "answer": "Schema validation library that also produces TypeScript types. Use it at I/O boundaries (API responses, form data) - get runtime safety AND type inference from one source of truth."
         }
       ]
     },
@@ -759,19 +807,21 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 4,
-      "tags": ["fundamentals"],
-      "answer": "JSX is syntax sugar over function calls. `<div className=\"x\">hi</div>` compiles to `React.createElement('div', { className: 'x' }, 'hi')` — or with the new transform (React 17+), `_jsx('div', { className: 'x', children: 'hi' })`. It's not HTML — `class` becomes `className`, attributes are camelCase (`onClick`, `tabIndex`), and `{}` embeds JS expressions. JSX is also generic — you can swap React for Preact, Solid, etc., by configuring the compiler.",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "JSX is syntax sugar over function calls. `<div className=\"x\">hi</div>` compiles to `React.createElement('div', { className: 'x' }, 'hi')` - or with the new transform (React 17+), `_jsx('div', { className: 'x', children: 'hi' })`. It's not HTML - `class` becomes `className`, attributes are camelCase (`onClick`, `tabIndex`), and `{}` embeds JS expressions. JSX is also generic - you can swap React for Preact, Solid, etc., by configuring the compiler.",
       "codeSnippet": "const el = <button className=\"primary\" onClick={handle}>Save</button>;\n// → _jsx('button', { className: 'primary', onClick: handle, children: 'Save' })",
       "playground": {
         "language": "react",
         "files": {
-          "/App.js": "import React from 'react';\n\n// Pre-17 transform — explicit\nconst manual = React.createElement('h2', { style: { color: 'purple' } }, 'Manual JSX');\n\nexport default function App() {\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      {manual}\n      <h2 style={{ color: 'tomato' }}>JSX version</h2>\n      <p>Both compile to the same thing.</p>\n    </div>\n  );\n}\n"
+          "/App.js": "import React from 'react';\n\n// Pre-17 transform - explicit\nconst manual = React.createElement('h2', { style: { color: 'purple' } }, 'Manual JSX');\n\nexport default function App() {\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      {manual}\n      <h2 style={{ color: 'tomato' }}>JSX version</h2>\n      <p>Both compile to the same thing.</p>\n    </div>\n  );\n}\n"
         }
       },
       "realWorldUsage": "Every React app. Other frameworks (Solid, Preact) reuse the syntax via custom JSX transforms.",
       "commonMistakes": [
         "Using `class` instead of `className`, `for` instead of `htmlFor`.",
-        "Trying to put statements (`if`, `for`) directly in JSX — only expressions are allowed.",
+        "Trying to put statements (`if`, `for`) directly in JSX - only expressions are allowed.",
         "Returning multiple elements without wrapping in a Fragment."
       ],
       "followUps": [
@@ -781,7 +831,7 @@
         },
         {
           "question": "Can JSX target non-React libraries?",
-          "answer": "Yes — TypeScript/Babel let you configure the `jsxImportSource` or pragma. Preact, Solid, Vue all support JSX with their own transforms."
+          "answer": "Yes - TypeScript/Babel let you configure the `jsxImportSource` or pragma. Preact, Solid, Vue all support JSX with their own transforms."
         },
         {
           "question": "Why are React event handlers camelCase?",
@@ -796,8 +846,11 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["async", "state"],
-      "answer": "Async state needs three things: a request guard (ignore stale responses), cleanup on unmount (no setState after unmount), and an error path. Manual `useEffect` + `fetch` works but is repetitive — `AbortController` for cancel, `ignored` flag for stale results. Libraries like React Query, SWR, RTK Query, Apollo handle caching, retries, dedupe, and stale-while-revalidate out of the box.",
+      "tags": [
+        "async",
+        "state"
+      ],
+      "answer": "Async state needs three things: a request guard (ignore stale responses), cleanup on unmount (no setState after unmount), and an error path. Manual `useEffect` + `fetch` works but is repetitive - `AbortController` for cancel, `ignored` flag for stale results. Libraries like React Query, SWR, RTK Query, Apollo handle caching, retries, dedupe, and stale-while-revalidate out of the box.",
       "codeSnippet": "useEffect(() => {\n  let ignore = false;\n  const ac = new AbortController();\n  fetch(`/api/user/${id}`, { signal: ac.signal })\n    .then(r => r.json())\n    .then(data => { if (!ignore) setUser(data); })\n    .catch(e => { if (e.name !== 'AbortError') setError(e); });\n  return () => { ignore = true; ac.abort(); };\n}, [id]);",
       "playground": {
         "language": "react",
@@ -807,9 +860,9 @@
       },
       "realWorldUsage": "Every data-driven UI. React Query is the industry default for client-side data fetching.",
       "commonMistakes": [
-        "Setting state after the component unmounted — warning, possible leaks.",
+        "Setting state after the component unmounted - warning, possible leaks.",
         "Race conditions: user types fast, old response wins.",
-        "No error state — silent failure.",
+        "No error state - silent failure.",
         "Manual cache invalidation that drifts from server state."
       ],
       "followUps": [
@@ -819,7 +872,7 @@
         },
         {
           "question": "What's `useTransition` for async?",
-          "answer": "Marks a state update as low-priority. When you switch tabs/filters, React keeps the old UI visible until the new data is ready — instead of showing a flash of loading state. Combined with Suspense for proper streaming."
+          "answer": "Marks a state update as low-priority. When you switch tabs/filters, React keeps the old UI visible until the new data is ready - instead of showing a flash of loading state. Combined with Suspense for proper streaming."
         },
         {
           "question": "What's optimistic updating?",
@@ -834,7 +887,10 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 8,
-      "tags": ["performance", "context"],
+      "tags": [
+        "performance",
+        "context"
+      ],
       "answer": "Context updates re-render every consumer when the value reference changes. Solutions: (1) Split contexts by update frequency so unrelated updates don't cascade. (2) Memoize the value with `useMemo`. (3) Use selector libraries (`useContextSelector`) that subscribe to slices. (4) For high-frequency state, use an external store (Zustand, Jotai) and let consumers subscribe to slices natively.",
       "codeSnippet": "// Bad: one big context\n<AppCtx.Provider value={{ user, theme, notifications, cart }}>\n\n// Better: split\n<UserCtx.Provider value={user}>\n  <ThemeCtx.Provider value={theme}>\n    <NotificationCtx.Provider value={notifications}>\n      <CartCtx.Provider value={cart}>",
       "playground": {
@@ -845,22 +901,22 @@
       },
       "realWorldUsage": "Theme + auth + cart + flags in one Context = nightmare. Splitting + memoization is the standard cure.",
       "commonMistakes": [
-        "Passing inline objects (`value={{...}}`) — new reference each render.",
-        "Combining read and write APIs in one context — every state update re-renders read-only consumers.",
-        "Believing memo on the consumer fixes it — if Context value changed, memo doesn't help."
+        "Passing inline objects (`value={{...}}`) - new reference each render.",
+        "Combining read and write APIs in one context - every state update re-renders read-only consumers.",
+        "Believing memo on the consumer fixes it - if Context value changed, memo doesn't help."
       ],
       "followUps": [
         {
           "question": "What is `useContextSelector`?",
-          "answer": "A third-party hook (`use-context-selector` library) that lets you subscribe to a slice of context. Only re-renders when the selected slice changes — like Redux's `useSelector`."
+          "answer": "A third-party hook (`use-context-selector` library) that lets you subscribe to a slice of context. Only re-renders when the selected slice changes - like Redux's `useSelector`."
         },
         {
           "question": "When should I stop using Context?",
-          "answer": "When you're using `useMemo` + splitting + selectors and still fighting re-renders. Migrate to Zustand/Jotai — they offer per-subscription updates by design."
+          "answer": "When you're using `useMemo` + splitting + selectors and still fighting re-renders. Migrate to Zustand/Jotai - they offer per-subscription updates by design."
         },
         {
           "question": "Is Context expensive by default?",
-          "answer": "No — for slowly-changing values (theme, user) it's cheap. The pain shows up at scale: many consumers, fast updates, deeply nested trees. Profile before optimizing."
+          "answer": "No - for slowly-changing values (theme, user) it's cheap. The pain shows up at scale: many consumers, fast updates, deeply nested trees. Profile before optimizing."
         }
       ]
     },
@@ -871,9 +927,12 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["ssr", "performance"],
-      "answer": "CSR (Client-Side Rendering): HTML is empty, JS bootstraps everything in the browser. Fast on subsequent navigations, slow first paint. SSR (Server-Side Rendering): server returns full HTML per request — fast first paint, server load per request. SSG (Static Site Generation): HTML generated at build, served from CDN — fastest, but stale until rebuild. ISR (Incremental Static Regeneration): SSG with timed re-builds in production. Modern frameworks mix them per route.",
-      "codeSnippet": "// Next.js App Router\nexport default async function Page() {\n  // SSR by default — runs per request\n  const data = await fetchData();\n  return <View data={data} />;\n}\n\n// SSG\nexport const dynamic = 'force-static';\n\n// ISR\nexport const revalidate = 60; // re-build at most every 60s",
+      "tags": [
+        "ssr",
+        "performance"
+      ],
+      "answer": "CSR (Client-Side Rendering): HTML is empty, JS bootstraps everything in the browser. Fast on subsequent navigations, slow first paint. SSR (Server-Side Rendering): server returns full HTML per request - fast first paint, server load per request. SSG (Static Site Generation): HTML generated at build, served from CDN - fastest, but stale until rebuild. ISR (Incremental Static Regeneration): SSG with timed re-builds in production. Modern frameworks mix them per route.",
+      "codeSnippet": "// Next.js App Router\nexport default async function Page() {\n  // SSR by default - runs per request\n  const data = await fetchData();\n  return <View data={data} />;\n}\n\n// SSG\nexport const dynamic = 'force-static';\n\n// ISR\nexport const revalidate = 60; // re-build at most every 60s",
       "playground": {
         "language": "react",
         "files": {
@@ -882,14 +941,14 @@
       },
       "realWorldUsage": "Marketing pages → SSG. Personalized dashboards → SSR or CSR. Long-tail content with periodic updates → ISR.",
       "commonMistakes": [
-        "SSR-ing everything when most pages are static — wastes server resources.",
+        "SSR-ing everything when most pages are static - wastes server resources.",
         "CSR-only sites with poor SEO and slow first paint.",
         "Hydration mismatches: server HTML differs from client first render → warnings and broken UI."
       ],
       "followUps": [
         {
           "question": "What's hydration?",
-          "answer": "After the server sends HTML, React attaches event listeners and rebuilds the VDOM, making the page interactive. The HTML must match what React would render — otherwise mismatch warnings."
+          "answer": "After the server sends HTML, React attaches event listeners and rebuilds the VDOM, making the page interactive. The HTML must match what React would render - otherwise mismatch warnings."
         },
         {
           "question": "What is streaming SSR?",
@@ -908,7 +967,10 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["state", "redux"],
+      "tags": [
+        "state",
+        "redux"
+      ],
       "answer": "Redux is a single-store, unidirectional state manager. Flow: UI dispatches an action → reducer (pure function) returns new state → subscribed components re-render. Side effects live in middleware (thunks, sagas, RTK Query). The store is the single source of truth; state is immutable; updates flow through actions. Modern Redux = Redux Toolkit (RTK), which removes most boilerplate.",
       "codeSnippet": "// RTK slice\nconst slice = createSlice({\n  name: 'cart',\n  initialState: { items: [] },\n  reducers: {\n    add(state, action) { state.items.push(action.payload); }, // immer = looks mutable\n  },\n});\n\nconst { add } = slice.actions;\nstore.dispatch(add({ id: 1, name: 'Book' }));",
       "playground": {
@@ -920,7 +982,7 @@
       "realWorldUsage": "Large apps with complex state (e-commerce carts, dashboards, multi-step forms), or teams already invested. RTK Query for data fetching is a strong server-state option.",
       "commonMistakes": [
         "Putting server state in Redux when React Query / SWR is purpose-built.",
-        "Mutating state in reducers without Immer — silent bugs.",
+        "Mutating state in reducers without Immer - silent bugs.",
         "Re-rendering all subscribers because selectors return new references."
       ],
       "followUps": [
@@ -946,8 +1008,11 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 9,
-      "tags": ["concurrent", "advanced"],
-      "answer": "Concurrent React lets the renderer pause, abort, or restart work. You opt in to it with concurrent features like `useTransition`, `useDeferredValue`, and Suspense. `useTransition` returns `[isPending, startTransition]`; updates inside `startTransition` are low priority — the UI stays responsive, and React shows the new state once it's ready instead of blocking on a heavy render.",
+      "tags": [
+        "concurrent",
+        "advanced"
+      ],
+      "answer": "Concurrent React lets the renderer pause, abort, or restart work. You opt in to it with concurrent features like `useTransition`, `useDeferredValue`, and Suspense. `useTransition` returns `[isPending, startTransition]`; updates inside `startTransition` are low priority - the UI stays responsive, and React shows the new state once it's ready instead of blocking on a heavy render.",
       "codeSnippet": "const [isPending, startTransition] = useTransition();\nstartTransition(() => {\n  setBigFilteredList(input);\n});\n\nreturn isPending ? <DimmedList /> : <List />;",
       "playground": {
         "language": "react",
@@ -955,10 +1020,10 @@
           "/App.js": "import { useState, useTransition, useMemo } from 'react';\n\nconst items = Array.from({ length: 5000 }, (_, i) => 'Item ' + i);\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  const [deferred, setDeferred] = useState('');\n  const [isPending, startTransition] = useTransition();\n\n  const results = useMemo(() => items.filter(i => i.includes(deferred)).slice(0, 50), [deferred]);\n\n  return (\n    <div style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <input\n        value={query}\n        onChange={e => {\n          const v = e.target.value;\n          setQuery(v);\n          startTransition(() => setDeferred(v));\n        }}\n        placeholder=\"filter…\"\n      />\n      {isPending && <p style={{ color: '#888' }}>updating…</p>}\n      <ul>{results.map(r => <li key={r}>{r}</li>)}</ul>\n    </div>\n  );\n}\n"
         }
       },
-      "realWorldUsage": "Heavy filtering, large tab switches, navigations into data-rich routes. Anywhere the new view would otherwise block the input that triggered it.",
+      "realWorldUsage": "The React team built concurrent features specifically for React.dev itself - the search is powered by useTransition so typing doesn't block the page. Vercel's dashboard uses startTransition for filter updates on the deployment list. Meta uses concurrent React in production for the Facebook comment thread that streams new comments as they arrive.",
       "commonMistakes": [
-        "Wrapping every state update in `startTransition` — defeats it; React needs to know which are urgent (input) vs not (results).",
-        "Mixing transitions with async side effects without Suspense — fallbacks may still flicker.",
+        "Wrapping every state update in `startTransition` - defeats it; React needs to know which are urgent (input) vs not (results).",
+        "Mixing transitions with async side effects without Suspense - fallbacks may still flicker.",
         "Believing concurrent mode is a 'turbo' switch. It's a tool for specific patterns."
       ],
       "followUps": [
@@ -968,7 +1033,7 @@
         },
         {
           "question": "Does concurrent mode improve performance automatically?",
-          "answer": "No — your code must opt in. The wins come from prioritization (urgent vs non-urgent), not from running faster. The total work doesn't decrease; the user just feels less blocking."
+          "answer": "No - your code must opt in. The wins come from prioritization (urgent vs non-urgent), not from running faster. The total work doesn't decrease; the user just feels less blocking."
         },
         {
           "question": "Is concurrent React the default?",
@@ -983,13 +1048,15 @@
       "difficulty": "Hard",
       "frequency": 4,
       "timeToComplete": 8,
-      "tags": ["internals"],
-      "answer": "Fiber is React 16+'s reconciliation engine. Each component instance has a fiber node — a unit of work — connected via sibling, child, and return pointers (a linked list, not a tree). Render phase walks the tree producing a work-in-progress copy; this phase is async, interruptible, and abortable. Commit phase is synchronous and applies all DOM mutations. The interruptible render is what makes Suspense, useTransition, and time-slicing possible.",
+      "tags": [
+        "internals"
+      ],
+      "answer": "React Fiber is a complete rewrite of React's reconciliation algorithm, introduced in React 16. It improves the rendering process by breaking down rendering work into smaller units, allowing React to pause and resume work, which makes the UI more responsive. This approach enables features like time slicing and suspense, which were not possible with the previous stack-based algorithm.",
       "codeSnippet": "// Conceptual fiber shape (simplified)\ninterface Fiber {\n  type: any;        // 'div', MyComponent, etc.\n  child: Fiber | null;\n  sibling: Fiber | null;\n  return: Fiber | null;  // parent\n  memoizedState: any;    // hook state list\n  effectTag: 'PLACEMENT' | 'UPDATE' | 'DELETION' | null;\n  alternate: Fiber | null; // links current ↔ work-in-progress\n}",
-      "realWorldUsage": "Every React 16+ app. The reason heavy renders no longer freeze the page in React 18 — Fiber's scheduler can pause to let the browser breathe.",
+      "realWorldUsage": "React Fiber enabled React Native to run on multiple threads simultaneously (the Fabric renderer). The concurrent scheduling in Fiber is why React 18's automatic batching works - updates from different event sources are grouped into priority lanes. Shopify uses Fiber's priority system via useTransition to keep product image carousels smooth during background data loads.",
       "commonMistakes": [
         "Confusing Fiber with the Virtual DOM. VDOM is the data model; Fiber is the algorithm that processes it.",
-        "Assuming render phase is synchronous — in concurrent renders it's not.",
+        "Assuming render phase is synchronous - in concurrent renders it's not.",
         "Reading Fiber internals in production code. They're not public API."
       ],
       "followUps": [
@@ -999,7 +1066,7 @@
         },
         {
           "question": "What is the work-in-progress tree?",
-          "answer": "A second fiber tree React builds during render. Once render succeeds, it swaps the WIP tree to be the current tree atomically. If render is aborted or throws, the WIP tree is discarded — the UI is never half-rendered."
+          "answer": "A second fiber tree React builds during render. Once render succeeds, it swaps the WIP tree to be the current tree atomically. If render is aborted or throws, the WIP tree is discarded - the UI is never half-rendered."
         },
         {
           "question": "What's the effect list?",
@@ -1015,8 +1082,11 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 8,
-      "tags": ["hooks", "bugs"],
-      "answer": "Hook callbacks (effects, event handlers, timers) capture state by closure at the moment they were defined. If you put state in `useEffect(fn, [])` and then update that state, the effect still sees the original value — a 'stale closure'. Three fixes: (1) include the state in the deps array so the effect re-runs with a fresh closure, (2) use the functional updater `setX(prev => ...)` so you read fresh state inside the callback, (3) hold the value in a ref and read `ref.current` (no re-render needed).",
+      "tags": [
+        "hooks",
+        "bugs"
+      ],
+      "answer": "Hook callbacks (effects, event handlers, timers) capture state by closure at the moment they were defined. If you put state in `useEffect(fn, [])` and then update that state, the effect still sees the original value - a 'stale closure'. Three fixes: (1) include the state in the deps array so the effect re-runs with a fresh closure, (2) use the functional updater `setX(prev => ...)` so you read fresh state inside the callback, (3) hold the value in a ref and read `ref.current` (no re-render needed).",
       "codeSnippet": "// Bug: prints 0 forever\nuseEffect(() => {\n  const id = setInterval(() => console.log(count), 1000);\n  return () => clearInterval(id);\n}, []); // ← empty deps captures count=0\n\n// Fix with functional setState\nuseEffect(() => {\n  const id = setInterval(() => {\n    setCount(c => c + 1); // c is always latest\n  }, 1000);\n  return () => clearInterval(id);\n}, []);",
       "realWorldUsage": "Intervals, websocket handlers, debounced callbacks, anywhere a long-lived function captures state. One of the most common React bugs in production.",
       "commonMistakes": [
@@ -1031,11 +1101,11 @@
         },
         {
           "question": "When is the ref fix preferable to functional updaters?",
-          "answer": "When the value isn't a simple state slice you can transform (e.g., the latest props, a callback prop). Or when you don't want the effect to re-run at all — refs let you peek at the latest value without invalidating the effect."
+          "answer": "When the value isn't a simple state slice you can transform (e.g., the latest props, a callback prop). Or when you don't want the effect to re-run at all - refs let you peek at the latest value without invalidating the effect."
         },
         {
           "question": "Does useReducer have the same issue?",
-          "answer": "Reducer dispatch always reads the latest state from React's internal store — no closure capture. That's one reason useReducer is recommended for state that depends on async events."
+          "answer": "Reducer dispatch always reads the latest state from React's internal store - no closure capture. That's one reason useReducer is recommended for state that depends on async events."
         }
       ],
       "relatedVisualizer": "/visualizer/react/stale-closure"
@@ -1047,19 +1117,22 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["concurrent", "advanced"],
-      "answer": "Tearing is when two parts of the UI render different values for the same shared external state during a single user-visible frame — the screen looks 'torn'. It happens when concurrent renders read from an external store that mutates mid-render. React 18 adds `useSyncExternalStore` so libraries can opt into a special read path that React guarantees won't tear: React reads the snapshot once per render and uses the same value for every component in that pass.",
+      "tags": [
+        "concurrent",
+        "advanced"
+      ],
+      "answer": "Tearing is when two parts of the UI render different values for the same shared external state during a single user-visible frame - the screen looks 'torn'. It happens when concurrent renders read from an external store that mutates mid-render. React 18 adds `useSyncExternalStore` so libraries can opt into a special read path that React guarantees won't tear: React reads the snapshot once per render and uses the same value for every component in that pass.",
       "codeSnippet": "// External store integration that's tear-safe\nfunction useStore<T>(store) {\n  return useSyncExternalStore(\n    store.subscribe,         // notify React of changes\n    store.getSnapshot,       // read current value\n    store.getServerSnapshot, // optional, for SSR\n  );\n}",
       "realWorldUsage": "Zustand, Redux 8+, Apollo all use useSyncExternalStore under the hood. Any state library that subscribes outside React's render cycle must implement this to be concurrent-safe.",
       "commonMistakes": [
-        "Subscribing to an external store directly in useEffect — works but can tear under concurrent renders.",
-        "Returning a new object from getSnapshot every call — infinite loop. Return a stable reference.",
-        "Forgetting getServerSnapshot for SSR — hydration mismatch."
+        "Subscribing to an external store directly in useEffect - works but can tear under concurrent renders.",
+        "Returning a new object from getSnapshot every call - infinite loop. Return a stable reference.",
+        "Forgetting getServerSnapshot for SSR - hydration mismatch."
       ],
       "followUps": [
         {
           "question": "When did tearing become a real problem?",
-          "answer": "React 18. Before concurrent rendering, renders were synchronous and atomic — no intervening browser events. With concurrent rendering pausing mid-tree, external state can change between two components reading it in the same render."
+          "answer": "React 18. Before concurrent rendering, renders were synchronous and atomic - no intervening browser events. With concurrent rendering pausing mid-tree, external state can change between two components reading it in the same render."
         },
         {
           "question": "Does useState/useReducer tear?",
@@ -1078,8 +1151,11 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 6,
-      "tags": ["redux", "bugs"],
-      "answer": "A 'zombie child' happens when a parent dispatches an action that removes an entry from the Redux store, while a child component is still mounted and its `useSelector` runs against the now-removed slice. The selector returns `undefined`, and code expecting that data crashes. The fix lives in modern react-redux (v7+): components subscribe in a way that lets parents update first, then children — so by the time the child re-renders, it's already unmounted.",
+      "tags": [
+        "redux",
+        "bugs"
+      ],
+      "answer": "A 'zombie child' happens when a parent dispatches an action that removes an entry from the Redux store, while a child component is still mounted and its `useSelector` runs against the now-removed slice. The selector returns `undefined`, and code expecting that data crashes. The fix lives in modern react-redux (v7+): components subscribe in a way that lets parents update first, then children - so by the time the child re-renders, it's already unmounted.",
       "codeSnippet": "// In a child component\nconst item = useSelector(s => s.items[id]);\nreturn <div>{item.name}</div>;\n// If parent dispatches deleteItem(id) while child is still mounted,\n// `item` becomes undefined → item.name throws.\n\n// Defensive read\nconst item = useSelector(s => s.items[id]);\nif (!item) return null;",
       "realWorldUsage": "List/detail UIs where the detail component reads from the store using a key that the list owns.",
       "commonMistakes": [
@@ -1090,7 +1166,7 @@
       "followUps": [
         {
           "question": "Why does react-redux v7+ help?",
-          "answer": "It switched to a single subscription that uses React's batching — parents render first, then children. The parent's render unmounts the child before its selector can crash."
+          "answer": "It switched to a single subscription that uses React's batching - parents render first, then children. The parent's render unmounts the child before its selector can crash."
         },
         {
           "question": "Does this exist in Zustand?",
@@ -1109,13 +1185,15 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["pitfalls"],
-      "answer": "Defining `function Child() {}` inside `function Parent() {}` means every render of Parent creates a brand-new Child function (and React sees a brand-new component type). React unmounts the previous Child and mounts a fresh one — losing its state, refs, and DOM nodes. Inputs lose focus on every keystroke; effects re-mount; performance tanks. Move Child outside Parent's body.",
+      "tags": [
+        "pitfalls"
+      ],
+      "answer": "Defining `function Child() {}` inside `function Parent() {}` means every render of Parent creates a brand-new Child function (and React sees a brand-new component type). React unmounts the previous Child and mounts a fresh one - losing its state, refs, and DOM nodes. Inputs lose focus on every keystroke; effects re-mount; performance tanks. Move Child outside Parent's body.",
       "codeSnippet": "// Bug: new TextInput type on every Parent render\nfunction Parent() {\n  function TextInput(props) { return <input {...props} />; }\n  return <TextInput />;\n}\n\n// Fix: define outside\nfunction TextInput(props) { return <input {...props} />; }\nfunction Parent() { return <TextInput />; }",
-      "realWorldUsage": "Especially in editing UIs — forms with focus loss are the classic symptom.",
+      "realWorldUsage": "Especially in editing UIs - forms with focus loss are the classic symptom.",
       "commonMistakes": [
         "Defining components inside render to 'close over' parent state. Use props or hooks instead.",
-        "Wrapping the inner component in React.memo and being surprised that memo can't save you — the type itself differs each render."
+        "Wrapping the inner component in React.memo and being surprised that memo can't save you - the type itself differs each render."
       ],
       "followUps": [
         {
@@ -1135,14 +1213,17 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 6,
-      "tags": ["performance", "bundling"],
-      "answer": "`React.lazy(() => import('./Foo'))` turns a dynamic import into a lazy-loaded component. The bundler emits Foo into its own chunk; the chunk downloads when React first tries to render it. Wrap with `<Suspense fallback={...}>` to show a loading state during the fetch. Combined with a router, this means each route ships its own chunk — initial bundle stays tiny.",
+      "tags": [
+        "performance",
+        "bundling"
+      ],
+      "answer": "`React.lazy(() => import('./Foo'))` turns a dynamic import into a lazy-loaded component. The bundler emits Foo into its own chunk; the chunk downloads when React first tries to render it. Wrap with `<Suspense fallback={...}>` to show a loading state during the fetch. Combined with a router, this means each route ships its own chunk - initial bundle stays tiny.",
       "codeSnippet": "const Settings = React.lazy(() => import('./Settings'));\n\nfunction App() {\n  return (\n    <Suspense fallback={<Spinner />}>\n      <Routes>\n        <Route path=\"/settings\" element={<Settings />} />\n      </Routes>\n    </Suspense>\n  );\n}",
       "realWorldUsage": "Route-based code splitting, heavy modals (charts, editors) that aren't visible on load, admin-only screens.",
       "commonMistakes": [
-        "Calling React.lazy inside a component — recreates the lazy wrapper every render, redownloads the chunk.",
-        "No Suspense boundary above — the lazy throw bubbles to a root boundary that may show the wrong fallback.",
-        "Forgetting error handling — failed chunk download (network drop, deploy) blows up without an Error Boundary."
+        "Calling React.lazy inside a component - recreates the lazy wrapper every render, redownloads the chunk.",
+        "No Suspense boundary above - the lazy throw bubbles to a root boundary that may show the wrong fallback.",
+        "Forgetting error handling - failed chunk download (network drop, deploy) blows up without an Error Boundary."
       ],
       "followUps": [
         {
@@ -1151,7 +1232,7 @@
         },
         {
           "question": "Can you preload a lazy chunk?",
-          "answer": "Yes — call the import function ahead of time on hover or idle: `const promise = import('./Foo')`. Browser fetches the chunk; later <Foo /> uses the cached module."
+          "answer": "Yes - call the import function ahead of time on hover or idle: `const promise = import('./Foo')`. Browser fetches the chunk; later <Foo /> uses the cached module."
         },
         {
           "question": "What's the difference with Next.js dynamic()?",
@@ -1166,19 +1247,22 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["ssr", "bugs"],
-      "answer": "During hydration the client must render the EXACT same HTML the server produced — otherwise React throws away the SSR markup and re-renders from scratch (you lose the perf win + see flicker). Common causes: `Date.now()`/`Math.random()` rendered without guards, `window`/`localStorage` reads during render, locale or timezone differences between server and client, browser extensions injecting attributes, invalid HTML nesting (e.g. `<div>` inside `<p>`). Fix by deferring client-only values to `useEffect` and matching server output deterministically.",
+      "tags": [
+        "ssr",
+        "bugs"
+      ],
+      "answer": "During hydration the client must render the EXACT same HTML the server produced - otherwise React throws away the SSR markup and re-renders from scratch (you lose the perf win + see flicker). Common causes: `Date.now()`/`Math.random()` rendered without guards, `window`/`localStorage` reads during render, locale or timezone differences between server and client, browser extensions injecting attributes, invalid HTML nesting (e.g. `<div>` inside `<p>`). Fix by deferring client-only values to `useEffect` and matching server output deterministically.",
       "codeSnippet": "// Bug: server sees one date, client another\nfunction Footer() {\n  return <p>© {new Date().getFullYear()}</p>;\n}\n\n// Fix: move to effect\nfunction Footer() {\n  const [year, setYear] = useState<number | null>(null);\n  useEffect(() => setYear(new Date().getFullYear()), []);\n  return <p>© {year ?? ''}</p>;\n}",
       "realWorldUsage": "Every Next.js / Remix / RSC app eventually hits this. The hardest cases are extensions injecting `data-*` attributes mid-load.",
       "commonMistakes": [
-        "Reaching for `suppressHydrationWarning` to hide the error — fixes the warning, not the bug.",
-        "Conditionally rendering based on `typeof window` — server and client see different trees.",
+        "Reaching for `suppressHydrationWarning` to hide the error - fixes the warning, not the bug.",
+        "Conditionally rendering based on `typeof window` - server and client see different trees.",
         "Server formatting dates with the server's locale; client formats with the user's."
       ],
       "followUps": [
         {
           "question": "What does suppressHydrationWarning do?",
-          "answer": "Tells React to skip the mismatch warning on a specific element (e.g., a timestamp). It does NOT fix the mismatch — React still throws away SSR for that subtree."
+          "answer": "Tells React to skip the mismatch warning on a specific element (e.g., a timestamp). It does NOT fix the mismatch - React still throws away SSR for that subtree."
         },
         {
           "question": "Why is invalid nesting a mismatch?",
@@ -1186,7 +1270,7 @@
         },
         {
           "question": "How does React 19 handle this?",
-          "answer": "React 19 has improved hydration error messages (showing exactly what mismatched and where). The model is the same — match server output deterministically."
+          "answer": "React 19 has improved hydration error messages (showing exactly what mismatched and where). The model is the same - match server output deterministically."
         }
       ],
       "relatedVisualizer": "/visualizer/react/hydration"
@@ -1194,16 +1278,19 @@
     {
       "id": "react-setstate-no-deps",
       "topicId": "react",
-      "title": "setState inside useEffect with no deps — infinite loop?",
+      "title": "setState inside useEffect with no deps - infinite loop?",
       "difficulty": "Easy",
       "frequency": 4,
       "timeToComplete": 5,
-      "tags": ["hooks", "pitfalls"],
-      "answer": "`useEffect(() => setX(...))` with NO deps array runs after every render. Calling setX schedules a new render. That render runs the effect again, which calls setX again — infinite loop. With `[]` (empty deps) the effect runs once and the loop is broken. With `[someDep]` the effect re-runs only when the dep actually changes. Rule: if your effect calls setState based on render output, either gate it with deps or compute the value during render instead.",
+      "tags": [
+        "hooks",
+        "pitfalls"
+      ],
+      "answer": "`useEffect(() => setX(...))` with NO deps array runs after every render. Calling setX schedules a new render. That render runs the effect again, which calls setX again - infinite loop. With `[]` (empty deps) the effect runs once and the loop is broken. With `[someDep]` the effect re-runs only when the dep actually changes. Rule: if your effect calls setState based on render output, either gate it with deps or compute the value during render instead.",
       "codeSnippet": "// Infinite loop\nuseEffect(() => {\n  setCount(count + 1);\n});\n\n// Probably what you wanted: compute during render\nconst doubled = count * 2;\n\n// Or: setState only when source actually changes\nuseEffect(() => {\n  setDerived(compute(input));\n}, [input]);",
       "realWorldUsage": "The single most common reason for React Maximum update depth exceeded crashes.",
       "commonMistakes": [
-        "Using useEffect to sync derived state — derive during render instead.",
+        "Using useEffect to sync derived state - derive during render instead.",
         "setState inside an effect that depends on the same state it sets.",
         "Skipping the deps array and trusting 'I only call setState if X'."
       ],

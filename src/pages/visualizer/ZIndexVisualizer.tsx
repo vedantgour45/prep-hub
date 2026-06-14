@@ -10,7 +10,7 @@ export function ZIndexVisualizer() {
 
   const aWins = !trapInContext;
   const explanation = trapInContext
-    ? 'Card B is inside a parent with opacity:0.99 — that creates a stacking context. No matter how high innerZ goes, it can\'t escape the parent\'s position in the outer context.'
+    ? 'Card B is inside a parent with opacity:0.99 - that creates a stacking context. No matter how high innerZ goes, it can\'t escape the parent\'s position in the outer context.'
     : 'Card B\'s parent has no stacking context. innerZ now competes directly against Card A. Whichever has the higher z-index wins.';
 
   return (
@@ -22,7 +22,7 @@ export function ZIndexVisualizer() {
         <div className="lg:col-span-7">
           <Panel title="Preview">
             <div className="p-8 bg-[hsl(var(--surface-muted))] relative min-h-[320px]">
-              {/* Card A — top-level, z-index 5 */}
+              {/* Card A - top-level, z-index 5 */}
               <div
                 className={cn(
                   'absolute',
@@ -46,7 +46,7 @@ export function ZIndexVisualizer() {
               >
                 <div
                   className={cn(
-                    'bg-[hsl(var(--primary))] text-white p-4 rounded-md shadow-lg',
+                    'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] p-4 rounded-md shadow-lg',
                     'w-44',
                   )}
                   style={{ position: 'relative', zIndex: innerZ }}

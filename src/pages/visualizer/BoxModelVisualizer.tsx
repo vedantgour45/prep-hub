@@ -18,8 +18,8 @@ export function BoxModelVisualizer() {
 
   const captionText =
     boxSizing === 'border-box'
-      ? `width: ${width}px is the total. Padding (${padding * 2}px) and border (${border * 2}px) are inside it — content is ${contentWidth}px.`
-      : `width: ${width}px is the content only. Padding (${padding * 2}px) and border (${border * 2}px) are added on top — total ${totalWidth}px.`;
+      ? `width: ${width}px is the total. Padding (${padding * 2}px) and border (${border * 2}px) are inside it - content is ${contentWidth}px.`
+      : `width: ${width}px is the content only. Padding (${padding * 2}px) and border (${border * 2}px) are added on top - total ${totalWidth}px.`;
 
   return (
     <VisualizerShell
@@ -33,28 +33,28 @@ export function BoxModelVisualizer() {
               {/* Margin */}
               <div
                 style={{ padding: margin }}
-                className="bg-amber-100/70 border border-dashed border-amber-300 transition-all"
+                className="relative bg-amber-500/10 border border-dashed border-amber-500/40 transition-all"
               >
-                <Tag label="margin" pos="-top-2.5 left-1/2 -translate-x-1/2" tone="amber" />
+                <Tag label="margin" pos="-top-2.5 left-4" tone="amber" />
 
                 {/* Border */}
                 <div
                   style={{ borderWidth: border, width: totalWidth }}
-                  className="bg-rose-100/70 border-rose-400 border-solid transition-all"
+                  className="relative bg-rose-500/10 border-rose-400 border-solid transition-all"
                 >
                   <Tag label="border" pos="-top-2.5 left-1/2 -translate-x-1/2" tone="rose" />
 
                   {/* Padding */}
                   <div
                     style={{ padding }}
-                    className="bg-emerald-100/70 transition-all"
+                    className="relative bg-emerald-500/10 transition-all"
                   >
-                    <Tag label="padding" pos="-top-2.5 left-1/2 -translate-x-1/2" tone="emerald" />
+                    <Tag label="padding" pos="-top-2.5 right-4" tone="emerald" />
 
                     {/* Content */}
                     <div
                       style={{ width: contentWidth }}
-                      className="h-16 bg-[hsl(var(--primary))] text-white grid place-items-center text-sm font-medium transition-all"
+                      className="h-16 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] grid place-items-center text-sm font-medium transition-all"
                     >
                       content
                     </div>
@@ -85,7 +85,7 @@ export function BoxModelVisualizer() {
                       className={cn(
                         'h-9 rounded-md text-sm font-medium border transition-colors',
                         boxSizing === v
-                          ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                          ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                           : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]',
                       )}
                     >
@@ -150,9 +150,9 @@ function Tag({
   tone: 'amber' | 'rose' | 'emerald';
 }) {
   const colors: Record<typeof tone, string> = {
-    amber: 'bg-amber-200 text-amber-900',
-    rose: 'bg-rose-200 text-rose-900',
-    emerald: 'bg-emerald-200 text-emerald-900',
+    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-400 border border-amber-200 dark:border-amber-800',
+    rose: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-400 border border-rose-200 dark:border-rose-800',
+    emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800',
   };
   return (
     <span

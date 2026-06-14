@@ -14,12 +14,14 @@
       "difficulty": "Easy",
       "frequency": 4,
       "timeToComplete": 5,
-      "tags": ["fundamentals"],
-      "answer": "`any` disables type checking — assignable to and from everything, no safety. `unknown` is the safe counterpart: you can hold any value but must narrow before using it. `never` is the empty set — a value that can't exist. It's the return type of functions that always throw or never return, and the type of an exhaustively-checked branch. Prefer `unknown` over `any` for unsafe inputs.",
-      "codeSnippet": "function parse(json: string): unknown {\n  return JSON.parse(json);\n}\n\nconst data = parse('{\"x\":1}');\n// data.x; // Error — must narrow\nif (typeof data === 'object' && data && 'x' in data) {\n  console.log(data.x);\n}\n\nfunction assertNever(x: never): never { throw new Error('Unhandled: ' + x); }",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "`any` disables type checking - assignable to and from everything, no safety. `unknown` is the safe counterpart: you can hold any value but must narrow before using it. `never` is the empty set - a value that can't exist. It's the return type of functions that always throw or never return, and the type of an exhaustively-checked branch. Prefer `unknown` over `any` for unsafe inputs.",
+      "codeSnippet": "function parse(json: string): unknown {\n  return JSON.parse(json);\n}\n\nconst data = parse('{\"x\":1}');\n// data.x; // Error - must narrow\nif (typeof data === 'object' && data && 'x' in data) {\n  console.log(data.x);\n}\n\nfunction assertNever(x: never): never { throw new Error('Unhandled: ' + x); }",
       "realWorldUsage": "API boundaries return `unknown` from `JSON.parse`. `never` enforces exhaustive checks in switch statements over discriminated unions.",
       "commonMistakes": [
-        "Reaching for `any` to silence errors — defers the problem.",
+        "Reaching for `any` to silence errors - defers the problem.",
         "Forgetting that `void` and `undefined` aren't quite the same (void return signature is more permissive).",
         "Not using `assertNever` to catch missed union variants when the union grows."
       ],
@@ -30,7 +32,7 @@
         },
         {
           "question": "What's an exhaustive switch?",
-          "answer": "Switch over a discriminated union with a `default` that asserts `never`. If a new variant is added without a case, the assertion fails to compile — catching missed updates."
+          "answer": "Switch over a discriminated union with a `default` that asserts `never`. If a new variant is added without a case, the assertion fails to compile - catching missed updates."
         },
         {
           "question": "Difference between `void` and `undefined`?",
@@ -45,13 +47,15 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 8,
-      "tags": ["generics"],
-      "answer": "Generics let you write code that works with multiple types while preserving type information. `function identity<T>(x: T): T` returns whatever type you pass in. Use generics when there's a relationship between inputs and outputs (or among inputs). Don't use a generic if the parameter could be a union — that's a union type, not a generic.",
+      "tags": [
+        "generics"
+      ],
+      "answer": "Generics let you write code that works with multiple types while preserving type information. `function identity<T>(x: T): T` returns whatever type you pass in. Use generics when there's a relationship between inputs and outputs (or among inputs). Don't use a generic if the parameter could be a union - that's a union type, not a generic.",
       "codeSnippet": "function first<T>(arr: T[]): T | undefined { return arr[0]; }\nconst n = first([1, 2, 3]);   // number | undefined\nconst s = first(['a', 'b']);  // string | undefined\n\n// With constraint\nfunction prop<T, K extends keyof T>(obj: T, key: K): T[K] { return obj[key]; }",
-      "realWorldUsage": "React component props (`Select<T>`), API response wrappers, utility functions, hooks (`useState<T>`).",
+      "realWorldUsage": "React's `useState<T>` hook is generic so TypeScript knows the state type. TanStack Table's `useReactTable<TData>` infers column types from your data shape. Prisma generates fully generic query methods like `findUnique<T>` so every query result is typed to your exact schema without manual type annotations.",
       "commonMistakes": [
-        "Adding `<T>` when the param could just be `string | number` — generic vs union confusion.",
-        "Over-constraining generics — making them harder to use.",
+        "Adding `<T>` when the param could just be `string | number` - generic vs union confusion.",
+        "Over-constraining generics - making them harder to use.",
         "Letting TS infer when explicit is clearer (and vice versa)."
       ],
       "followUps": [
@@ -61,11 +65,11 @@
         },
         {
           "question": "What's a default for generics?",
-          "answer": "`<T = string>` provides a fallback if the caller doesn't specify. Useful for React `useState<T = undefined>` — when you call `useState()`, T defaults to undefined."
+          "answer": "`<T = string>` provides a fallback if the caller doesn't specify. Useful for React `useState<T = undefined>` - when you call `useState()`, T defaults to undefined."
         },
         {
           "question": "Why does my generic infer wrong?",
-          "answer": "TS infers from arguments — if multiple args contribute, it widens to a common supertype. To force narrowing, use `<const T>` (const type parameter, TS 5+) or pass the type explicitly."
+          "answer": "TS infers from arguments - if multiple args contribute, it widens to a common supertype. To force narrowing, use `<const T>` (const type parameter, TS 5+) or pass the type explicitly."
         }
       ]
     },
@@ -76,14 +80,17 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 7,
-      "tags": ["types", "patterns"],
+      "tags": [
+        "types",
+        "patterns"
+      ],
       "answer": "A union where each variant has a literal field that distinguishes it. Switching on that field narrows the type. The cleanest way to model state machines, API responses, and finite states.",
       "codeSnippet": "type Result<T> =\n  | { status: 'loading' }\n  | { status: 'success'; data: T }\n  | { status: 'error'; error: Error };\n\nfunction render<T>(r: Result<T>) {\n  switch (r.status) {\n    case 'loading': return 'Loading…';\n    case 'success': return JSON.stringify(r.data); // narrowed: has .data\n    case 'error':   return r.error.message;        // narrowed: has .error\n  }\n}",
-      "realWorldUsage": "Redux actions, React component state, fetch result modeling, finite state machines.",
+      "realWorldUsage": "Redux Toolkit uses discriminated unions for action types - `{ type: 'counter/increment' } | { type: 'counter/decrement'; payload: number }`. The Result pattern from neverthrow (used in fintech companies) uses `{ ok: true; value: T } | { ok: false; error: E }`. XState models state machine states as discriminated unions so invalid state transitions are type errors.",
       "commonMistakes": [
-        "Using the same field for the discriminator across unrelated unions — confusing inference.",
-        "Forgetting the default case + `assertNever` — silent bugs when adding variants.",
-        "Using booleans (`isLoading`, `isError`) instead of a discriminator — illegal states become representable."
+        "Using the same field for the discriminator across unrelated unions - confusing inference.",
+        "Forgetting the default case + `assertNever` - silent bugs when adding variants.",
+        "Using booleans (`isLoading`, `isError`) instead of a discriminator - illegal states become representable."
       ],
       "followUps": [
         {
@@ -92,11 +99,11 @@
         },
         {
           "question": "Can the discriminator be a number?",
-          "answer": "Yes — any literal type works. Strings are more readable; numbers (or enums) can be more compact. Booleans are fine for two-state."
+          "answer": "Yes - any literal type works. Strings are more readable; numbers (or enums) can be more compact. Booleans are fine for two-state."
         },
         {
           "question": "Tag fields vs class hierarchies?",
-          "answer": "Discriminated unions are pure data — easy to serialize, no `this`, no inheritance. Classes have methods and `instanceof`. For state, unions usually win; for behavior-heavy domain objects, classes."
+          "answer": "Discriminated unions are pure data - easy to serialize, no `this`, no inheritance. Classes have methods and `instanceof`. For state, unions usually win; for behavior-heavy domain objects, classes."
         }
       ]
     },
@@ -107,10 +114,12 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["utilities"],
+      "tags": [
+        "utilities"
+      ],
       "answer": "`Partial<T>` makes all properties optional. `Required<T>` makes them required. `Readonly<T>` makes them readonly. `Pick<T, K>` keeps only listed keys; `Omit<T, K>` removes them. `Record<K, V>` builds a dict. `Parameters<F>`, `ReturnType<F>` extract function shapes. `Awaited<T>` unwraps Promises. These cover 90% of type transformations.",
       "codeSnippet": "interface User { id: string; name: string; email: string }\n\ntype UserDraft = Partial<User>;        // all optional\ntype UserSummary = Pick<User, 'id' | 'name'>;\ntype WithoutId = Omit<User, 'id'>;\ntype UsersById = Record<string, User>;\n\ntype Fetch = typeof fetch;\ntype FetchReturn = Awaited<ReturnType<Fetch>>; // Response",
-      "realWorldUsage": "Form drafts (`Partial<User>`), API DTOs (`Omit` to strip internal fields), maps (`Record`), wrapping libraries (`Parameters`/`ReturnType`).",
+      "realWorldUsage": "Prisma's generated types use `Partial<UserCreateInput>` for optional update fields. Next.js uses `Omit<ComponentProps<'a'>, 'href'> & { href: NextHref }` for its Link component props. Zod's output types use `Required<T>` internally. shadcn/ui component props use `Omit` extensively to strip internal HTML attributes before re-exporting.",
       "commonMistakes": [
         "Building your own utility when one exists.",
         "Using `Pick`/`Omit` and then duplicating definitions instead of letting them flow.",
@@ -138,14 +147,16 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 10,
-      "tags": ["advanced"],
-      "answer": "`T extends U ? X : Y` — types as if-expressions. Distribute over unions automatically. Combined with `infer`, you can destructure types: extract a function's return, a Promise's resolved value, etc. They're how `ReturnType`, `Awaited`, `Parameters` are built.",
+      "tags": [
+        "advanced"
+      ],
+      "answer": "`T extends U ? X : Y` - types as if-expressions. Distribute over unions automatically. Combined with `infer`, you can destructure types: extract a function's return, a Promise's resolved value, etc. They're how `ReturnType`, `Awaited`, `Parameters` are built.",
       "codeSnippet": "type ReturnType<F> = F extends (...args: any[]) => infer R ? R : never;\ntype Unpacked<T> = T extends Array<infer U> ? U : T;\n\ntype A = Unpacked<string[]>;   // string\ntype B = Unpacked<number>;     // number\n\n// Distributes over unions:\ntype NonNull<T> = T extends null | undefined ? never : T;\ntype C = NonNull<string | null | number>; // string | number",
-      "realWorldUsage": "Library type internals (React's `EventHandler`, TS-Toolbelt, type-fest). When library users only ever consume the result, the complexity stays inside.",
+      "realWorldUsage": "TypeScript's own built-in utility types (Awaited, ReturnType, Parameters) are all implemented as conditional types. React's TypeScript types use conditional types to infer the ref type from the element type in `useRef`. The type-fest library's ConditionalKeys utility type powers type-safe object filtering in several major TS codebases.",
       "commonMistakes": [
         "Over-using them in app code where a simpler type would do.",
-        "Forgetting they distribute over unions — sometimes you want to wrap with `[T] extends [U]` to prevent that.",
-        "Infinitely recursive types — TS will give up."
+        "Forgetting they distribute over unions - sometimes you want to wrap with `[T] extends [U]` to prevent that.",
+        "Infinitely recursive types - TS will give up."
       ],
       "followUps": [
         {
@@ -154,10 +165,10 @@
         },
         {
           "question": "How does distribution work?",
-          "answer": "`T extends X ? A : B` applied to a union `T = U1 | U2` becomes `(U1 extends X ? A : B) | (U2 extends X ? A : B)`. Useful — but sometimes unwanted. Wrap in tuples: `[T] extends [X] ? A : B` to prevent distribution."
+          "answer": "`T extends X ? A : B` applied to a union `T = U1 | U2` becomes `(U1 extends X ? A : B) | (U2 extends X ? A : B)`. Useful - but sometimes unwanted. Wrap in tuples: `[T] extends [X] ? A : B` to prevent distribution."
         },
         {
-          "question": "Recursive types — when okay?",
+          "question": "Recursive types - when okay?",
           "answer": "TS 4.5+ supports tail-call-optimized recursive conditional types. Avoid deep recursion; cap depth with conditional guards. Common pattern: parse string template types one char at a time."
         }
       ]
@@ -169,14 +180,16 @@
       "difficulty": "Hard",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["advanced"],
+      "tags": [
+        "advanced"
+      ],
       "answer": "Iterate over a type's keys and transform: `{ [K in keyof T]: ... }`. Builds `Partial`, `Readonly`, etc. Modifiers `?` and `readonly` (with `+`/`-` prefixes) add or remove optional/readonly. Combined with `as` clauses (key remapping, TS 4.1+), you can rename keys, filter them, or build new shapes.",
       "codeSnippet": "type Mutable<T> = { -readonly [K in keyof T]: T[K] };\ntype Optional<T> = { [K in keyof T]?: T[K] };\n\n// Key remapping\ntype Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };\ntype G = Getters<{ name: string; age: number }>;\n// { getName: () => string; getAge: () => number }",
-      "realWorldUsage": "Form schemas where every field needs `{ value, error }`. Auto-generated getter/setter types. ORM types.",
+      "realWorldUsage": "Prisma's `findUnique` takes `{ where: { [K in keyof User as K extends 'id' ? K : never]: User[K] } }` - a mapped type. React's type definitions use mapped types to generate event handler prop names (onClick, onChange) from event names. Zod's `.partial()` method returns a new schema type where all fields are wrapped in ZodOptional via a mapped type.",
       "commonMistakes": [
-        "Forgetting the `string &` when remapping keys — symbols and numbers break template literals.",
-        "Mapping over `any` — TS may bail out and return `any`.",
-        "Heavy mapped + conditional types in app code — slow compile."
+        "Forgetting the `string &` when remapping keys - symbols and numbers break template literals.",
+        "Mapping over `any` - TS may bail out and return `any`.",
+        "Heavy mapped + conditional types in app code - slow compile."
       ],
       "followUps": [
         {
@@ -185,7 +198,7 @@
         },
         {
           "question": "How to filter keys?",
-          "answer": "Use `as` with a conditional that returns `never` to drop keys: `[K in keyof T as T[K] extends Fn ? K : never]: T[K]` — keeps only function properties."
+          "answer": "Use `as` with a conditional that returns `never` to drop keys: `[K in keyof T as T[K] extends Fn ? K : never]: T[K]` - keeps only function properties."
         },
         {
           "question": "Performance implications?",
@@ -200,12 +213,14 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["fundamentals"],
+      "tags": [
+        "fundamentals"
+      ],
       "answer": "TS narrows a variable's type within branches that prove a stricter type: `typeof x === 'string'`, `x instanceof Date`, `'field' in obj`, equality (`if (x === null)`), user-defined type guards (`function isUser(x): x is User`), and assertion functions (`asserts x is User`). Use them at boundaries; downstream code stays clean.",
       "codeSnippet": "function isString(x: unknown): x is string {\n  return typeof x === 'string';\n}\n\nfunction process(input: string | number) {\n  if (isString(input)) input.toUpperCase();\n  else input.toFixed(2);\n}",
       "realWorldUsage": "Validating API responses, narrowing optional props, runtime guards at unsafe boundaries.",
       "commonMistakes": [
-        "Type guards that return true incorrectly — TS will trust you and break downstream.",
+        "Type guards that return true incorrectly - TS will trust you and break downstream.",
         "Using `as` casts where a guard would be safer.",
         "Forgetting that arrays narrow per element only when iterating with `in`-checks per item."
       ],
@@ -231,14 +246,16 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 6,
-      "tags": ["operators"],
+      "tags": [
+        "operators"
+      ],
       "answer": "`keyof T` is the union of T's property names. `typeof v` (in type position) gives the type of a value. `T[K]` looks up a property type. Combined: `T[keyof T]` is the union of all property types. These are the primitives behind most utility types.",
       "codeSnippet": "const settings = { theme: 'dark', size: 14, debug: true } as const;\ntype SettingKey = keyof typeof settings;          // 'theme' | 'size' | 'debug'\ntype SettingValue = typeof settings[SettingKey]; // 'dark' | 14 | true\n\nfunction get<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}",
       "realWorldUsage": "Accessing config by key, typed event emitters, form field names that must match the model.",
       "commonMistakes": [
-        "Forgetting `as const` — without it, `theme: string` not `theme: 'dark'`.",
+        "Forgetting `as const` - without it, `theme: string` not `theme: 'dark'`.",
         "Confusing `typeof` in expression position (runtime) and type position (compile time).",
-        "`keyof any` is `string | number | symbol` — wider than people expect."
+        "`keyof any` is `string | number | symbol` - wider than people expect."
       ],
       "followUps": [
         {
@@ -262,19 +279,21 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["advanced"],
+      "tags": [
+        "advanced"
+      ],
       "answer": "Use template literal syntax in type position to build new string types from existing ones. Combined with key remapping and conditional types, you can derive event names, CSS units, or route params at the type level.",
       "codeSnippet": "type EventName<T extends string> = `on${Capitalize<T>}`;\ntype A = EventName<'click'>; // 'onClick'\n\ntype Route = '/users/:id/posts/:postId';\ntype Params<R> = R extends `${string}:${infer P}/${infer Rest}`\n  ? { [K in P | keyof Params<`/${Rest}`>]: string }\n  : R extends `${string}:${infer P}` ? { [K in P]: string } : {};\ntype P = Params<Route>; // { id: string; postId: string }",
       "realWorldUsage": "Type-safe routers, typed event emitters, CSS-in-TS color helpers, code-gen replacements.",
       "commonMistakes": [
-        "Heavy template parsing in user code — compile time explodes.",
+        "Heavy template parsing in user code - compile time explodes.",
         "Forgetting `Capitalize`, `Uppercase`, `Lowercase`, `Uncapitalize` built-ins.",
-        "Expecting string subtraction — only concatenation and pattern matching are supported."
+        "Expecting string subtraction - only concatenation and pattern matching are supported."
       ],
       "followUps": [
         {
           "question": "What are intrinsic string types?",
-          "answer": "`Uppercase`, `Lowercase`, `Capitalize`, `Uncapitalize` — built-in transforms on string literal types. Used inside template literals: `` `${Capitalize<T>}` ``."
+          "answer": "`Uppercase`, `Lowercase`, `Capitalize`, `Uncapitalize` - built-in transforms on string literal types. Used inside template literals: `` `${Capitalize<T>}` ``."
         },
         {
           "question": "Pattern matching with `infer`?",
@@ -293,13 +312,15 @@
       "difficulty": "Medium",
       "frequency": 5,
       "timeToComplete": 7,
-      "tags": ["react"],
+      "tags": [
+        "react"
+      ],
       "answer": "Define props as a type/interface, use it as the function parameter type. Skip `React.FC` (loses children inference, adds implicit children). For children: `React.ReactNode` or `React.PropsWithChildren<P>`. For refs in React 19: just accept `ref` as a prop. Event types: `React.ChangeEvent<HTMLInputElement>` etc.",
       "codeSnippet": "type ButtonProps = {\n  variant?: 'primary' | 'ghost';\n  onClick?: React.MouseEventHandler<HTMLButtonElement>;\n  children: React.ReactNode;\n};\n\nexport function Button({ variant = 'primary', onClick, children }: ButtonProps) {\n  return <button onClick={onClick}>{children}</button>;\n}",
       "realWorldUsage": "Every React component in TS. Generic components like `Select<T>` use generics to flow item types.",
       "commonMistakes": [
         "Using `React.FC` and being unable to type `children` correctly.",
-        "Casting event targets — use `e.currentTarget` (typed) instead.",
+        "Casting event targets - use `e.currentTarget` (typed) instead.",
         "Importing types from `react` namespace inconsistently."
       ],
       "followUps": [
@@ -324,14 +345,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["config"],
+      "tags": [
+        "config"
+      ],
       "answer": "`\"strict\": true` enables: `strictNullChecks` (null/undefined are distinct types), `noImplicitAny`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `alwaysStrict`, `noImplicitThis`, `useUnknownInCatchVariables`. Together they catch most type-safety footguns. New projects should always start strict; migrating large JS codebases enables flags incrementally.",
       "codeSnippet": "// tsconfig.json\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true, // bonus\n    \"exactOptionalPropertyTypes\": true,\n    \"noFallthroughCasesInSwitch\": true\n  }\n}",
       "realWorldUsage": "Every greenfield TypeScript project. Disable selectively only with comment + ticket for legacy code.",
       "commonMistakes": [
         "Starting non-strict and finding strict-mode upgrade overwhelming. Start strict.",
-        "Disabling `strictNullChecks` to avoid `?.` everywhere — the safety is the point.",
-        "Forgetting `noUncheckedIndexedAccess` — array/object indexing returns `T`, not `T | undefined`, hiding holes."
+        "Disabling `strictNullChecks` to avoid `?.` everywhere - the safety is the point.",
+        "Forgetting `noUncheckedIndexedAccess` - array/object indexing returns `T`, not `T | undefined`, hiding holes."
       ],
       "followUps": [
         {
@@ -355,12 +378,14 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["fundamentals"],
+      "tags": [
+        "fundamentals"
+      ],
       "answer": "String literal unions (`type Status = 'idle' | 'loading' | 'success'`) are the modern preference: zero runtime cost, easy to extend, idiomatic. Enums emit runtime code, complicate tree-shaking, and have quirks (numeric enums allow undefined values). `const enum` is erased at compile time but has its own gotchas (cross-file, isolatedModules incompatibility).",
       "codeSnippet": "// Recommended\ntype Status = 'idle' | 'loading' | 'success' | 'error';\n\n// Or const object for grouping\nconst Status = { Idle: 'idle', Loading: 'loading' } as const;\ntype Status = typeof Status[keyof typeof Status];\n\n// Avoid in new code\nenum Old { Idle = 'idle' }",
       "realWorldUsage": "API contract types, switch statements, Redux action types, form field names.",
       "commonMistakes": [
-        "Using numeric enums and assigning arbitrary numbers — type allows any number.",
+        "Using numeric enums and assigning arbitrary numbers - type allows any number.",
         "Using `const enum` then breaking under `isolatedModules` (Babel, esbuild).",
         "Picking enums for portability but ignoring that JSON only knows strings/numbers."
       ],
@@ -371,7 +396,7 @@
         },
         {
           "question": "How to iterate over a union?",
-          "answer": "You can't directly — types don't exist at runtime. Define an array first, then derive the type: `const statuses = ['idle', 'loading'] as const; type Status = typeof statuses[number];`."
+          "answer": "You can't directly - types don't exist at runtime. Define an array first, then derive the type: `const statuses = ['idle', 'loading'] as const; type Status = typeof statuses[number];`."
         },
         {
           "question": "What's the bundle cost of enums?",
@@ -386,14 +411,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["patterns"],
-      "answer": "TypeScript types are erased at runtime. For data from APIs, forms, or files, you need runtime validation. Zod (and similar: Valibot, ArkType, Yup) lets you define a schema and infer a TS type from it — one source of truth for runtime check and compile-time shape.",
+      "tags": [
+        "patterns"
+      ],
+      "answer": "TypeScript types are erased at runtime. For data from APIs, forms, or files, you need runtime validation. Zod (and similar: Valibot, ArkType, Yup) lets you define a schema and infer a TS type from it - one source of truth for runtime check and compile-time shape.",
       "codeSnippet": "import { z } from 'zod';\n\nconst UserSchema = z.object({\n  id: z.string(),\n  email: z.string().email(),\n  age: z.number().int().min(0),\n});\n\ntype User = z.infer<typeof UserSchema>;\n\nconst user = UserSchema.parse(await res.json()); // throws if invalid",
       "realWorldUsage": "API response validation, form submission, env var parsing, third-party JSON payloads.",
       "commonMistakes": [
-        "Defining a TS type AND a Zod schema separately — they drift. Always infer the type from the schema.",
-        "Calling `.parse` on hot paths — validation costs aren't free. Cache validated objects.",
-        "Letting Zod errors leak to UI — wrap and translate."
+        "Defining a TS type AND a Zod schema separately - they drift. Always infer the type from the schema.",
+        "Calling `.parse` on hot paths - validation costs aren't free. Cache validated objects.",
+        "Letting Zod errors leak to UI - wrap and translate."
       ],
       "followUps": [
         {
@@ -406,7 +433,7 @@
         },
         {
           "question": "How does Zod fit React forms?",
-          "answer": "react-hook-form + `@hookform/resolvers/zod` — define a Zod schema, hook the resolver, get inline validation + types automatically. The form's `register('email')` is typed via the schema."
+          "answer": "react-hook-form + `@hookform/resolvers/zod` - define a Zod schema, hook the resolver, get inline validation + types automatically. The form's `register('email')` is typed via the schema."
         }
       ]
     },
@@ -417,14 +444,16 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["fundamentals"],
-      "answer": "Mostly interchangeable. `interface` can be reopened to add fields (declaration merging) — useful for extending libraries. `type` cannot. `type` can express unions, intersections, mapped types, and primitives; `interface` is object-only. Pick one and be consistent. Many style guides default to `interface` for objects, `type` for unions and aliases.",
-      "codeSnippet": "// Declaration merging\ninterface Window { __APP_VERSION__: string }\n// Now `window.__APP_VERSION__` is typed everywhere.\n\n// Union — only with type\ntype Status = 'on' | 'off';",
-      "realWorldUsage": "Augmenting global types, extending third-party module typings, framework-specific patterns (e.g., styled-components theme).",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "Mostly interchangeable. `interface` can be reopened to add fields (declaration merging) - useful for extending libraries. `type` cannot. `type` can express unions, intersections, mapped types, and primitives; `interface` is object-only. Pick one and be consistent. Many style guides default to `interface` for objects, `type` for unions and aliases.",
+      "codeSnippet": "// Declaration merging\ninterface Window { __APP_VERSION__: string }\n// Now `window.__APP_VERSION__` is typed everywhere.\n\n// Union - only with type\ntype Status = 'on' | 'off';",
+      "realWorldUsage": "React's type definitions rely on declaration merging for JSX IntrinsicElements - each HTML tag is added to the `JSX.IntrinsicElements` interface. styled-components extends the `DefaultTheme` interface for type-safe CSS-in-JS themes. Next.js extends the NodeJS global type to add `process.env` types for your project's environment variables.",
       "commonMistakes": [
-        "Trying to declare-merge a `type` — doesn't work; rename to `interface`.",
-        "Using `interface` for a union (`interface Result = A | B` — invalid syntax).",
-        "Module augmentation in the wrong file — must be in a script (no top-level imports) or wrapped in `declare module`."
+        "Trying to declare-merge a `type` - doesn't work; rename to `interface`.",
+        "Using `interface` for a union (`interface Result = A | B` - invalid syntax).",
+        "Module augmentation in the wrong file - must be in a script (no top-level imports) or wrapped in `declare module`."
       ],
       "followUps": [
         {
@@ -448,13 +477,15 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["async"],
+      "tags": [
+        "async"
+      ],
       "answer": "`async function f(): Promise<T>` returns `Promise<T>`. `await` unwraps it. `Awaited<T>` flattens nested Promises. Errors are typed as `unknown` in catch (with `useUnknownInCatchVariables`). Type-narrow them or wrap with a custom Error class.",
       "codeSnippet": "async function fetchUser(id: string): Promise<User> {\n  const r = await fetch(`/users/${id}`);\n  if (!r.ok) throw new ApiError(r.status);\n  return r.json() as Promise<User>; // or validate with Zod\n}\n\ntry { await fetchUser('1'); }\ncatch (e: unknown) {\n  if (e instanceof ApiError) console.log(e.status);\n}",
       "realWorldUsage": "Every fetch boundary. Every async hook. Validating before returning to keep types honest.",
       "commonMistakes": [
         "Returning `Promise<any>` from `.json()` and never narrowing.",
-        "Catching `e: Error` — pre TS 4.4 fine; with strict catch variables, it's `unknown`.",
+        "Catching `e: Error` - pre TS 4.4 fine; with strict catch variables, it's `unknown`.",
         "Forgetting that returning a `Promise<Promise<T>>` is the same as `Promise<T>` (auto-flatten)."
       ],
       "followUps": [
@@ -464,7 +495,7 @@
         },
         {
           "question": "Should I always validate `res.json()`?",
-          "answer": "At trust boundaries — yes. Especially for user-facing apps. Inside controlled internal APIs you can cast with discipline. Zod or io-ts is the common path."
+          "answer": "At trust boundaries - yes. Especially for user-facing apps. Inside controlled internal APIs you can cast with discipline. Zod or io-ts is the common path."
         },
         {
           "question": "How to type Promise.all with mixed types?",
@@ -479,13 +510,15 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["fundamentals"],
-      "answer": "`readonly` on a property prevents reassignment. `ReadonlyArray<T>` / `readonly T[]` disable `.push`, `.pop`, indexed write. `Readonly<T>` recursively freezes top-level fields (shallow). They're compile-time only — `Object.freeze` is the runtime version. Use both for true immutability.",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "`readonly` on a property prevents reassignment. `ReadonlyArray<T>` / `readonly T[]` disable `.push`, `.pop`, indexed write. `Readonly<T>` recursively freezes top-level fields (shallow). They're compile-time only - `Object.freeze` is the runtime version. Use both for true immutability.",
       "codeSnippet": "function totalPrice(items: readonly { price: number }[]): number {\n  // items.push({...}) // Error\n  return items.reduce((s, i) => s + i.price, 0);\n}\n\ntype DeepReadonly<T> = { readonly [K in keyof T]: DeepReadonly<T[K]> };",
       "realWorldUsage": "Redux state shape, React props (`readonly` implicit for many use cases), public API surfaces.",
       "commonMistakes": [
-        "`Readonly<T>` is shallow — nested objects still mutable.",
-        "Casting `readonly T[]` to `T[]` silently — defeats safety.",
+        "`Readonly<T>` is shallow - nested objects still mutable.",
+        "Casting `readonly T[]` to `T[]` silently - defeats safety.",
         "Forgetting `as const` for deeply readonly literals."
       ],
       "followUps": [
@@ -510,14 +543,16 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 6,
-      "tags": ["functions"],
-      "answer": "Overloads let one function accept multiple signatures with different return types. Declare each signature, then write one implementation. Often a sign to refactor to a discriminated union or a generic — overloads are easy to get wrong (the implementation signature isn't visible to callers).",
+      "tags": [
+        "functions"
+      ],
+      "answer": "Overloads let one function accept multiple signatures with different return types. Declare each signature, then write one implementation. Often a sign to refactor to a discriminated union or a generic - overloads are easy to get wrong (the implementation signature isn't visible to callers).",
       "codeSnippet": "function pad(value: string, length: number): string;\nfunction pad(value: number, length: number): string;\nfunction pad(value: string | number, length: number): string {\n  return String(value).padStart(length, '0');\n}",
       "realWorldUsage": "Library functions that need narrowing return types (e.g., `document.createElement<'div'>`). DOM APIs use overloads heavily.",
       "commonMistakes": [
-        "Writing overloads that lie — TS trusts you, callers get wrong types.",
+        "Writing overloads that lie - TS trusts you, callers get wrong types.",
         "Defining too many overloads when a single generic signature would do.",
-        "Forgetting that the implementation signature is internal — callers see only the declared overloads."
+        "Forgetting that the implementation signature is internal - callers see only the declared overloads."
       ],
       "followUps": [
         {
@@ -541,13 +576,15 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["modern"],
+      "tags": [
+        "modern"
+      ],
       "answer": "`expr satisfies Type` checks that `expr` is assignable to `Type` WITHOUT widening `expr`'s inferred type. Contrast with `: Type` (annotation) which would widen. Useful when you want both narrow literal types and a sanity-check that the value fits a constraint.",
-      "codeSnippet": "const themes = {\n  light: { bg: '#fff', fg: '#000' },\n  dark:  { bg: '#000', fg: '#fff' },\n} satisfies Record<string, { bg: string; fg: string }>;\n\n// themes.light is { bg: '#fff'; fg: '#000' } — literal types preserved\n// AND the shape is validated.",
-      "realWorldUsage": "Config objects, mapping enums, route tables — anywhere you want literal-type narrowness with a validated shape.",
+      "codeSnippet": "const themes = {\n  light: { bg: '#fff', fg: '#000' },\n  dark:  { bg: '#000', fg: '#fff' },\n} satisfies Record<string, { bg: string; fg: string }>;\n\n// themes.light is { bg: '#fff'; fg: '#000' } - literal types preserved\n// AND the shape is validated.",
+      "realWorldUsage": "Config objects, mapping enums, route tables - anywhere you want literal-type narrowness with a validated shape.",
       "commonMistakes": [
-        "Using `as` instead — loses safety. `satisfies` is safer than a cast.",
-        "Confusing with type assertions — `satisfies` doesn't change the type, just checks it.",
+        "Using `as` instead - loses safety. `satisfies` is safer than a cast.",
+        "Confusing with type assertions - `satisfies` doesn't change the type, just checks it.",
         "Forgetting `satisfies` is TS 4.9+."
       ],
       "followUps": [
@@ -557,7 +594,7 @@
         },
         {
           "question": "Difference vs `as`?",
-          "answer": "`as T` is an unsafe assertion. `satisfies T` is a safe check — TS errors if it doesn't match. Always prefer satisfies."
+          "answer": "`as T` is an unsafe assertion. `satisfies T` is a safe check - TS errors if it doesn't match. Always prefer satisfies."
         },
         {
           "question": "When is it overkill?",
@@ -572,13 +609,15 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["modules"],
-      "answer": "Use `import type { X } from '...'` for type-only imports — they're erased at compile time, helping bundlers tree-shake and avoiding circular runtime imports. `verbatimModuleSyntax` (TS 5+) makes this the canonical style. Required when using Babel/esbuild without TS's emit (`isolatedModules: true`).",
+      "tags": [
+        "modules"
+      ],
+      "answer": "Use `import type { X } from '...'` for type-only imports - they're erased at compile time, helping bundlers tree-shake and avoiding circular runtime imports. `verbatimModuleSyntax` (TS 5+) makes this the canonical style. Required when using Babel/esbuild without TS's emit (`isolatedModules: true`).",
       "codeSnippet": "import type { User } from './types';\nimport { fetchUser } from './api';\n\n// Or in one line\nimport { fetchUser, type User } from './api';",
       "realWorldUsage": "Every TS file using only types from a module. Prevents accidental runtime import of dev-only modules.",
       "commonMistakes": [
-        "Mixing type and value imports without `type` modifier — bundler can't tree-shake the type side.",
-        "Cyclic dependencies that only need types — switching to `import type` breaks the cycle.",
+        "Mixing type and value imports without `type` modifier - bundler can't tree-shake the type side.",
+        "Cyclic dependencies that only need types - switching to `import type` breaks the cycle.",
         "Forgetting `isolatedModules: true` and shipping enum cross-file usages that break under Babel."
       ],
       "followUps": [
@@ -603,14 +642,16 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["patterns"],
-      "answer": "TS is structurally typed — two types with the same shape are interchangeable. Sometimes you want stricter: a `UserId` should not be assigned to a `PostId`. Solution: brand the type with a phantom field that doesn't exist at runtime.",
-      "codeSnippet": "type Brand<T, B> = T & { __brand: B };\ntype UserId = Brand<string, 'UserId'>;\ntype PostId = Brand<string, 'PostId'>;\n\nfunction makeUserId(s: string): UserId { return s as UserId; }\n\nconst u = makeUserId('abc');\nconst p: PostId = u; // Error — different brands",
-      "realWorldUsage": "IDs, money amounts (cents vs dollars), validated strings (Email, NonEmptyString). Catches the 'I passed the wrong ID' class of bugs.",
+      "tags": [
+        "patterns"
+      ],
+      "answer": "TS is structurally typed - two types with the same shape are interchangeable. Sometimes you want stricter: a `UserId` should not be assigned to a `PostId`. Solution: brand the type with a phantom field that doesn't exist at runtime.",
+      "codeSnippet": "type Brand<T, B> = T & { __brand: B };\ntype UserId = Brand<string, 'UserId'>;\ntype PostId = Brand<string, 'PostId'>;\n\nfunction makeUserId(s: string): UserId { return s as UserId; }\n\nconst u = makeUserId('abc');\nconst p: PostId = u; // Error - different brands",
+      "realWorldUsage": "Stripe's TypeScript SDK uses branded types for IDs - `CustomerId`, `PaymentIntentId` - so you can't accidentally pass a customer ID where a payment intent ID is expected. Prisma's generated types use branded types for all model IDs in recent versions. Effect-ts (a functional programming library used at enterprise scale) uses branded types extensively for type-safe domain modeling.",
       "commonMistakes": [
-        "Using brands without smart constructors — defeats the purpose.",
-        "Branding everywhere — friction without benefit on internal APIs.",
-        "Forgetting the brand is compile-time only — at runtime it's still a string."
+        "Using brands without smart constructors - defeats the purpose.",
+        "Branding everywhere - friction without benefit on internal APIs.",
+        "Forgetting the brand is compile-time only - at runtime it's still a string."
       ],
       "followUps": [
         {
@@ -619,11 +660,11 @@
         },
         {
           "question": "Why a `__brand` field?",
-          "answer": "TS uses structural compatibility — two types are equal if their members are. Adding a unique field makes them incompatible. Use a unique symbol or string literal for true uniqueness."
+          "answer": "TS uses structural compatibility - two types are equal if their members are. Adding a unique field makes them incompatible. Use a unique symbol or string literal for true uniqueness."
         },
         {
           "question": "Performance impact?",
-          "answer": "Zero at runtime — brand fields don't exist. Compile-time it's a constant overhead for narrowing."
+          "answer": "Zero at runtime - brand fields don't exist. Compile-time it's a constant overhead for narrowing."
         }
       ]
     },
@@ -634,14 +675,17 @@
       "difficulty": "Easy",
       "frequency": 1,
       "timeToComplete": 4,
-      "tags": ["legacy", "modules"],
-      "answer": "Use ES modules (`import`/`export`). Namespaces are legacy (formerly 'internal modules' in early TS) — useful only for organizing global types in `.d.ts` files. Mixing namespaces with module syntax causes confusion. New code: modules only.",
-      "codeSnippet": "// Modern\nimport { User } from './user';\n\n// Legacy — avoid in new code\nnamespace App { export interface User {} }",
+      "tags": [
+        "legacy",
+        "modules"
+      ],
+      "answer": "Use ES modules (`import`/`export`). Namespaces are legacy (formerly 'internal modules' in early TS) - useful only for organizing global types in `.d.ts` files. Mixing namespaces with module syntax causes confusion. New code: modules only.",
+      "codeSnippet": "// Modern\nimport { User } from './user';\n\n// Legacy - avoid in new code\nnamespace App { export interface User {} }",
       "realWorldUsage": "Reading old TS code, augmenting global types in `.d.ts` files (e.g., Three.js extensions).",
       "commonMistakes": [
         "Using namespaces because tutorials from 2015 said so.",
-        "Mixing namespace and module exports in the same file — TS gets confused.",
-        "Trying to bundle namespace-based code with modern bundlers — friction everywhere."
+        "Mixing namespace and module exports in the same file - TS gets confused.",
+        "Trying to bundle namespace-based code with modern bundlers - friction everywhere."
       ],
       "followUps": [
         {
@@ -665,14 +709,17 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 6,
-      "tags": ["patterns", "errors"],
-      "answer": "TS doesn't have checked exceptions — every function can throw, and you can't tell from the type. Pattern: return a `Result<T, E>` discriminated union instead of throwing. Caller is forced to handle both branches. Tradeoff: verbose. Many teams use it at module boundaries, not internally.",
+      "tags": [
+        "patterns",
+        "errors"
+      ],
+      "answer": "TS doesn't have checked exceptions - every function can throw, and you can't tell from the type. Pattern: return a `Result<T, E>` discriminated union instead of throwing. Caller is forced to handle both branches. Tradeoff: verbose. Many teams use it at module boundaries, not internally.",
       "codeSnippet": "type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };\n\nasync function safeFetch(url: string): Promise<Result<Response, FetchError>> {\n  try {\n    const r = await fetch(url);\n    return { ok: true, value: r };\n  } catch (e) {\n    return { ok: false, error: new FetchError(String(e)) };\n  }\n}",
       "realWorldUsage": "Library APIs that prefer explicit handling; functional-style codebases (effect-ts, neverthrow).",
       "commonMistakes": [
-        "Result everywhere — verbosity overwhelms benefit on internal code.",
-        "Forgetting to check `.ok` — TS would flag it, but only with strict narrowing patterns.",
-        "Wrapping every function — usually `throw` is fine for unexpected errors, Result for expected ones."
+        "Result everywhere - verbosity overwhelms benefit on internal code.",
+        "Forgetting to check `.ok` - TS would flag it, but only with strict narrowing patterns.",
+        "Wrapping every function - usually `throw` is fine for unexpected errors, Result for expected ones."
       ],
       "followUps": [
         {
@@ -681,7 +728,7 @@
         },
         {
           "question": "neverthrow / effect / fp-ts?",
-          "answer": "Libraries that bring functional Result/Either types with helpers (`map`, `andThen`, `match`). Effect goes further — algebraic effects, dependency injection, full effect system. Big leap for teams used to throwing."
+          "answer": "Libraries that bring functional Result/Either types with helpers (`map`, `andThen`, `match`). Effect goes further - algebraic effects, dependency injection, full effect system. Big leap for teams used to throwing."
         },
         {
           "question": "When stick with throw?",
@@ -696,14 +743,16 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["advanced"],
+      "tags": [
+        "advanced"
+      ],
       "answer": "Decorators (`@Foo`) wrap classes, methods, properties, or accessors to extend their behavior. TS originally shipped an experimental version; TS 5+ supports the stage-3 standard. Used heavily in Angular and class-based ORMs (TypeORM, Mikro-ORM). Less common in React (functions don't decorate).",
       "codeSnippet": "function log<T>(\n  value: (this: any, ...args: any[]) => T,\n  context: ClassMethodDecoratorContext\n) {\n  return function(this: any, ...args: any[]) {\n    console.log(`call ${String(context.name)}`);\n    return value.apply(this, args);\n  };\n}\n\nclass Api {\n  @log getUser(id: string) { return fetch(`/u/${id}`); }\n}",
-      "realWorldUsage": "Angular services/components, NestJS controllers, ORM entity mappings, MobX class stores.",
+      "realWorldUsage": "NestJS (used at Adidas, Autodesk, and many enterprise Node apps) is built entirely on TypeScript decorators for dependency injection, route definitions, and validation. MobX uses decorators for observable properties. TypeORM uses decorators for entity column mappings. Angular uses decorators for Component, Module, and Service definitions.",
       "commonMistakes": [
-        "Using legacy decorators (`experimentalDecorators: true`) in new code — they're being phased out.",
+        "Using legacy decorators (`experimentalDecorators: true`) in new code - they're being phased out.",
         "Side effects in decorators that aren't obvious from the call site.",
-        "Heavy reflection / metadata — large bundle costs."
+        "Heavy reflection / metadata - large bundle costs."
       ],
       "followUps": [
         {
@@ -716,7 +765,7 @@
         },
         {
           "question": "Should I use them?",
-          "answer": "If your framework demands it (Angular, NestJS) — yes. Otherwise, plain functions and composition are more portable and easier to test."
+          "answer": "If your framework demands it (Angular, NestJS) - yes. Otherwise, plain functions and composition are more portable and easier to test."
         }
       ]
     },
@@ -727,14 +776,16 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["config"],
+      "tags": [
+        "config"
+      ],
       "answer": "Must-haves: `strict: true`, `target: ESNext` (or matching your support), `module: ESNext`/`Preserve` for bundlers, `moduleResolution: bundler`. Quality-of-life: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noFallthroughCasesInSwitch`. For libraries: `declaration: true`, `declarationMap: true`. Plus `paths` for clean imports.",
       "codeSnippet": "{\n  \"compilerOptions\": {\n    \"target\": \"ESNext\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"verbatimModuleSyntax\": true,\n    \"jsx\": \"react-jsx\",\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"isolatedModules\": true\n  }\n}",
       "realWorldUsage": "Every project's foundation. Bad tsconfig = silent unsafety or constant friction.",
       "commonMistakes": [
         "Loose tsconfig that disables what TS is supposed to do.",
-        "`module: CommonJS` for new web projects — defeats tree-shaking.",
-        "Forgetting `skipLibCheck: true` — type-checking node_modules is slow."
+        "`module: CommonJS` for new web projects - defeats tree-shaking.",
+        "Forgetting `skipLibCheck: true` - type-checking node_modules is slow."
       ],
       "followUps": [
         {

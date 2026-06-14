@@ -60,7 +60,7 @@ function buildTimeline(): Frame[] {
         heavy(320, 'parse 4MB JSON'),
       ],
       inputBlockedMs: 325,
-      caption: 'Then a 320ms JSON.parse blocks the thread. User clicks again — nothing happens.',
+      caption: 'Then a 320ms JSON.parse blocks the thread. User clicks again - nothing happens.',
     },
     {
       tasks: [
@@ -82,7 +82,7 @@ function buildTimeline(): Frame[] {
         chunked(40, 'parse chunk 1/4'),
       ],
       inputBlockedMs: 45,
-      caption: 'First chunk runs (40ms — under the 50ms long-task threshold).',
+      caption: 'First chunk runs (40ms - under the 50ms long-task threshold).',
     },
     {
       tasks: [
@@ -106,7 +106,7 @@ function buildTimeline(): Frame[] {
         { id: 'p4', label: 'paint', ms: 8, kind: 'paint' },
       ],
       inputBlockedMs: 45,
-      caption: 'Total work was the same. But max contiguous block is 40ms. INP stays under 50ms — feels instant.',
+      caption: 'Total work was the same. But max contiguous block is 40ms. INP stays under 50ms - feels instant.',
     },
   ];
 }
@@ -151,10 +151,10 @@ export function MainThreadVisualizer() {
                     style={{ width: Math.max(t.ms * 1.6, 36) }}
                     className={cn(
                       'origin-left rounded-md px-2 py-1 text-[11px] font-medium flex items-center justify-center',
-                      t.kind === 'input' && 'bg-cyan-100 text-cyan-800 border border-cyan-200',
-                      t.kind === 'paint' && 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                      t.kind === 'js' && !t.longTask && 'bg-violet-100 text-violet-800 border border-violet-200',
-                      t.kind === 'js' && t.longTask && 'bg-rose-100 text-rose-800 border border-rose-300',
+                      t.kind === 'input' && 'bg-cyan-500/10 border border-cyan-500/30',
+                      t.kind === 'paint' && 'bg-emerald-500/10 border border-emerald-500/30',
+                      t.kind === 'js' && !t.longTask && 'bg-violet-500/10 border border-violet-500/30',
+                      t.kind === 'js' && t.longTask && 'bg-[hsl(var(--danger)/0.1)] border border-[hsl(var(--danger)/0.35)] text-[hsl(var(--danger))]',
                     )}
                   >
                     {t.label}
@@ -190,10 +190,10 @@ export function MainThreadVisualizer() {
           <Caption step={step} text={frame.caption} />
           <Panel title="Legend">
             <ul className="p-4 text-[13px] space-y-1.5">
-              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-cyan-300" />input handler</li>
-              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-violet-300" />JavaScript task</li>
-              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-rose-300" />long task (&gt;50ms)</li>
-              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-emerald-300" />paint</li>
+              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-cyan-500" />input handler</li>
+              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-violet-500" />JavaScript task</li>
+              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-[hsl(var(--danger))]" />long task (&gt;50ms)</li>
+              <li><span className="inline-block w-3 h-3 rounded mr-2 bg-emerald-500" />paint</li>
             </ul>
           </Panel>
           <InterviewAnswer text={VISUALIZER_ANSWERS['main-thread']} />
@@ -212,8 +212,8 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: 'go
       <p
         className={cn(
           'mt-0.5 font-medium text-sm',
-          tone === 'bad' && 'text-rose-700',
-          tone === 'good' && 'text-emerald-700',
+          tone === 'bad' && 'text-[hsl(var(--danger))]',
+          tone === 'good' && 'text-[hsl(var(--success))]',
         )}
       >
         {value}

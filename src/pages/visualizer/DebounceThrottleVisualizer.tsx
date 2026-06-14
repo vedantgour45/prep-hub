@@ -19,29 +19,29 @@ const THROTTLE_MS = 400;
 export function DebounceThrottleVisualizer() {
   const [marks, setMarks] = useState<Mark[]>([]);
   const [startedAt, setStartedAt] = useState(() => Date.now());
-  const [tick, setTick] = useState(0); // forces re-render for the time cursor
+  const [elapsed, setElapsed] = useState(0); // time-cursor position, advanced by the interval
   const counter = useRef(0);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastThrottle = useRef<number>(-Infinity);
-
-  /** Refresh the "now" cursor while running. */
-  useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 50);
-    return () => clearInterval(id);
-  }, []);
 
   const reset = useCallback(() => {
     counter.current = 0;
     setMarks([]);
     setStartedAt(Date.now());
+    setElapsed(0);
     lastThrottle.current = -Infinity;
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
   }, []);
 
-  /** Auto-reset the timeline once the window is fully used. */
+  /** Advance the "now" cursor; auto-reset once the window is fully used. */
   useEffect(() => {
-    if (Date.now() - startedAt > WINDOW_MS + 800) reset();
-  }, [tick, startedAt, reset]);
+    const id = setInterval(() => {
+      const e = Date.now() - startedAt;
+      if (e > WINDOW_MS + 800) reset();
+      else setElapsed(e);
+    }, 50);
+    return () => clearInterval(id);
+  }, [startedAt, reset]);
 
   const fire = useCallback(() => {
     const id = ++counter.current;
@@ -68,7 +68,7 @@ export function DebounceThrottleVisualizer() {
     }
   }, [startedAt]);
 
-  const now = Math.min(Date.now() - startedAt, WINDOW_MS);
+  const now = Math.min(elapsed, WINDOW_MS);
   const trackWidth = (ms: number) => `${(Math.min(ms, WINDOW_MS) / WINDOW_MS) * 100}%`;
 
   const inputMarks = marks.filter((m) => m.kind === 'input');
@@ -97,7 +97,7 @@ export function DebounceThrottleVisualizer() {
                 onClick={fire}
                 className={cn(
                   'w-full h-24 rounded-md',
-                  'bg-[hsl(var(--primary))] text-white font-medium',
+                  'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium',
                   'active:scale-[0.98] transition-transform',
                 )}
               >
@@ -129,7 +129,7 @@ export function DebounceThrottleVisualizer() {
             tone="neutral"
           />
           <Lane
-            title={`Debounced — fires ${DEBOUNCE_MS}ms after the LAST click`}
+            title={`Debounced - fires ${DEBOUNCE_MS}ms after the LAST click`}
             description="Used for search-as-you-type and resize-end."
             marks={debounceMarks}
             now={now}
@@ -137,7 +137,7 @@ export function DebounceThrottleVisualizer() {
             tone="primary"
           />
           <Lane
-            title={`Throttled — fires at most every ${THROTTLE_MS}ms`}
+            title={`Throttled - fires at most every ${THROTTLE_MS}ms`}
             description="Used for scroll, drag, mousemove."
             marks={throttleMarks}
             now={now}

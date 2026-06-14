@@ -129,7 +129,7 @@ export function DOMTreeVisualizer() {
                       style={{ paddingLeft: 8 + n.depth * 22 }}
                       className={cn(
                         'flex items-center gap-2 py-1 font-mono text-[13px]',
-                        n.kind === 'text' && 'text-emerald-700',
+                        n.kind === 'text' && 'text-[hsl(var(--success))]',
                       )}
                     >
                       <span className="text-[hsl(var(--subtle-foreground))]">

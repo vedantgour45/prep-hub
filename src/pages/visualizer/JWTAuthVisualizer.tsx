@@ -42,7 +42,7 @@ function buildTimeline(): Frame[] {
       payload: '',
       signature: '',
       highlight: 'header',
-      caption: 'Server builds the header — algorithm and token type.',
+      caption: 'Server builds the header - algorithm and token type.',
     },
     {
       active: 'server',
@@ -50,7 +50,7 @@ function buildTimeline(): Frame[] {
       payload: PAYLOAD_BASE,
       signature: '',
       highlight: 'payload',
-      caption: 'Payload (claims): user id, name, issued-at, expires-at. Visible to anyone — DO NOT put secrets here.',
+      caption: 'Payload (claims): user id, name, issued-at, expires-at. Visible to anyone - DO NOT put secrets here.',
     },
     {
       active: 'server',
@@ -88,7 +88,7 @@ function buildTimeline(): Frame[] {
       payload: PAYLOAD_BASE,
       signature: SIG,
       highlight: 'payload',
-      caption: 'Check exp claim. If now > exp, reject as expired. Otherwise — request is authenticated as u-42.',
+      caption: 'Check exp claim. If now > exp, reject as expired. Otherwise - request is authenticated as u-42.',
     },
   ];
 }
@@ -200,15 +200,23 @@ function TokenPart({
   tone: 'rose' | 'violet' | 'cyan';
 }) {
   const tones: Record<typeof tone, string> = {
-    rose: 'bg-rose-50 border-rose-200',
-    violet: 'bg-violet-50 border-violet-200',
-    cyan: 'bg-cyan-50 border-cyan-200',
+    rose: 'bg-rose-500/10 border-rose-500/30',
+    violet: 'bg-violet-500/10 border-violet-500/30',
+    cyan: 'bg-cyan-500/10 border-cyan-500/30',
+  };
+  // Explicit resting border colors (the -500/30 values) - animating
+  // borderColor to `undefined` would leave the highlight stuck after the
+  // first animation instead of reverting.
+  const restingBorder: Record<typeof tone, string> = {
+    rose: 'rgba(244, 63, 94, 0.3)',
+    violet: 'rgba(139, 92, 246, 0.3)',
+    cyan: 'rgba(6, 182, 212, 0.3)',
   };
   return (
     <motion.div
       animate={{
         scale: highlight ? 1.02 : 1,
-        borderColor: highlight ? 'hsl(258 72% 56%)' : undefined,
+        borderColor: highlight ? 'hsl(248 70% 64%)' : restingBorder[tone],
       }}
       className={cn('rounded-md border p-3', tones[tone])}
     >

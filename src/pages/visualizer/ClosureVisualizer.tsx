@@ -68,7 +68,7 @@ function buildTimeline(): Frame[] {
     line: 9,
     scopes: [{ name: 'global', bindings: [{ name: 'a', value: '[Function inc]' }] }],
     captures: [{ fn: 'a (inc)', captured: [{ name: 'count', value: '0' }] }],
-    caption: 'makeCounter() returns. Its frame would be GC-ed — but inc keeps count alive via closure.',
+    caption: 'makeCounter() returns. Its frame would be GC-ed - but inc keeps count alive via closure.',
   });
 
   push({
@@ -92,7 +92,7 @@ function buildTimeline(): Frame[] {
       { name: 'inc() #2', bindings: [] },
       { name: 'global', bindings: [{ name: 'a', value: '[Function inc]' }] },
     ],
-    caption: 'Call a() again. Same closure — same count.',
+    caption: 'Call a() again. Same closure - same count.',
   });
   push({
     line: 4,

@@ -23,21 +23,21 @@ interface Frame {
 
 function buildMain(): Frame[] {
   return [
-    { mode: 'main-thread', mainBusy: false, workerBusy: false, fps: 60, result: null, caption: 'User clicks "compute 50M primes" — kicked off on the main thread.' },
+    { mode: 'main-thread', mainBusy: false, workerBusy: false, fps: 60, result: null, caption: 'User clicks "compute 50M primes" - kicked off on the main thread.' },
     { mode: 'main-thread', mainBusy: true, workerBusy: false, fps: 60, result: null, caption: 'Main thread begins the work. UI is still responsive… for one frame.' },
     { mode: 'main-thread', mainBusy: true, workerBusy: false, fps: 12, result: null, caption: 'After a few hundred ms, the JS task blocks paint and input. FPS tanks.' },
-    { mode: 'main-thread', mainBusy: true, workerBusy: false, fps: 5, result: null, caption: 'User scrolls — nothing happens. Click animations freeze. Page feels broken.' },
+    { mode: 'main-thread', mainBusy: true, workerBusy: false, fps: 5, result: null, caption: 'User scrolls - nothing happens. Click animations freeze. Page feels broken.' },
     { mode: 'main-thread', mainBusy: false, workerBusy: false, fps: 60, result: '3,001,134 primes', caption: 'Work finishes. UI unfreezes. But the user already noticed the jank.' },
   ];
 }
 
 function buildWorker(): Frame[] {
   return [
-    { mode: 'worker', mainBusy: false, workerBusy: false, fps: 60, result: null, caption: 'Same task — but now we postMessage to a Web Worker.' },
+    { mode: 'worker', mainBusy: false, workerBusy: false, fps: 60, result: null, caption: 'Same task - but now we postMessage to a Web Worker.' },
     { mode: 'worker', mainBusy: false, workerBusy: true, fps: 60, result: null, caption: 'Worker thread begins crunching numbers in parallel.' },
-    { mode: 'worker', mainBusy: false, workerBusy: true, fps: 60, result: null, caption: 'Main thread is idle: scroll, animations, button hovers — all smooth.' },
+    { mode: 'worker', mainBusy: false, workerBusy: true, fps: 60, result: null, caption: 'Main thread is idle: scroll, animations, button hovers - all smooth.' },
     { mode: 'worker', mainBusy: false, workerBusy: true, fps: 60, result: null, caption: 'User can even type into a text field while the worker continues.' },
-    { mode: 'worker', mainBusy: false, workerBusy: false, fps: 60, result: '3,001,134 primes', caption: 'Worker posts the result back. Main thread updates the UI — instantly.' },
+    { mode: 'worker', mainBusy: false, workerBusy: false, fps: 60, result: '3,001,134 primes', caption: 'Worker posts the result back. Main thread updates the UI - instantly.' },
   ];
 }
 
@@ -85,7 +85,7 @@ export function WebWorkerVisualizer() {
             className={cn(
               'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
               mode === m
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
             )}
           >
@@ -114,9 +114,9 @@ export function WebWorkerVisualizer() {
                     animate={{ scale: 1 }}
                     className={cn(
                       'font-mono text-2xl font-medium',
-                      frame.fps >= 50 && 'text-emerald-700',
-                      frame.fps >= 25 && frame.fps < 50 && 'text-amber-700',
-                      frame.fps < 25 && 'text-rose-700',
+                      frame.fps >= 50 && 'text-[hsl(var(--success))]',
+                      frame.fps >= 25 && frame.fps < 50 && 'text-[hsl(var(--warning))]',
+                      frame.fps < 25 && 'text-[hsl(var(--danger))]',
                     )}
                   >
                     {frame.fps}
@@ -159,7 +159,7 @@ w.onmessage = (e) => {
             </div>
           </Panel>
           <Caption step={step} text={frame.caption} />
-          <InterviewAnswer text="A Web Worker runs JavaScript on a background thread, separate from the main thread. It communicates via postMessage. No DOM access. Use them for CPU-heavy work — image processing, parsing, encryption, AI inference — so the main thread stays free for UI and input. Comlink makes the API ergonomic. Different from Service Workers, which proxy network requests." />
+          <InterviewAnswer text="A Web Worker runs JavaScript on a background thread, separate from the main thread. It communicates via postMessage. No DOM access. Use them for CPU-heavy work - image processing, parsing, encryption, AI inference - so the main thread stays free for UI and input. Comlink makes the API ergonomic. Different from Service Workers, which proxy network requests." />
         </div>
       </div>
     </VisualizerShell>

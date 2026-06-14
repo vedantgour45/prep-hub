@@ -9,19 +9,31 @@ interface BreadcrumbItem {
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 mb-6 italic">
-      <Link to="/topics" className="hover:text-primary transition-colors">
-        <Home className="w-3.5 h-3.5" />
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-6 flex items-center gap-1.5 text-[12px] text-subtle-foreground"
+    >
+      <Link
+        to="/topics"
+        aria-label="All topics"
+        className="flex items-center rounded transition-colors hover:text-foreground focus-ring"
+      >
+        <Home className="h-3.5 w-3.5" />
       </Link>
       {items.map((item, i) => (
         <Fragment key={i}>
-          <ChevronRight className="w-3 h-3 opacity-30" />
+          <ChevronRight className="h-3 w-3 shrink-0 opacity-50" />
           {item.path ? (
-            <Link to={item.path} className="hover:text-primary transition-colors">
+            <Link
+              to={item.path}
+              className="max-w-[200px] truncate transition-colors hover:text-foreground focus-ring rounded"
+            >
               {item.label}
             </Link>
           ) : (
-            <span className="text-primary font-black opacity-100">{item.label}</span>
+            <span className="max-w-[320px] truncate text-muted-foreground">
+              {item.label}
+            </span>
           )}
         </Fragment>
       ))}

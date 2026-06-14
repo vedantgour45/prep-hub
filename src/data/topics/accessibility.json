@@ -2,7 +2,7 @@
   "id": "accessibility",
   "title": "Accessibility",
   "icon": "eye",
-  "description": "WCAG, ARIA, keyboard navigation, screen readers — building UIs everyone can use.",
+  "description": "WCAG, ARIA, keyboard navigation, screen readers - building UIs everyone can use.",
   "color": "from-indigo-400 to-indigo-600",
   "accent": "indigo",
   "defaultPlayground": "html",
@@ -16,7 +16,7 @@
       "timeToComplete": 5,
       "tags": ["fundamentals"],
       "answer": "Native HTML elements come with built-in accessibility: keyboard handling, focus management, screen-reader announcements, browser shortcuts. `<button>` is focusable, fires on Enter/Space, announces its role. A `<div onclick>` is none of those without manual ARIA + tabindex + key handling. Rule one of ARIA: don't use ARIA if a semantic element exists.",
-      "codeSnippet": "<!-- Good -->\n<button onClick={save}>Save</button>\n\n<!-- Bad — broken for keyboard, screen readers -->\n<div onClick={save}>Save</div>\n\n<!-- If you must use a div: -->\n<div role=\"button\" tabIndex={0} onClick={save}\n     onKeyDown={e => (e.key==='Enter'||e.key===' ') && save()}>Save</div>",
+      "codeSnippet": "<!-- Good -->\n<button onClick={save}>Save</button>\n\n<!-- Bad - broken for keyboard, screen readers -->\n<div onClick={save}>Save</div>\n\n<!-- If you must use a div: -->\n<div role=\"button\" tabIndex={0} onClick={save}\n     onKeyDown={e => (e.key==='Enter'||e.key===' ') && save()}>Save</div>",
       "playground": {
         "language": "html",
         "files": {
@@ -25,7 +25,7 @@
       },
       "realWorldUsage": "Every interactive element. Audits, WCAG compliance, lawsuits over inaccessible apps.",
       "commonMistakes": [
-        "`<a href=\"#\" onclick>` for buttons — link semantics, button behavior, confusion.",
+        "`<a href=\"#\" onclick>` for buttons - link semantics, button behavior, confusion.",
         "Missing `<label>` for inputs.",
         "Nesting interactive elements (button inside link)."
       ],
@@ -36,7 +36,7 @@
         },
         {
           "question": "How do I make a custom widget accessible?",
-          "answer": "WAI-ARIA Authoring Practices Guide (APG) gives the patterns: combobox, listbox, tabs, modal. Follow them — don't invent. Or use a headless library (Radix, React Aria, Headless UI)."
+          "answer": "WAI-ARIA Authoring Practices Guide (APG) gives the patterns: combobox, listbox, tabs, modal. Follow them - don't invent. Or use a headless library (Radix, React Aria, Headless UI)."
         },
         {
           "question": "Lighthouse a11y score sufficient?",
@@ -53,13 +53,13 @@
       "frequency": 5,
       "timeToComplete": 6,
       "tags": ["keyboard"],
-      "answer": "Every interactive control must be reachable and operable by keyboard. Tab moves forward through focusable elements; Shift+Tab back. Enter activates links/buttons; Space activates buttons; arrow keys move within composite widgets (menus, radios, tabs). `tabIndex=0` adds elements to tab order; `tabIndex=-1` makes focusable programmatically but not via tab. Show a visible focus ring always — `:focus-visible` is the modern way.",
+      "answer": "Every interactive control must be reachable and operable by keyboard. Tab moves forward through focusable elements; Shift+Tab back. Enter activates links/buttons; Space activates buttons; arrow keys move within composite widgets (menus, radios, tabs). `tabIndex=0` adds elements to tab order; `tabIndex=-1` makes focusable programmatically but not via tab. Show a visible focus ring always - `:focus-visible` is the modern way.",
       "codeSnippet": "/* Custom focus ring */\nbutton:focus-visible {\n  outline: 2px solid #7c3aed;\n  outline-offset: 2px;\n}\n\n/* Hide for mouse, show for keyboard */\nbutton:focus:not(:focus-visible) {\n  outline: none;\n}",
       "realWorldUsage": "Modal dialogs, dropdowns, custom selects, data tables, forms. Power users navigate everything by keyboard.",
       "commonMistakes": [
-        "Removing focus outlines without replacement — keyboard users see nothing.",
+        "Removing focus outlines without replacement - keyboard users see nothing.",
         "Trapping focus inside a modal but forgetting to return it on close.",
-        "tabIndex=1,2,3 to control order — fragile; restructure the DOM instead."
+        "tabIndex=1,2,3 to control order - fragile; restructure the DOM instead."
       ],
       "followUps": [
         {
@@ -88,8 +88,8 @@
       "codeSnippet": "<div role=\"tablist\">\n  <button role=\"tab\" aria-selected=\"true\" aria-controls=\"panel-1\" id=\"tab-1\">Tab 1</button>\n  <button role=\"tab\" aria-selected=\"false\" aria-controls=\"panel-2\" id=\"tab-2\" tabindex=\"-1\">Tab 2</button>\n</div>\n<div role=\"tabpanel\" id=\"panel-1\" aria-labelledby=\"tab-1\">…</div>",
       "realWorldUsage": "Tabs, comboboxes, modals, toasts, custom selects. Anywhere HTML can't express the widget's role.",
       "commonMistakes": [
-        "`role=\"button\"` on a real `<button>` — redundant or breaks native semantics.",
-        "`aria-label` that duplicates visible text — repeated in screen readers.",
+        "`role=\"button\"` on a real `<button>` - redundant or breaks native semantics.",
+        "`aria-label` that duplicates visible text - repeated in screen readers.",
         "Forgetting to update aria-expanded when the menu opens/closes."
       ],
       "followUps": [
@@ -99,11 +99,11 @@
         },
         {
           "question": "What is aria-live?",
-          "answer": "Region that announces changes. `polite` (waits for pause), `assertive` (interrupts). Use for status messages, error toasts. Empty containers don't announce — content must change."
+          "answer": "Region that announces changes. `polite` (waits for pause), `assertive` (interrupts). Use for status messages, error toasts. Empty containers don't announce - content must change."
         },
         {
           "question": "Hidden vs visually-hidden?",
-          "answer": "`hidden` / `display: none` / `aria-hidden=\"true\"` removes from both visual and a11y tree. Visually-hidden CSS class keeps it in a11y but hides visually — for screen-reader-only labels."
+          "answer": "`hidden` / `display: none` / `aria-hidden=\"true\"` removes from both visual and a11y tree. Visually-hidden CSS class keeps it in a11y but hides visually - for screen-reader-only labels."
         }
       ]
     },
@@ -115,22 +115,22 @@
       "frequency": 4,
       "timeToComplete": 5,
       "tags": ["color"],
-      "answer": "WCAG AA: text needs 4.5:1 contrast (3:1 for large text — 18pt+ or 14pt+ bold). UI components (icons, borders that convey info) need 3:1. AAA is 7:1 — usually too strict for design. Tools: browser DevTools color picker, axe DevTools, Stark, contrast-ratio CLI. Don't use color as the only signal — pair with icon, text, pattern.",
-      "codeSnippet": "/* Failing AA */\n.subtle { color: #aaa; background: #fff; } /* 2.85:1 — fail */\n\n/* Passing AA */\n.subtle-ok { color: #595959; background: #fff; } /* 7.06:1 */",
+      "answer": "WCAG AA: text needs 4.5:1 contrast (3:1 for large text - 18pt+ or 14pt+ bold). UI components (icons, borders that convey info) need 3:1. AAA is 7:1 - usually too strict for design. Tools: browser DevTools color picker, axe DevTools, Stark, contrast-ratio CLI. Don't use color as the only signal - pair with icon, text, pattern.",
+      "codeSnippet": "/* Failing AA */\n.subtle { color: #aaa; background: #fff; } /* 2.85:1 - fail */\n\n/* Passing AA */\n.subtle-ok { color: #595959; background: #fff; } /* 7.06:1 */",
       "realWorldUsage": "Brand reviews, design system audits, color picker plugins. Many marketing sites fail even baseline contrast.",
       "commonMistakes": [
-        "Light gray placeholder text — usually <3:1.",
-        "Disabled buttons that look like enabled ones — bad UX and a11y.",
-        "Red error text on white — borderline; pair with icon."
+        "Light gray placeholder text - usually <3:1.",
+        "Disabled buttons that look like enabled ones - bad UX and a11y.",
+        "Red error text on white - borderline; pair with icon."
       ],
       "followUps": [
         {
           "question": "Why is contrast harder in dark mode?",
-          "answer": "Pure black + pure white is harsh (1:21). Designers reach for grays; some end up under 4.5:1. Use #fff on #18181b or similar dark gray — passes AA."
+          "answer": "Pure black + pure white is harsh (1:21). Designers reach for grays; some end up under 4.5:1. Use #fff on #18181b or similar dark gray - passes AA."
         },
         {
           "question": "What is APCA?",
-          "answer": "Advanced Perceptual Contrast Algorithm — proposed WCAG 3 metric. Perceptually accurate where WCAG 2 was simplistic. Not yet required, but tools like Stark support it."
+          "answer": "Advanced Perceptual Contrast Algorithm - proposed WCAG 3 metric. Perceptually accurate where WCAG 2 was simplistic. Not yet required, but tools like Stark support it."
         },
         {
           "question": "How to handle brand colors that fail?",
@@ -154,11 +154,11 @@
           "/index.html": "<style>body{font-family:system-ui;padding:20px}label{display:block;margin-top:8px}input{padding:6px;border:1px solid #c4b5fd;border-radius:4px}.err{color:#dc2626}</style>\n<form id=f>\n  <label for=e>Email</label>\n  <input id=e type=email required aria-describedby=\"err\" />\n  <p id=err class=err role=alert></p>\n  <button>Submit</button>\n</form>\n<script>\n  const f = document.getElementById('f');\n  f.addEventListener('submit', e => {\n    e.preventDefault();\n    const e1 = document.getElementById('e');\n    const err = document.getElementById('err');\n    if (!e1.validity.valid) {\n      err.textContent = 'Please enter a valid email.';\n      e1.focus();\n    } else err.textContent = '';\n  });\n</script>"
         }
       },
-      "realWorldUsage": "Sign-up, checkout, search — every form. Failed accessibility on forms blocks the conversion path.",
+      "realWorldUsage": "Sign-up, checkout, search - every form. Failed accessibility on forms blocks the conversion path.",
       "commonMistakes": [
-        "Placeholder as label — disappears on input, low contrast.",
-        "Errors announced visually only — screen reader users miss them.",
-        "Focus stays on submit button after failed validation — should move to the first invalid field."
+        "Placeholder as label - disappears on input, low contrast.",
+        "Errors announced visually only - screen reader users miss them.",
+        "Focus stays on submit button after failed validation - should move to the first invalid field."
       ],
       "followUps": [
         {
@@ -171,7 +171,7 @@
         },
         {
           "question": "Custom selects vs native?",
-          "answer": "Native `<select>` is fully accessible. Custom selects (Combobox) require implementing the WAI-ARIA combobox pattern — significant work. Use libraries (React Aria, Radix) when possible."
+          "answer": "Native `<select>` is fully accessible. Custom selects (Combobox) require implementing the WAI-ARIA combobox pattern - significant work. Use libraries (React Aria, Radix) when possible."
         }
       ]
     },
@@ -183,13 +183,13 @@
       "frequency": 3,
       "timeToComplete": 5,
       "tags": ["images"],
-      "answer": "Every `<img>` needs `alt`. Informative: describe content/function. Decorative (purely visual): empty `alt=\"\"` so screen readers skip it (not missing — that's an error). Complex images (charts): brief alt + longer description elsewhere. SVG: `role=\"img\"` + `aria-label`. Icons inside buttons: button needs an accessible name; icon itself can be `aria-hidden`.",
+      "answer": "Every `<img>` needs `alt`. Informative: describe content/function. Decorative (purely visual): empty `alt=\"\"` so screen readers skip it (not missing - that's an error). Complex images (charts): brief alt + longer description elsewhere. SVG: `role=\"img\"` + `aria-label`. Icons inside buttons: button needs an accessible name; icon itself can be `aria-hidden`.",
       "codeSnippet": "<!-- Informative -->\n<img src=\"/team.jpg\" alt=\"Five engineers smiling around a laptop\" />\n\n<!-- Decorative -->\n<img src=\"/divider.svg\" alt=\"\" />\n\n<!-- Icon button -->\n<button aria-label=\"Close\">\n  <svg aria-hidden=\"true\">…</svg>\n</button>",
       "realWorldUsage": "Marketing pages, product photos, icons everywhere. Screen reader users skip walls of \"image\" announcements when decorative images are properly empty-alt.",
       "commonMistakes": [
-        "Missing alt entirely — screen reader reads the filename or 'image'.",
+        "Missing alt entirely - screen reader reads the filename or 'image'.",
         "Verbose alts that repeat surrounding text.",
-        "alt=\"image of …\" — screen reader already announces it's an image."
+        "alt=\"image of …\" - screen reader already announces it's an image."
       ],
       "followUps": [
         {
@@ -202,7 +202,7 @@
         },
         {
           "question": "What about background-image?",
-          "answer": "CSS images are decorative by default — not announced. If meaningful, switch to `<img>` with alt. Or add an `<img>` with the same source for screen readers and `aria-hidden` for visual."
+          "answer": "CSS images are decorative by default - not announced. If meaningful, switch to `<img>` with alt. Or add an `<img>` with the same source for screen readers and `aria-hidden` for visual."
         }
       ]
     },
@@ -214,12 +214,12 @@
       "frequency": 3,
       "timeToComplete": 6,
       "tags": ["testing"],
-      "answer": "Automated tools (axe, Lighthouse) catch ~30-50% of issues. The rest require manual testing. On macOS: VoiceOver (Cmd+F5). Windows: NVDA (free) or JAWS. Mobile: TalkBack (Android), VoiceOver (iOS). Test the major flows by keyboard + screen reader — sign up, search, checkout. Real users in research are the gold standard.",
+      "answer": "Automated tools (axe, Lighthouse) catch ~30-50% of issues. The rest require manual testing. On macOS: VoiceOver (Cmd+F5). Windows: NVDA (free) or JAWS. Mobile: TalkBack (Android), VoiceOver (iOS). Test the major flows by keyboard + screen reader - sign up, search, checkout. Real users in research are the gold standard.",
       "codeSnippet": "// In code review, ask:\n// 1. Can I do this with keyboard only?\n// 2. Does the screen reader announce state changes?\n// 3. Is focus management sensible after dialog open/close?\n// 4. Are dynamic regions (live, alert) announcing?",
       "realWorldUsage": "Quarterly a11y audits, pre-launch testing, addressing user reports. The closer you can get to real assistive-tech users, the better the product.",
       "commonMistakes": [
-        "Testing only with NVDA on Chrome — different SR/browser combos vary.",
-        "Stopping at automated tools — they miss interactive UX issues.",
+        "Testing only with NVDA on Chrome - different SR/browser combos vary.",
+        "Stopping at automated tools - they miss interactive UX issues.",
         "No focus testing on mobile (different gestures with TalkBack/VoiceOver)."
       ],
       "followUps": [
@@ -249,9 +249,9 @@
       "codeSnippet": "useEffect(() => {\n  // On route change, focus the page heading\n  headingRef.current?.focus();\n}, [pathname]);\n\n// Heading must have tabIndex=-1 to be focusable programmatically\n<h1 ref={headingRef} tabIndex={-1}>{title}</h1>",
       "realWorldUsage": "Every React/Vue/Svelte SPA. The default browser behavior (focus stays where it was) is wrong for client routing.",
       "commonMistakes": [
-        "No focus shift on route change — keyboard users disoriented.",
+        "No focus shift on route change - keyboard users disoriented.",
         "Modal traps focus but doesn't restore it on close.",
-        "Auto-focusing a form field on page load — overrides user intent."
+        "Auto-focusing a form field on page load - overrides user intent."
       ],
       "followUps": [
         {
@@ -260,7 +260,7 @@
         },
         {
           "question": "What is `autoFocus`?",
-          "answer": "Browser focuses on mount. Use sparingly — only when the user clearly expects it (search input on a search page, first field on a modal form)."
+          "answer": "Browser focuses on mount. Use sparingly - only when the user clearly expects it (search input on a search page, first field on a modal form)."
         },
         {
           "question": "Focus restoration after dialog?",
@@ -276,19 +276,19 @@
       "frequency": 2,
       "timeToComplete": 3,
       "tags": ["keyboard"],
-      "answer": "A link at the very top of the page jumping to `#main`. Hidden visually until focused. Lets keyboard users skip the nav (which can be 30+ tab stops on big sites). WCAG requires a 'bypass blocks' mechanism — a skip link is the easiest way.",
+      "answer": "A link at the very top of the page jumping to `#main`. Hidden visually until focused. Lets keyboard users skip the nav (which can be 30+ tab stops on big sites). WCAG requires a 'bypass blocks' mechanism - a skip link is the easiest way.",
       "codeSnippet": "<a href=\"#main\" class=\"skip-link\">Skip to content</a>\n<nav>…</nav>\n<main id=\"main\" tabindex=\"-1\">…</main>\n\n<style>\n  .skip-link {\n    position: absolute;\n    left: -9999px;\n  }\n  .skip-link:focus {\n    left: 0; top: 0;\n    padding: 8px;\n    background: #fff;\n  }\n</style>",
       "playground": {
         "language": "html",
         "files": {
-          "/index.html": "<style>\n  body { font-family: system-ui; margin: 0; }\n  .skip { position: absolute; left: -9999px; }\n  .skip:focus { left: 8px; top: 8px; background: #7c3aed; color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 10; }\n  nav a { display: inline-block; padding: 8px 12px; }\n  main { padding: 24px; }\n</style>\n<a href=\"#main\" class=\"skip\">Skip to content</a>\n<nav><a>One</a><a>Two</a><a>Three</a></nav>\n<main id=\"main\" tabindex=\"-1\"><h1>Main content</h1><p>Press Tab from address bar — the skip link appears first.</p></main>"
+          "/index.html": "<style>\n  body { font-family: system-ui; margin: 0; }\n  .skip { position: absolute; left: -9999px; }\n  .skip:focus { left: 8px; top: 8px; background: #7c3aed; color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 10; }\n  nav a { display: inline-block; padding: 8px 12px; }\n  main { padding: 24px; }\n</style>\n<a href=\"#main\" class=\"skip\">Skip to content</a>\n<nav><a>One</a><a>Two</a><a>Three</a></nav>\n<main id=\"main\" tabindex=\"-1\"><h1>Main content</h1><p>Press Tab from address bar - the skip link appears first.</p></main>"
         }
       },
       "realWorldUsage": "Every site with significant nav. Government sites, large e-commerce, anywhere keyboard accessibility is audited.",
       "commonMistakes": [
         "Skip link present but `#main` doesn't exist or isn't focusable.",
-        "Hidden with `display: none` — not in tab order, doesn't work.",
-        "Skip link visible at all times — distracts unless styled tastefully."
+        "Hidden with `display: none` - not in tab order, doesn't work.",
+        "Skip link visible at all times - distracts unless styled tastefully."
       ],
       "followUps": [
         {
@@ -297,7 +297,7 @@
         },
         {
           "question": "Are multiple skip links useful?",
-          "answer": "Yes for sites with sidebars + main + comments — 'skip to comments', 'skip to navigation', etc. Don't overdo; 2-3 is usually plenty."
+          "answer": "Yes for sites with sidebars + main + comments - 'skip to comments', 'skip to navigation', etc. Don't overdo; 2-3 is usually plenty."
         },
         {
           "question": "What if I have multiple navs?",
@@ -313,12 +313,12 @@
       "frequency": 2,
       "timeToComplete": 4,
       "tags": ["motion"],
-      "answer": "Some users have vestibular disorders or motion sensitivity. The OS lets them request reduced motion; check via `@media (prefers-reduced-motion: reduce)` in CSS or `window.matchMedia` in JS. Don't disable all animation — keep functional ones (loading spinners) but remove decorative parallax, big slides, autoplay video.",
+      "answer": "Some users have vestibular disorders or motion sensitivity. The OS lets them request reduced motion; check via `@media (prefers-reduced-motion: reduce)` in CSS or `window.matchMedia` in JS. Don't disable all animation - keep functional ones (loading spinners) but remove decorative parallax, big slides, autoplay video.",
       "codeSnippet": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}\n\n// JS\nconst reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
       "realWorldUsage": "Hero sections with autoplay backgrounds, page transitions, scroll-triggered animations, anywhere big motion is decorative.",
       "commonMistakes": [
-        "Disabling all animation — loses functional feedback.",
-        "Forgetting smooth scroll — many users prefer instant.",
+        "Disabling all animation - loses functional feedback.",
+        "Forgetting smooth scroll - many users prefer instant.",
         "Decorative video autoplay with no way to pause."
       ],
       "followUps": [
@@ -344,18 +344,18 @@
       "frequency": 3,
       "timeToComplete": 5,
       "tags": ["standards"],
-      "answer": "WCAG (Web Content Accessibility Guidelines) has three levels. A: basics (no flashing, alt text). AA: industry standard (contrast, keyboard, captions) — most laws (US ADA, EU EN 301 549) require this. AAA: highest, often impractical for full sites. WCAG 2.1 added mobile/touch criteria. WCAG 2.2 (2023) added focus appearance and target size. WCAG 3 is in draft.",
+      "answer": "WCAG (Web Content Accessibility Guidelines) has three levels. A: basics (no flashing, alt text). AA: industry standard (contrast, keyboard, captions) - most laws (US ADA, EU EN 301 549) require this. AAA: highest, often impractical for full sites. WCAG 2.1 added mobile/touch criteria. WCAG 2.2 (2023) added focus appearance and target size. WCAG 3 is in draft.",
       "codeSnippet": "// Key AA criteria checklist:\n// - 4.5:1 text contrast (3:1 large text)\n// - All functionality keyboard-accessible\n// - Form fields labeled\n// - Errors clearly identified and described\n// - Resize text 200% without loss of content\n// - No keyboard traps\n// - Focus visible\n// - Captions for video\n// - No content flashes more than 3x/sec",
       "realWorldUsage": "Compliance, procurement (governments mandate AA), VPATs for enterprise sales, audits.",
       "commonMistakes": [
-        "Confusing 'compliance' with 'usable' — meeting WCAG isn't the full story.",
-        "Targeting only AAA — friction without benefit.",
+        "Confusing 'compliance' with 'usable' - meeting WCAG isn't the full story.",
+        "Targeting only AAA - friction without benefit.",
         "Ignoring AAA for situations where it's free (e.g., 7:1 contrast on body text)."
       ],
       "followUps": [
         {
           "question": "What is a VPAT?",
-          "answer": "Voluntary Product Accessibility Template — a document mapping your product against WCAG criteria. Required for selling to US government, increasingly enterprise. Provided as 'we conform/partially conform/don't conform' per criterion."
+          "answer": "Voluntary Product Accessibility Template - a document mapping your product against WCAG criteria. Required for selling to US government, increasingly enterprise. Provided as 'we conform/partially conform/don't conform' per criterion."
         },
         {
           "question": "WCAG 2.2 new criteria?",
@@ -363,7 +363,7 @@
         },
         {
           "question": "Is JS allowed under WCAG?",
-          "answer": "Yes — WCAG is functional, not technological. JS-heavy SPAs can be fully accessible if you handle focus, ARIA, and progressive enhancement correctly."
+          "answer": "Yes - WCAG is functional, not technological. JS-heavy SPAs can be fully accessible if you handle focus, ARIA, and progressive enhancement correctly."
         }
       ]
     },
@@ -375,13 +375,13 @@
       "frequency": 3,
       "timeToComplete": 6,
       "tags": ["aria"],
-      "answer": "Updates to the page that happen without focus moving (toasts, search-as-you-type results, chat messages) need to be announced. `aria-live=\"polite\"` waits for the user to pause; `assertive` interrupts. Use `role=\"status\"` (polite) or `role=\"alert\"` (assertive) for shortcuts. The live region must exist on initial page load — adding it dynamically doesn't reliably trigger announcements.",
+      "answer": "Updates to the page that happen without focus moving (toasts, search-as-you-type results, chat messages) need to be announced. `aria-live=\"polite\"` waits for the user to pause; `assertive` interrupts. Use `role=\"status\"` (polite) or `role=\"alert\"` (assertive) for shortcuts. The live region must exist on initial page load - adding it dynamically doesn't reliably trigger announcements.",
       "codeSnippet": "<!-- For status messages -->\n<div role=\"status\" aria-live=\"polite\">\n  {savedAt && `Saved at ${savedAt}`}\n</div>\n\n<!-- For errors -->\n<div role=\"alert\">\n  {error && error.message}\n</div>",
       "realWorldUsage": "Toast notifications, form validation, chat apps, search results.",
       "commonMistakes": [
-        "Using assertive for non-critical updates — interrupts the user constantly.",
-        "Live region added to the DOM after the change — many screen readers miss it.",
-        "Big chunks of content in live regions — announced word for word, annoying."
+        "Using assertive for non-critical updates - interrupts the user constantly.",
+        "Live region added to the DOM after the change - many screen readers miss it.",
+        "Big chunks of content in live regions - announced word for word, annoying."
       ],
       "followUps": [
         {

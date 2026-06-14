@@ -1,93 +1,306 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
 @layer base {
   :root {
-    --background: 40 20% 97%;
-    --foreground: 230 20% 14%;
+    color-scheme: light;
 
-    --surface: 0 0% 100%;
-    --surface-muted: 240 14% 96%;
+    /* Subtle: off-white / light-beige canvas, warm ink, wine only as accent */
+    --background: 40 30% 96%;      /* light beige */
+    --foreground: 30 10% 15%;      /* warm near-black ink */
 
-    --border: 230 12% 88%;
-    --border-soft: 230 12% 92%;
+    --surface: 42 36% 99%;         /* warm near-white */
+    --surface-muted: 40 24% 93%;
+    --surface-stone: 40 24% 93%;
 
-    --muted-foreground: 230 10% 42%;
-    --subtle-foreground: 230 8% 56%;
+    --border: 38 16% 85%;
+    --border-soft: 38 16% 90%;
 
-    --primary: 258 72% 56%;
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 258 65% 95%;
+    /* Frosted glass edge - the soft highlight that replaces hard borders */
+    --glass-edge: 0 0% 100% / 0.6;
+    --glass-edge-strong: 0 0% 100% / 0.8;
+    --glass-fill: 0.62;            /* surface alpha for glass panels */
 
-    --accent: 258 72% 56%;
-    --accent-soft: 258 65% 95%;
+    --muted-foreground: 35 8% 40%;
+    --subtle-foreground: 35 7% 52%;
 
-    --success: 152 55% 40%;
-    --warning: 38 80% 45%;
-    --danger:  0 70% 50%;
+    --primary: 30 10% 17%;         /* warm near-black */
+    --primary-foreground: 42 36% 99%;
+    --primary-soft: 40 24% 92%;
 
-    --radius: 14px;
+    --accent: 345 66% 43%;         /* wine / maroon - the hint */
+    --accent-soft: 345 55% 92%;
 
-    --shadow-sm: 0 1px 2px hsl(230 20% 14% / 0.04);
-    --shadow-md: 0 4px 12px -2px hsl(230 20% 14% / 0.06), 0 2px 4px -1px hsl(230 20% 14% / 0.04);
-    --shadow-lg: 0 12px 28px -8px hsl(230 20% 14% / 0.10), 0 4px 8px -2px hsl(230 20% 14% / 0.05);
+    --success: 158 60% 32%;
+    --warning: 32 80% 38%;
+    --danger: 352 74% 45%;
+
+    --radius: 16px;
+
+    --shadow-sm: 0 1px 3px hsl(30 25% 18% / 0.06), 0 1px 2px hsl(30 25% 18% / 0.04);
+    --shadow-md: 0 6px 22px -4px hsl(30 25% 18% / 0.10), 0 2px 8px -2px hsl(30 25% 18% / 0.06);
+    --shadow-lg: 0 24px 50px -12px hsl(30 25% 18% / 0.16), 0 8px 18px -6px hsl(30 25% 18% / 0.08);
+    --shadow-glass: 0 8px 32px -6px hsl(30 25% 18% / 0.10), inset 0 1px 0 hsl(0 0% 100% / 0.65);
+
+    /* Beige base, with just a faint wine blush in one corner */
+    --gradient-bg:
+      radial-gradient(ellipse 70% 50% at 88% -6%, hsl(345 55% 80% / 0.35) 0%, transparent 56%),
+      linear-gradient(160deg, hsl(42 34% 97%) 0%, hsl(38 26% 93%) 100%);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Subtle: near-black slate canvas, cool ink, wine only as accent */
+    --background: 225 12% 7%;      /* slate-black */
+    --foreground: 220 14% 94%;
+
+    --surface: 224 12% 12%;        /* slate, used translucent */
+    --surface-muted: 224 10% 16%;
+    --surface-stone: 224 10% 16%;
+
+    --border: 222 10% 24%;
+    --border-soft: 222 10% 18%;
+
+    --glass-edge: 0 0% 100% / 0.1;
+    --glass-edge-strong: 0 0% 100% / 0.18;
+    --glass-fill: 0.5;
+
+    --muted-foreground: 220 11% 66%;
+    --subtle-foreground: 220 9% 52%;
+
+    --primary: 0 0% 97%;           /* near-white */
+    --primary-foreground: 225 14% 9%;
+    --primary-soft: 224 12% 20%;
+
+    --accent: 345 72% 62%;         /* rose-wine - the hint */
+    --accent-soft: 345 40% 22%;
+
+    --success: 158 55% 54%;
+    --warning: 40 80% 62%;
+    --danger: 352 80% 66%;
+
+    --shadow-sm: 0 1px 3px hsl(225 40% 2% / 0.5);
+    --shadow-md: 0 6px 22px -4px hsl(225 40% 2% / 0.6);
+    --shadow-lg: 0 24px 50px -12px hsl(225 40% 2% / 0.72);
+    --shadow-glass: 0 8px 32px -6px hsl(225 50% 1% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+
+    /* Slate-black base, with just a faint wine glow in one corner */
+    --gradient-bg:
+      radial-gradient(ellipse 60% 45% at 85% -8%, hsl(345 55% 22% / 0.45) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 50% at 6% 112%, hsl(225 22% 14% / 0.7) 0%, transparent 52%),
+      linear-gradient(160deg, hsl(225 13% 8%) 0%, hsl(228 16% 5%) 100%);
   }
 }
 
 @layer base {
-  * {
-    border-color: hsl(var(--border));
-  }
-  html, body, #root { height: 100%; }
+  /* Bare `border` utilities default to the soft frosted edge, not a hard
+     hairline - keeps the glass aesthetic. Explicit border-[…] still wins. */
+  * { border-color: hsl(var(--glass-edge)); }
+  html, body, #root { min-height: 100%; }
 
   body {
-    background-color: hsl(var(--background));
+    background: var(--gradient-bg);
+    background-attachment: fixed;
+    background-size: cover;
     color: hsl(var(--foreground));
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: 'cv11', 'ss01';
     line-height: 1.55;
-    background-image:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-      radial-gradient(ellipse at top, hsl(258 60% 96%) 0%, transparent 55%),
-      radial-gradient(ellipse at bottom right, hsl(258 50% 97%) 0%, transparent 50%);
-    background-attachment: fixed;
-    background-size: 160px 160px, 100% 100%, 100% 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
     color: hsl(var(--foreground));
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.875em;
   }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input[type='range']:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @layer components {
+  /* ── Base surfaces: frosted glass (no hard borders) ────── */
   .surface {
-    background: hsl(var(--surface));
-    border: 1px solid hsl(var(--border));
+    background: hsl(var(--surface) / var(--glass-fill));
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid hsl(var(--glass-edge));
     border-radius: var(--radius);
+    box-shadow: var(--shadow-glass);
   }
   .surface-soft {
-    background: hsl(var(--surface-muted));
-    border: 1px solid hsl(var(--border-soft));
+    background: hsl(var(--surface-muted) / 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid hsl(var(--glass-edge));
     border-radius: var(--radius);
   }
+
+  /* ── Cohere "Soft Stone" flat card ─────────────────────── */
+  .cohere-card {
+    background: hsl(var(--surface-stone) / 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 24px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .cohere-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── Glass card: the primary glassmorphic surface ──────── */
+  .glass-card {
+    background: hsl(var(--surface) / var(--glass-fill));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid hsl(var(--glass-edge));
+    border-top-color: hsl(var(--glass-edge-strong));
+    box-shadow: var(--shadow-glass);
+    border-radius: var(--radius);
+    transition: all 0.25s ease;
+  }
+  .glass-card:hover {
+    background: hsl(var(--surface) / 0.82);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-top-color: hsl(var(--glass-edge-strong));
+  }
+
+  /* ── Near-black Cohere product card ──────────────────── */
+  .dark-card {
+    background: #17171c;
+    border-radius: 20px;
+    color: #ffffff;
+  }
+
+  /* ── Focus ring ─────────────────────────────────────── */
   .focus-ring {
     outline: 2px solid transparent;
     outline-offset: 2px;
   }
   .focus-ring:focus-visible {
-    outline-color: hsl(var(--primary) / 0.6);
+    outline-color: hsl(var(--accent) / 0.5);
+  }
+
+  /* ── KBD ─────────────────────────────────────────────── */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border: 1px solid hsl(var(--border));
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--muted-foreground));
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* ── Button Variants ─────────────────────────────────── */
+  .button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
+    padding: 12px 28px;
+    background: #17171c;
+    color: #ffffff;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.2);
+  }
+  .button-primary:hover {
+    background: #2c2c38;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px hsl(0 0% 0% / 0.2);
+  }
+  .dark .button-primary {
+    background: #ffffff;
+    color: #17171c;
+  }
+  .dark .button-primary:hover {
+    background: #eeece7;
+  }
+
+  .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 8px 0;
+    color: hsl(var(--foreground));
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: hsl(var(--border));
+    transition: text-decoration-color 0.15s ease;
+  }
+  .button-secondary:hover {
+    text-decoration-color: hsl(var(--foreground));
+  }
+
+  .button-pill-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: transparent;
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 6px 16px;
+    color: hsl(var(--foreground));
+    transition: all 0.15s ease;
+  }
+  .button-pill-outline:hover {
+    background: hsl(var(--surface-muted));
+  }
+
+  /* Coral taxonomy chip */
+  .chip-coral {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 4px 14px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: hsl(var(--accent));
+    color: #ffffff;
+  }
+  .chip-outline {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--accent));
+    padding: 4px 14px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: hsl(var(--accent));
   }
 }
 
@@ -108,10 +321,56 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-.dark-code-snippet ::selection,
-.dark-code-snippet::selection {
-  background-color: hsl(258 55% 45%);
-  color: hsl(40 30% 96%);
+/* Playground panels */
+.playground-panel {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 460px;
+}
+
+/* On narrow screens, stack the editor and output vertically (output BELOW the
+   code) instead of side by side, where the code would be unreadably narrow.
+   flex:none + explicit heights stop the column flex from collapsing panels
+   whose content is absolutely positioned (the terminal/preview). */
+@media (max-width: 900px) {
+  .playground-embed .sp-layout {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+  }
+  .playground-embed .sp-layout > * {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+  .playground-embed .playground-editor {
+    height: 320px !important;
+  }
+  .playground-embed .playground-output {
+    height: 300px !important;
+    border-left: none !important;
+    border-top: 1px solid hsl(230 25% 18%) !important;
+  }
+  .playground-embed .playground-output .sp-preview,
+  .playground-embed .playground-output .terminal-console {
+    height: 300px !important;
+  }
+}
+
+.terminal-console-body,
+.terminal-console-body *,
+.terminal-console-body *::before,
+.terminal-console-body *::after {
+  border-top-width: 0 !important;
+  border-bottom-width: 0 !important;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+.terminal-console-body [class*="sp-stack"],
+.terminal-console-body [class*="sp-console"] {
+  background: transparent !important;
 }
 
 @keyframes accordion-down {
@@ -124,3 +383,36 @@
 }
 .animate-accordion-down { animation: accordion-down 200ms ease-out; }
 .animate-accordion-up { animation: accordion-up 180ms ease-in; }
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes palette-in {
+  from { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.animate-overlay-in { animation: overlay-in 180ms ease-out; }
+.animate-drawer-in { animation: drawer-in 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-palette-in { animation: palette-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Hero gradient overlay for sections */
+.hero-glow {
+  position: relative;
+}
+.hero-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-hero);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-glow > * {
+  position: relative;
+  z-index: 1;
+}

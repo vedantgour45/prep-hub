@@ -45,12 +45,12 @@ function buildTimeline(): Frame[] {
 
     { active: 'js', cause: 'el.style.background = "red"', ran: ['js'], caption: 'New scenario: change background color.' },
     { active: 'style', cause: 'el.style.background = "red"', ran: ['js', 'style'], caption: 'Style recomputes.' },
-    { active: 'paint', cause: 'el.style.background = "red"', ran: ['js', 'style', 'paint'], caption: 'Paint runs but layout is SKIPPED — background doesn\'t change sizes.' },
+    { active: 'paint', cause: 'el.style.background = "red"', ran: ['js', 'style', 'paint'], caption: 'Paint runs but layout is SKIPPED - background doesn\'t change sizes.' },
     { active: 'composite', cause: 'el.style.background = "red"', ran: skipLayout, caption: 'Composite. Cheaper than layout-triggering changes.' },
 
     { active: 'js', cause: 'el.style.transform = "translateX(100px)"', ran: ['js'], caption: 'Now use transform.' },
     { active: 'style', cause: 'el.style.transform = "translateX(100px)"', ran: ['js', 'style'], caption: 'Style recomputes.' },
-    { active: 'composite', cause: 'el.style.transform = "translateX(100px)"', ran: skipLayoutPaint, caption: 'Layout AND paint are skipped. Transform only goes to the compositor — runs on the GPU thread.' },
+    { active: 'composite', cause: 'el.style.transform = "translateX(100px)"', ran: skipLayoutPaint, caption: 'Layout AND paint are skipped. Transform only goes to the compositor - runs on the GPU thread.' },
   ];
 }
 
@@ -65,7 +65,7 @@ export function RenderingPipelineVisualizer() {
   return (
     <VisualizerShell
       title="Browser rendering pipeline"
-      subtitle="Each visual change runs through a pipeline. Some properties skip stages — pick wisely when animating."
+      subtitle="Each visual change runs through a pipeline. Some properties skip stages - pick wisely when animating."
       actions={
         <StepControls
           step={step}
@@ -95,7 +95,7 @@ export function RenderingPipelineVisualizer() {
                     className={cn(
                       'flex-1 p-3 rounded-md border transition-colors min-h-[120px]',
                       isActive && 'border-[hsl(var(--primary))] bg-[hsl(var(--primary-soft))]',
-                      !isActive && hasRun && 'border-emerald-200 bg-emerald-50',
+                      !isActive && hasRun && 'border-[hsl(var(--success)/0.35)] bg-[hsl(var(--success)/0.1)]',
                       !isActive && !hasRun && !skipped && 'border-[hsl(var(--border-soft))] bg-[hsl(var(--surface))]',
                       skipped && 'border-[hsl(var(--border-soft))] bg-[hsl(var(--surface))] opacity-40',
                     )}
@@ -110,7 +110,7 @@ export function RenderingPipelineVisualizer() {
                       </p>
                     )}
                     {hasRun && !isActive && (
-                      <p className="mt-2 text-[10px] uppercase tracking-wider text-emerald-700">
+                      <p className="mt-2 text-[10px] uppercase tracking-wider text-[hsl(var(--success))]">
                         ✓ ran
                       </p>
                     )}
@@ -125,15 +125,15 @@ export function RenderingPipelineVisualizer() {
           <Panel title="Animation cost ranking">
             <ul className="p-4 text-[13px] space-y-1.5">
               <li>
-                <span className="font-medium text-rose-700">layout</span> — width, top,
+                <span className="font-medium text-[hsl(var(--danger))]">layout</span> - width, top,
                 margin, font-size
               </li>
               <li>
-                <span className="font-medium text-amber-700">paint</span> — color,
+                <span className="font-medium text-[hsl(var(--warning))]">paint</span> - color,
                 background, box-shadow
               </li>
               <li>
-                <span className="font-medium text-emerald-700">composite</span> —
+                <span className="font-medium text-[hsl(var(--success))]">composite</span> -
                 transform, opacity
               </li>
             </ul>

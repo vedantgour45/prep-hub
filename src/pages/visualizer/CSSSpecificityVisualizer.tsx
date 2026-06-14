@@ -18,7 +18,7 @@ function score(selector: string, inline: boolean): [number, number, number, numb
     (selector.match(/\[/g) || []).length +
     (selector.match(/:[a-z-]+(?!:)/g) || []).length;
   const elements =
-    (selector.match(/\b[a-z]+(?![\w-]*[#.\[:])/g) || []).filter(
+    (selector.match(/\b[a-z]+(?![\w-]*[#.[:])/g) || []).filter(
       (m) => !['and', 'or', 'not', 'is', 'where'].includes(m),
     ).length +
     (selector.match(/::[a-z-]+/g) || []).length;
@@ -122,12 +122,12 @@ export function CSSSpecificityVisualizer() {
                 <li><strong>classes / attrs / pseudo-class</strong> · .x, [x], :hover</li>
                 <li><strong>elements / pseudo-element</strong> · div, ::before</li>
               </ul>
-              <p className="mt-3">!important and the cascade layer ordering beat all of this — but use sparingly.</p>
+              <p className="mt-3">!important and the cascade layer ordering beat all of this - but use sparingly.</p>
             </div>
           </Panel>
           <Caption
             step={rules.length}
-            text={`Winner: ${winner.inline ? 'inline style' : winner.selector}. Score ${winner.score.join(',')} — ${winner.color}.`}
+            text={`Winner: ${winner.inline ? 'inline style' : winner.selector}. Score ${winner.score.join(',')} - ${winner.color}.`}
           />
           <InterviewAnswer text={VISUALIZER_ANSWERS['css-specificity']} />
         </div>

@@ -2,7 +2,7 @@
   "id": "tooling",
   "title": "Tooling",
   "icon": "wrench",
-  "description": "Vite, Webpack, esbuild, Turbopack — bundlers, transpilers, the build pipeline.",
+  "description": "Vite, Webpack, esbuild, Turbopack - bundlers, transpilers, the build pipeline.",
   "color": "from-gray-500 to-gray-700",
   "accent": "gray",
   "defaultPlayground": "javascript",
@@ -14,19 +14,21 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 7,
-      "tags": ["bundlers"],
-      "answer": "Webpack: mature, configurable, slower. Vite: ESM-native dev (no bundling in dev — browser imports modules directly), Rollup for prod builds, much faster startup. Turbopack: Next.js's Rust-based bundler, replacing Webpack in Next; still maturing. esbuild and SWC are the underlying transformers most modern tools use. For new projects, Vite (or framework-bundled equivalent).",
-      "codeSnippet": "// vite.config.ts — minimal\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  build: { sourcemap: true },\n});",
+      "tags": [
+        "bundlers"
+      ],
+      "answer": "Webpack: mature, configurable, slower. Vite: ESM-native dev (no bundling in dev - browser imports modules directly), Rollup for prod builds, much faster startup. Turbopack: Next.js's Rust-based bundler, replacing Webpack in Next; still maturing. esbuild and SWC are the underlying transformers most modern tools use. For new projects, Vite (or framework-bundled equivalent).",
+      "codeSnippet": "// vite.config.ts - minimal\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  build: { sourcemap: true },\n});",
       "realWorldUsage": "Vite: most new React/Vue/Svelte projects. Webpack: existing projects, Create React App, Next 13-. Turbopack: Next.js 15+ default for dev.",
       "commonMistakes": [
         "Migrating Webpack → Vite without auditing custom loaders.",
         "Vite dev fast, prod slow because Rollup config bloat.",
-        "Ignoring the bundler upgrade path — older tools fall behind on new features."
+        "Ignoring the bundler upgrade path - older tools fall behind on new features."
       ],
       "followUps": [
         {
           "question": "Why is Vite's dev so fast?",
-          "answer": "No bundling. Browser native ESM imports each module. Vite transforms each on demand (with esbuild — fast). Updates are O(changed-files), not O(total)."
+          "answer": "No bundling. Browser native ESM imports each module. Vite transforms each on demand (with esbuild - fast). Updates are O(changed-files), not O(total)."
         },
         {
           "question": "What is esbuild?",
@@ -45,19 +47,21 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 6,
-      "tags": ["bundling"],
+      "tags": [
+        "bundling"
+      ],
       "answer": "Bundlers eliminate unused exports by statically analyzing imports. Requires ESM (CJS can't be tree-shaken reliably) and `sideEffects: false` in package.json (or specific files listed). Side effects (top-level code, polyfills) prevent removal. Import named (`import { x } from 'lib'`) not wildcard.",
       "codeSnippet": "// package.json\n{\n  \"sideEffects\": false\n}\n// OR specify which files DO have side effects\n{\n  \"sideEffects\": [\"./src/polyfills.js\", \"*.css\"]\n}",
-      "realWorldUsage": "Every library, every bundle. The diff between a 50KB and 500KB bundle is often tree shaking + the right imports.",
+      "realWorldUsage": "The Lodash team created lodash-es specifically for tree shaking - it reduced bundle sizes in Shopify storefronts by 40KB. date-fns v3 is fully tree-shakable ESM and is the recommended replacement for moment.js in the Next.js ecosystem. Sentry's modular SDK ships tree-shakable packages so teams only pay for the features they use.",
       "commonMistakes": [
-        "`import * as utils from './utils'` — bundler keeps everything.",
+        "`import * as utils from './utils'` - bundler keeps everything.",
         "CSS imports that get tree-shaken because `sideEffects: false` lied.",
         "Importing from `lodash` (CJS) instead of `lodash-es` (ESM)."
       ],
       "followUps": [
         {
           "question": "Why does CJS prevent tree shaking?",
-          "answer": "CJS `require()` is dynamic — bundlers can't statically prove what's used. ESM imports are static — analyzable at parse time. New libraries should ship ESM (or dual)."
+          "answer": "CJS `require()` is dynamic - bundlers can't statically prove what's used. ESM imports are static - analyzable at parse time. New libraries should ship ESM (or dual)."
         },
         {
           "question": "What is dead code elimination?",
@@ -76,23 +80,25 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["transpilation"],
-      "answer": "Babel: JS-written, plugin-rich, slow. SWC: Rust-written, fast, mostly Babel-compatible. esbuild: Go-written, fastest, less plugin ecosystem. Modern frameworks lean SWC or esbuild for build speed. Babel still has the broadest plugin support — needed if you have unusual syntax transforms.",
+      "tags": [
+        "transpilation"
+      ],
+      "answer": "Babel: JS-written, plugin-rich, slow. SWC: Rust-written, fast, mostly Babel-compatible. esbuild: Go-written, fastest, less plugin ecosystem. Modern frameworks lean SWC or esbuild for build speed. Babel still has the broadest plugin support - needed if you have unusual syntax transforms.",
       "codeSnippet": "// SWC config\n{\n  \"jsc\": {\n    \"parser\": { \"syntax\": \"typescript\", \"tsx\": true },\n    \"transform\": { \"react\": { \"runtime\": \"automatic\" } },\n    \"target\": \"es2022\"\n  }\n}",
-      "realWorldUsage": "Build tooling under the hood. Most users don't touch directly; framework picks.",
+      "realWorldUsage": "Next.js switched from Babel to SWC (Rust-based) in version 12, reducing build times by 3-5x. Remix uses SWC for production builds. Vercel's TypeScript compilation in CI uses SWC to finish in seconds instead of minutes for large codebases. The React team uses Babel for their JSX transform in the React compiler project.",
       "commonMistakes": [
         "Adding Babel plugins that have no SWC equivalent during migration.",
-        "Forgetting target — shipping ES2015 to modern browsers wastes bytes.",
+        "Forgetting target - shipping ES2015 to modern browsers wastes bytes.",
         "Polyfilling everything when modern browsers have it."
       ],
       "followUps": [
         {
           "question": "What is browserslist?",
-          "answer": "Config file/section listing target browsers. Tools read it to decide what to transpile/polyfill. Set realistically (e.g., `>0.5%, not dead`) — over-targeting bloats."
+          "answer": "Config file/section listing target browsers. Tools read it to decide what to transpile/polyfill. Set realistically (e.g., `>0.5%, not dead`) - over-targeting bloats."
         },
         {
           "question": "Why is Rust/Go faster?",
-          "answer": "Compiled binaries, no JS startup overhead, easier parallelism. JS-based Babel is single-threaded, traverses AST in JS — orders of magnitude slower on large codebases."
+          "answer": "Compiled binaries, no JS startup overhead, easier parallelism. JS-based Babel is single-threaded, traverses AST in JS - orders of magnitude slower on large codebases."
         },
         {
           "question": "TypeScript transpilation?",
@@ -107,19 +113,21 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["lint"],
+      "tags": [
+        "lint"
+      ],
       "answer": "ESLint: rule-based linter, plugin ecosystem, slow. Prettier: opinionated formatter, no debates. Biome: Rust-based linter+formatter, fast, fewer rules than ESLint but growing. Many teams: ESLint (for rules) + Prettier (for format). Newer teams: Biome alone, drops to ESLint only if needed for specific rules.",
-      "codeSnippet": "// .eslintrc — flat config (ESLint 9)\nexport default [\n  js.configs.recommended,\n  reactPlugin.configs.recommended,\n  { rules: { 'no-unused-vars': 'error' } },\n];",
+      "codeSnippet": "// .eslintrc - flat config (ESLint 9)\nexport default [\n  js.configs.recommended,\n  reactPlugin.configs.recommended,\n  { rules: { 'no-unused-vars': 'error' } },\n];",
       "realWorldUsage": "Every codebase has a linter and formatter. Modern stack: Biome OR ESLint + Prettier + lint-staged + husky in pre-commit.",
       "commonMistakes": [
-        "Lint config drift between team members — use a workspace-level config.",
-        "ESLint rules that overlap Prettier — fight each other.",
-        "Linter disabled in CI — drift goes uncaught."
+        "Lint config drift between team members - use a workspace-level config.",
+        "ESLint rules that overlap Prettier - fight each other.",
+        "Linter disabled in CI - drift goes uncaught."
       ],
       "followUps": [
         {
           "question": "What is flat config?",
-          "answer": "ESLint 9's new config format — single array of config objects, ESM, simpler resolution. Replaces .eslintrc (legacy)."
+          "answer": "ESLint 9's new config format - single array of config objects, ESM, simpler resolution. Replaces .eslintrc (legacy)."
         },
         {
           "question": "Why Biome?",
@@ -138,14 +146,16 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["debugging"],
-      "answer": "Bundlers transform code (minify, transpile). Source maps map back to original source so DevTools/error reports show real file:line. Generate in prod but keep maps private (hidden via `hidden-source-map` mode, or upload to Sentry only). Don't ship maps in your public bundle — leaks source.",
+      "tags": [
+        "debugging"
+      ],
+      "answer": "Bundlers transform code (minify, transpile). Source maps map back to original source so DevTools/error reports show real file:line. Generate in prod but keep maps private (hidden via `hidden-source-map` mode, or upload to Sentry only). Don't ship maps in your public bundle - leaks source.",
       "codeSnippet": "// vite.config\nbuild: {\n  sourcemap: 'hidden', // generate but don't link\n}\n// Upload to Sentry/Datadog separately; they map errors to source",
       "realWorldUsage": "Production debugging, error monitoring, performance profiling.",
       "commonMistakes": [
-        "Shipping `.map` files publicly with link — anyone can read your source.",
-        "No source maps in prod — error stacks are useless gibberish.",
-        "Stale source maps after deploy — wrong line numbers."
+        "Shipping `.map` files publicly with link - anyone can read your source.",
+        "No source maps in prod - error stacks are useless gibberish.",
+        "Stale source maps after deploy - wrong line numbers."
       ],
       "followUps": [
         {
@@ -154,7 +164,7 @@
         },
         {
           "question": "Inline vs external?",
-          "answer": "Inline: base64-encoded in the bundle — easy in dev, balloons size. External: separate .map file. Use external in prod."
+          "answer": "Inline: base64-encoded in the bundle - easy in dev, balloons size. External: separate .map file. Use external in prod."
         },
         {
           "question": "Source map types?",
@@ -169,14 +179,16 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["packages"],
+      "tags": [
+        "packages"
+      ],
       "answer": "npm: ubiquitous, slower. pnpm: content-addressable store (hard links), strict resolution, faster, monorepo-friendly. Yarn: classic (v1, similar to npm) or Berry (v2+, PnP without node_modules). Bun: newcomer, blazing fast, also a runtime + bundler. Most modern teams: pnpm for monorepos, npm for simple projects, bun growing.",
-      "codeSnippet": "// pnpm-workspace.yaml — for monorepos\npackages:\n  - 'apps/*'\n  - 'packages/*'\n\n// .npmrc — common settings\nstrict-peer-dependencies=true\nshamefully-hoist=false",
+      "codeSnippet": "// pnpm-workspace.yaml - for monorepos\npackages:\n  - 'apps/*'\n  - 'packages/*'\n\n// .npmrc - common settings\nstrict-peer-dependencies=true\nshamefully-hoist=false",
       "realWorldUsage": "Every Node project. Choice affects install speed, disk usage, monorepo experience.",
       "commonMistakes": [
-        "Mixing lockfile types (package-lock + pnpm-lock) — confusion.",
-        "shamefully-hoist=true in pnpm — defeats its strictness.",
-        "No frozen install in CI — version drift."
+        "Mixing lockfile types (package-lock + pnpm-lock) - confusion.",
+        "shamefully-hoist=true in pnpm - defeats its strictness.",
+        "No frozen install in CI - version drift."
       ],
       "followUps": [
         {
@@ -185,11 +197,11 @@
         },
         {
           "question": "What is PnP?",
-          "answer": "Yarn Berry's 'Plug'n'Play' — no node_modules folder; Yarn resolves at runtime. Faster install, smaller disk. Compatibility quirks; some tools assume node_modules exists."
+          "answer": "Yarn Berry's 'Plug'n'Play' - no node_modules folder; Yarn resolves at runtime. Faster install, smaller disk. Compatibility quirks; some tools assume node_modules exists."
         },
         {
           "question": "When use Bun?",
-          "answer": "Bun's package manager is faster than alternatives. For runtime, Bun is still maturing (some Node APIs missing). Watch the space — likely candidate to replace Node + npm long-term."
+          "answer": "Bun's package manager is faster than alternatives. For runtime, Bun is still maturing (some Node APIs missing). Watch the space - likely candidate to replace Node + npm long-term."
         }
       ]
     },
@@ -200,13 +212,15 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["workflow"],
-      "answer": "Husky: install Git hooks via npm. lint-staged: run linters/formatters only on staged files. Combined: `git commit` triggers Prettier + ESLint on changed files — fast, catches issues before push. Beware long-running hooks (slow). Keep CI as the authoritative check; pre-commit is a shortcut.",
+      "tags": [
+        "workflow"
+      ],
+      "answer": "Husky: install Git hooks via npm. lint-staged: run linters/formatters only on staged files. Combined: `git commit` triggers Prettier + ESLint on changed files - fast, catches issues before push. Beware long-running hooks (slow). Keep CI as the authoritative check; pre-commit is a shortcut.",
       "codeSnippet": "// .husky/pre-commit\n#!/bin/sh\nnpx lint-staged\n\n// package.json\n\"lint-staged\": {\n  \"*.{ts,tsx,js,jsx}\": [\"eslint --fix\", \"prettier --write\"],\n  \"*.{json,md,css}\": \"prettier --write\"\n}",
       "realWorldUsage": "Most polished teams. Saves CI cycles by catching simple issues locally.",
       "commonMistakes": [
-        "Slow pre-commit — devs use `--no-verify` to bypass.",
-        "Hooks that fix files but don't auto-add — commit ships unformatted.",
+        "Slow pre-commit - devs use `--no-verify` to bypass.",
+        "Hooks that fix files but don't auto-add - commit ships unformatted.",
         "Forgetting that hooks aren't enforced server-side."
       ],
       "followUps": [
@@ -231,14 +245,16 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["monorepo"],
+      "tags": [
+        "monorepo"
+      ],
       "answer": "Turborepo: task pipeline + caching. Define what each task depends on; Turbo runs in parallel and caches outputs. Nx: similar but richer (project graph, generators, plugins, code analysis). Both let `pnpm test` in a 50-package repo run only what changed. Remote caching shares cache across CI + dev machines.",
       "codeSnippet": "// turbo.json\n{\n  \"tasks\": {\n    \"build\": { \"dependsOn\": [\"^build\"], \"outputs\": [\"dist/**\", \".next/**\"] },\n    \"test\": { \"dependsOn\": [\"build\"], \"outputs\": [] },\n    \"lint\": { \"outputs\": [] }\n  }\n}",
-      "realWorldUsage": "Vercel, Disney, Razorpay — large monorepos. Solo dev: probably overkill until you have 5+ packages.",
+      "realWorldUsage": "Vercel, Disney, Razorpay - large monorepos. Solo dev: probably overkill until you have 5+ packages.",
       "commonMistakes": [
-        "No remote cache — local caching only, CI re-runs everything.",
-        "outputs misspecified — cache doesn't hit, false negatives.",
-        "Adding Turbo without team buy-in — power tools need shared mental models."
+        "No remote cache - local caching only, CI re-runs everything.",
+        "outputs misspecified - cache doesn't hit, false negatives.",
+        "Adding Turbo without team buy-in - power tools need shared mental models."
       ],
       "followUps": [
         {

@@ -33,7 +33,7 @@ const VARIANTS: Record<Variant, { label: string; build: () => Frame[] }> = {
 }, []);   // empty deps`,
         state: 0,
         capturedInEffect: 0,
-        printedValue: '—',
+        printedValue: '-',
         caption: 'Effect runs ONCE on mount. The closure captures count = 0.',
       },
       {
@@ -45,7 +45,7 @@ const VARIANTS: Record<Variant, { label: string; build: () => Frame[] }> = {
 }, []);   // empty deps`,
         state: 1,
         capturedInEffect: 0,
-        printedValue: '—',
+        printedValue: '-',
         caption: 'User clicks. setCount(c => c + 1) → state becomes 1.',
       },
       {
@@ -86,7 +86,7 @@ const VARIANTS: Record<Variant, { label: string; build: () => Frame[] }> = {
 }, [count]);  // ← deps include count`,
         state: 0,
         capturedInEffect: 0,
-        printedValue: '—',
+        printedValue: '-',
         caption: 'Effect runs on mount. Closure captures count = 0.',
       },
       {
@@ -98,7 +98,7 @@ const VARIANTS: Record<Variant, { label: string; build: () => Frame[] }> = {
 }, [count]);`,
         state: 1,
         capturedInEffect: 1,
-        printedValue: '—',
+        printedValue: '-',
         caption: 'Click → state = 1. Effect dep changed → cleanup + re-run effect. New closure captures 1.',
       },
       {
@@ -111,7 +111,7 @@ const VARIANTS: Record<Variant, { label: string; build: () => Frame[] }> = {
         state: 1,
         capturedInEffect: 1,
         printedValue: 1,
-        caption: 'New interval prints 1. Working — but the interval tears down + restarts every click.',
+        caption: 'New interval prints 1. Working - but the interval tears down + restarts every click.',
       },
     ],
   },
@@ -130,8 +130,8 @@ useEffect(() => {
 }, []);`,
         state: 0,
         capturedInEffect: 'ref',
-        printedValue: '—',
-        caption: 'Ref holds the latest count. Effect captures the ref, not the value — so the ref read at interval time is always fresh.',
+        printedValue: '-',
+        caption: 'Ref holds the latest count. Effect captures the ref, not the value - so the ref read at interval time is always fresh.',
       },
       {
         code: `const countRef = useRef(0);
@@ -146,7 +146,7 @@ useEffect(() => {
         state: 5,
         capturedInEffect: 'ref',
         printedValue: 5,
-        caption: 'Five clicks. ref.current is always synced. Interval prints 5. Stable — no tear-down each click.',
+        caption: 'Five clicks. ref.current is always synced. Interval prints 5. Stable - no tear-down each click.',
       },
     ],
   },
@@ -191,7 +191,7 @@ export function StaleClosureVisualizer() {
             className={cn(
               'h-8 px-3 rounded-md text-xs font-medium border transition-colors',
               variant === v
-                ? 'bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]'
+                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]'
                 : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
             )}
           >
@@ -222,7 +222,7 @@ export function StaleClosureVisualizer() {
                 label="Interval prints"
                 value={String(frame.printedValue)}
                 tone={
-                  variant === 'broken' && frame.printedValue !== '—' && frame.printedValue !== frame.state
+                  variant === 'broken' && frame.printedValue !== '-' && frame.printedValue !== frame.state
                     ? 'bad'
                     : 'good'
                 }
@@ -230,7 +230,7 @@ export function StaleClosureVisualizer() {
             </div>
           </Panel>
           <Caption step={step} text={frame.caption} />
-          <InterviewAnswer text="Effects, callbacks, and timers capture state by closure at the moment they were defined. If the effect has an empty deps array and you mutate state, the closure still sees the original value — that's a 'stale closure'. Fix: include the dependency so the effect re-runs with a fresh closure, use functional updaters (setX(prev => ...)), or store the latest value in a ref." />
+          <InterviewAnswer text="Effects, callbacks, and timers capture state by closure at the moment they were defined. If the effect has an empty deps array and you mutate state, the closure still sees the original value - that's a 'stale closure'. Fix: include the dependency so the effect re-runs with a fresh closure, use functional updaters (setX(prev => ...)), or store the latest value in a ref." />
         </div>
       </div>
     </VisualizerShell>
@@ -249,8 +249,8 @@ function Field({ label, value, tone }: { label: string; value: string; tone?: 'g
         animate={{ scale: 1 }}
         className={cn(
           'mt-1 font-mono text-lg font-medium',
-          tone === 'bad' && 'text-rose-700',
-          tone === 'good' && 'text-emerald-700',
+          tone === 'bad' && 'text-[hsl(var(--danger))]',
+          tone === 'good' && 'text-[hsl(var(--success))]',
         )}
       >
         {value}

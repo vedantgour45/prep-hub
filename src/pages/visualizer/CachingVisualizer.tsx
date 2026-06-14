@@ -149,17 +149,17 @@ export function CachingVisualizer() {
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
                       'flex items-center gap-3 p-3 rounded-md border',
-                      f.outcome === 'network' && 'bg-rose-50 border-rose-200',
-                      f.outcome === 'cache-fresh' && 'bg-emerald-50 border-emerald-200',
-                      f.outcome === 'cache-revalidate' && 'bg-amber-50 border-amber-200',
-                      f.outcome === 'cache-stale-bg' && 'bg-violet-50 border-violet-200',
+                      f.outcome === 'network' && 'bg-[hsl(var(--danger)/0.1)] border-[hsl(var(--danger)/0.35)]',
+                      f.outcome === 'cache-fresh' && 'bg-[hsl(var(--success)/0.1)] border-[hsl(var(--success)/0.35)]',
+                      f.outcome === 'cache-revalidate' && 'bg-[hsl(var(--warning)/0.1)] border-[hsl(var(--warning)/0.35)]',
+                      f.outcome === 'cache-stale-bg' && 'bg-[hsl(var(--primary)/0.1)] border-[hsl(var(--primary)/0.35)]',
                     )}
                   >
-                    <span className="w-6 h-6 rounded-md bg-white grid place-items-center text-[11px] font-mono">
+                    <span className="w-6 h-6 rounded-md bg-[hsl(var(--surface))] border border-[hsl(var(--border))] grid place-items-center text-[11px] font-mono">
                       #{f.request}
                     </span>
                     <span className="text-[13px] font-medium flex-1">
-                      {f.outcome === 'network' && 'Network — full fetch'}
+                      {f.outcome === 'network' && 'Network - full fetch'}
                       {f.outcome === 'cache-fresh' && 'Cache hit (no network)'}
                       {f.outcome === 'cache-revalidate' && 'Conditional GET → 304'}
                       {f.outcome === 'cache-stale-bg' && 'Cache hit + background refresh'}

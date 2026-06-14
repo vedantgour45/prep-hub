@@ -2,7 +2,7 @@
   "id": "i18n",
   "title": "i18n",
   "icon": "languages",
-  "description": "Internationalization, RTL, plurals, dates — building for users worldwide.",
+  "description": "Internationalization, RTL, plurals, dates - building for users worldwide.",
   "color": "from-cyan-500 to-teal-500",
   "accent": "cyan",
   "defaultPlayground": "javascript",
@@ -14,14 +14,16 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 4,
-      "tags": ["fundamentals"],
-      "answer": "Internationalization (i18n): designing your app so it CAN be localized — extracting strings, supporting RTL, using locale-aware formatting. Localization (l10n): the actual translation + cultural adaptation per region. i18n is engineering; l10n is content. Do i18n early; retrofitting strings later is painful.",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "Internationalization (i18n): designing your app so it CAN be localized - extracting strings, supporting RTL, using locale-aware formatting. Localization (l10n): the actual translation + cultural adaptation per region. i18n is engineering; l10n is content. Do i18n early; retrofitting strings later is painful.",
       "codeSnippet": "// i18n: extract string\nt('greeting', { name: user.name })\n\n// l10n: translation files\n// en.json: { \"greeting\": \"Hello, {name}!\" }\n// es.json: { \"greeting\": \"¡Hola, {name}!\" }",
-      "realWorldUsage": "Any product expanding beyond one market. Often required from day one in EU/global products.",
+      "realWorldUsage": "Airbnb operates in 220+ countries and localizes their entire platform using react-intl. Stripe's dashboard is available in 28 languages using i18next. The Next.js internationalized routing (i18n config) powers localization for the Vercel documentation site in English, Spanish, and other languages.",
       "commonMistakes": [
-        "Hardcoded English strings — every screen needs a sweep later.",
-        "Concatenating strings instead of using placeholders — breaks word order in other languages.",
-        "Single 'plural' string — many languages have multiple plural forms."
+        "Hardcoded English strings - every screen needs a sweep later.",
+        "Concatenating strings instead of using placeholders - breaks word order in other languages.",
+        "Single 'plural' string - many languages have multiple plural forms."
       ],
       "followUps": [
         {
@@ -45,14 +47,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["fundamentals"],
-      "answer": "English has 2 plural forms (one, other). Polish has 4 (one, few, many, other). Arabic has 6 (zero, one, two, few, many, other). Don't write `count + ' items'` — use ICU plurals so translators pick the right form per language. `Intl.PluralRules` tells you which category a number falls into.",
+      "tags": [
+        "fundamentals"
+      ],
+      "answer": "English has 2 plural forms (one, other). Polish has 4 (one, few, many, other). Arabic has 6 (zero, one, two, few, many, other). Don't write `count + ' items'` - use ICU plurals so translators pick the right form per language. `Intl.PluralRules` tells you which category a number falls into.",
       "codeSnippet": "const pr = new Intl.PluralRules('pl');\npr.select(0);  // 'many'\npr.select(1);  // 'one'\npr.select(2);  // 'few'\npr.select(5);  // 'many'\n\n// ICU\nt('items', { count }) // 'items' is\n// 'There are {count, plural, =0 {no items} one {# item} few {# items} many {# items} other {# items}}'",
-      "realWorldUsage": "Counters, lists, anything quantity-driven. Polish, Russian, Arabic, Hindi all have non-English plural rules.",
+      "realWorldUsage": "Airbnb's listing descriptions use plural rules for review counts ('1 review' vs '5 reviews') in 30+ languages. The Intl.PluralRules API that powers this is used by i18next, react-intl, and Format.js. Arabic has 6 plural forms; Chinese has only 1 - hardcoded English pluralization breaks in production for these languages.",
       "commonMistakes": [
         "Hardcoding 's' suffix for plural.",
-        "Treating 0 as plural — some languages have a separate 'zero' form.",
-        "Using `Intl.PluralRules` for ordinals — different API (`type: 'ordinal'`)."
+        "Treating 0 as plural - some languages have a separate 'zero' form.",
+        "Using `Intl.PluralRules` for ordinals - different API (`type: 'ordinal'`)."
       ],
       "followUps": [
         {
@@ -65,7 +69,7 @@
         },
         {
           "question": "Languages without plurals?",
-          "answer": "Chinese, Japanese, Korean treat all numbers the same — one plural form (`other`). ICU still works; you just have one variant. Don't assume English plural complexity."
+          "answer": "Chinese, Japanese, Korean treat all numbers the same - one plural form (`other`). ICU still works; you just have one variant. Don't assume English plural complexity."
         }
       ]
     },
@@ -76,13 +80,15 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["intl"],
-      "answer": "Use `Intl.DateTimeFormat` and `Intl.NumberFormat` — they handle locale and format. Never concat `${month}/${day}/${year}` — Germany formats differently. Currencies: `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })`. Relative time (`Intl.RelativeTimeFormat`): '2 hours ago' in any language.",
+      "tags": [
+        "intl"
+      ],
+      "answer": "Use `Intl.DateTimeFormat` and `Intl.NumberFormat` - they handle locale and format. Never concat `${month}/${day}/${year}` - Germany formats differently. Currencies: `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })`. Relative time (`Intl.RelativeTimeFormat`): '2 hours ago' in any language.",
       "codeSnippet": "// Dates\nnew Intl.DateTimeFormat('en-US').format(new Date());  // '12/25/2025'\nnew Intl.DateTimeFormat('de-DE').format(new Date());  // '25.12.2025'\nnew Intl.DateTimeFormat('ja-JP').format(new Date());  // '2025/12/25'\n\n// Currency\nnew Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' }).format(1234.5);\n// '€1,234.50'",
       "realWorldUsage": "Receipts, schedules, dashboards, anywhere numbers/dates display.",
       "commonMistakes": [
-        "Concatenating date parts manually — wrong order in many locales.",
-        "Hardcoding $ — wrong for non-USD users.",
+        "Concatenating date parts manually - wrong order in many locales.",
+        "Hardcoding $ - wrong for non-USD users.",
         "Showing UTC timestamps without conversion to user's TZ."
       ],
       "followUps": [
@@ -107,14 +113,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["rtl"],
-      "answer": "Right-to-left scripts (Arabic, Hebrew, Persian, Urdu). Set `<html dir=\"rtl\">` or `dir=\"auto\"`. Use CSS logical properties (`padding-inline-start`, `margin-block-end`) instead of left/right. Test layouts in RTL — many designs assume LTR. Icons may need flipping (chevrons), but logos don't.",
-      "codeSnippet": "// HTML\n<html lang=\"ar\" dir=\"rtl\">\n\n// CSS — logical properties\n.card {\n  padding-inline: 16px;  // left in LTR, right in RTL\n  border-inline-start: 3px solid;\n}\n\n// Icon flip\n.icon[data-flip] { transform: scaleX(-1); }",
-      "realWorldUsage": "MENA market, Israel, Iran, multinational products. Many apps add RTL when they expand.",
+      "tags": [
+        "rtl"
+      ],
+      "answer": "Right-to-left scripts (Arabic, Hebrew, Persian, Urdu). Set `<html dir=\"rtl\">` or `dir=\"auto\"`. Use CSS logical properties (`padding-inline-start`, `margin-block-end`) instead of left/right. Test layouts in RTL - many designs assume LTR. Icons may need flipping (chevrons), but logos don't.",
+      "codeSnippet": "// HTML\n<html lang=\"ar\" dir=\"rtl\">\n\n// CSS - logical properties\n.card {\n  padding-inline: 16px;  // left in LTR, right in RTL\n  border-inline-start: 3px solid;\n}\n\n// Icon flip\n.icon[data-flip] { transform: scaleX(-1); }",
+      "realWorldUsage": "WhatsApp Web renders RTL for Arabic, Hebrew, and Farsi users with the same React codebase using CSS logical properties. Airbnb uses CSS logical properties throughout their RTL layouts. Twitter detects the user's language and applies `dir=rtl` to the entire document for Arabic users, flipping the entire timeline direction.",
       "commonMistakes": [
         "Hardcoded left/right that don't flip.",
         "Icons that look wrong when mirrored (arrows that need flipping, logos that don't).",
-        "Mixing LTR (numbers, code) inside RTL — needs `dir=\"ltr\"` wrapping."
+        "Mixing LTR (numbers, code) inside RTL - needs `dir=\"ltr\"` wrapping."
       ],
       "followUps": [
         {
@@ -138,14 +146,16 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 7,
-      "tags": ["workflow"],
+      "tags": [
+        "workflow"
+      ],
       "answer": "Use a library's CLI to extract `t('key', ...)` calls into a JSON/PO catalog. Translators work in tools (Crowdin, Lokalise, Phrase) that sync with your repo. CI checks for missing translations. Pseudo-locales (e.g., reversed English) help catch hardcoded strings. Lingui's compiled messages avoid runtime overhead by inlining at build.",
       "codeSnippet": "// react-i18next extraction\nnpx i18next-parser src/ --output public/locales/$LOCALE/$NAMESPACE.json\n\n// CI check\nif missing > 0 then fail",
       "realWorldUsage": "Production multilingual apps. Without process, translations drift, strings get hardcoded, releases break.",
       "commonMistakes": [
-        "Dynamic keys (`t('error.' + code)`) — extractor can't find them.",
-        "Inline JSX without proper Trans component — translators see unparseable text.",
-        "Translation files merged manually — lost work."
+        "Dynamic keys (`t('error.' + code)`) - extractor can't find them.",
+        "Inline JSX without proper Trans component - translators see unparseable text.",
+        "Translation files merged manually - lost work."
       ],
       "followUps": [
         {
@@ -169,13 +179,15 @@
       "difficulty": "Easy",
       "frequency": 2,
       "timeToComplete": 5,
-      "tags": ["routing"],
-      "answer": "Detect from: URL path (`/en/page`), subdomain (`en.site.com`), cookie, or `Accept-Language` header. URL preferred — shareable, SEO-friendly. Provide a user-facing switcher; persist selection. Server-side detection for first paint (Next.js middleware), then keep in sync with URL.",
+      "tags": [
+        "routing"
+      ],
+      "answer": "Detect from: URL path (`/en/page`), subdomain (`en.site.com`), cookie, or `Accept-Language` header. URL preferred - shareable, SEO-friendly. Provide a user-facing switcher; persist selection. Server-side detection for first paint (Next.js middleware), then keep in sync with URL.",
       "codeSnippet": "// Next.js middleware\nimport { NextResponse } from 'next/server';\nimport Negotiator from 'negotiator';\nimport { match } from '@formatjs/intl-localematcher';\n\nconst locales = ['en', 'es', 'fr'];\nexport function middleware(req) {\n  const accepted = new Negotiator({ headers: { 'accept-language': req.headers.get('accept-language') ?? '' } }).languages();\n  const locale = match(accepted, locales, 'en');\n  // redirect or rewrite to /${locale}/...\n}",
       "realWorldUsage": "Every i18n app. The first-load locale choice shapes user experience.",
       "commonMistakes": [
-        "Cookie-only locale — URLs not shareable.",
-        "Forcing detected locale — user can't override.",
+        "Cookie-only locale - URLs not shareable.",
+        "Forcing detected locale - user can't override.",
         "Forgetting `lang` attribute on `<html>` (`<html lang={locale}>`)."
       ],
       "followUps": [
@@ -189,7 +201,7 @@
         },
         {
           "question": "Should I auto-detect?",
-          "answer": "Suggest, don't force. Show 'We detected you might prefer Spanish — switch?' banner. Forced redirects annoy users who actively typed an English URL."
+          "answer": "Suggest, don't force. Show 'We detected you might prefer Spanish - switch?' banner. Forced redirects annoy users who actively typed an English URL."
         }
       ]
     }

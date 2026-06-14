@@ -14,14 +14,16 @@
       "difficulty": "Medium",
       "frequency": 4,
       "timeToComplete": 8,
-      "tags": ["fundamentals"],
+      "tags": [
+        "fundamentals"
+      ],
       "answer": "A JS file the browser runs in the background, separate from the page. It intercepts network requests (fetch event), letting you implement offline caching, background sync, and push notifications. No DOM access. Scoped to a path. Lifecycle: register → install → activate → fetch handling. Runs even when the tab is closed for push and background sync.",
-      "codeSnippet": "// register from main\nif ('serviceWorker' in navigator) {\n  navigator.serviceWorker.register('/sw.js');\n}\n\n// sw.js — intercept fetches\nself.addEventListener('fetch', e => {\n  e.respondWith(\n    caches.match(e.request).then(r => r || fetch(e.request))\n  );\n});",
+      "codeSnippet": "// register from main\nif ('serviceWorker' in navigator) {\n  navigator.serviceWorker.register('/sw.js');\n}\n\n// sw.js - intercept fetches\nself.addEventListener('fetch', e => {\n  e.respondWith(\n    caches.match(e.request).then(r => r || fetch(e.request))\n  );\n});",
       "realWorldUsage": "Offline support, instant repeat-page loads, push notifications, background sync of pending mutations.",
       "commonMistakes": [
-        "Caching everything indiscriminately — stale APIs.",
-        "Forgetting to call `skipWaiting` / `clientsClaim` — new SW doesn't take over.",
-        "Service worker bugs blocking the app — registering one is committing to maintain it."
+        "Caching everything indiscriminately - stale APIs.",
+        "Forgetting to call `skipWaiting` / `clientsClaim` - new SW doesn't take over.",
+        "Service worker bugs blocking the app - registering one is committing to maintain it."
       ],
       "followUps": [
         {
@@ -34,7 +36,7 @@
         },
         {
           "question": "Service worker update?",
-          "answer": "New SW installs in parallel. Activates when all tabs of old version close — unless you call skipWaiting + clientsClaim. Show a 'refresh to update' UI to control."
+          "answer": "New SW installs in parallel. Activates when all tabs of old version close - unless you call skipWaiting + clientsClaim. Show a 'refresh to update' UI to control."
         }
       ]
     },
@@ -45,14 +47,16 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 5,
-      "tags": ["manifest"],
+      "tags": [
+        "manifest"
+      ],
       "answer": "`manifest.json` describes your app for installation: name, icons, start URL, display mode, theme color, screenshots. Linked via `<link rel=\"manifest\">`. Required for PWA install prompts. Modern browsers (Chrome, Edge, Safari) offer 'Install app' once manifest + service worker + HTTPS are in place.",
       "codeSnippet": "{\n  \"name\": \"My App\",\n  \"short_name\": \"App\",\n  \"start_url\": \"/\",\n  \"display\": \"standalone\",\n  \"theme_color\": \"#7c3aed\",\n  \"background_color\": \"#fff\",\n  \"icons\": [\n    { \"src\": \"/icon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\" },\n    { \"src\": \"/icon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any maskable\" }\n  ]\n}",
-      "realWorldUsage": "PWA install on mobile/desktop, branded app icons, splash screens.",
+      "realWorldUsage": "Pinterest's PWA achieved 103% increase in user sign-ups after adding the Web App Manifest for installability. Starbucks, Twitter Lite, and Uber use the manifest to make their PWAs installable and appear in app stores via TWA. Vercel supports automatic manifest generation for Next.js PWA setups.",
       "commonMistakes": [
-        "Missing 192/512 icon sizes — install prompt doesn't show.",
-        "purpose 'maskable' not used — icons look bad on Android.",
-        "start_url doesn't include UTM parameter — can't attribute PWA installs."
+        "Missing 192/512 icon sizes - install prompt doesn't show.",
+        "purpose 'maskable' not used - icons look bad on Android.",
+        "start_url doesn't include UTM parameter - can't attribute PWA installs."
       ],
       "followUps": [
         {
@@ -76,14 +80,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 8,
-      "tags": ["offline"],
+      "tags": [
+        "offline"
+      ],
       "answer": "Plan for three states: online, offline-degraded (read cached), offline-no-data. Precache app shell (HTML/CSS/JS) so the UI loads. Cache API responses for reads. Queue mutations (IndexedDB) and replay when online via Background Sync. Show a clear 'you're offline' indicator. Conflict resolution policy (last-write-wins, manual merge) before users hit it.",
       "codeSnippet": "// Background sync\nself.addEventListener('sync', event => {\n  if (event.tag === 'sync-posts') {\n    event.waitUntil(syncQueuedPosts());\n  }\n});\n\n// Client\nawait swReg.sync.register('sync-posts');",
-      "realWorldUsage": "Note apps (Bear, Linear), email clients, e-commerce wish lists, field-data collection apps.",
+      "realWorldUsage": "Starbucks's PWA was built specifically for markets with poor connectivity - baristas in stores with spotty WiFi can still place orders using cached data and background sync. AliExpress's PWA uses offline caching to retain product search results. Google Workspace apps (Docs, Sheets) use service workers for offline editing.",
       "commonMistakes": [
         "Pretending offline doesn't exist on mobile.",
-        "No queue for offline writes — user types, refresh, lost.",
-        "Conflict resolution as an afterthought — corruption when two devices write."
+        "No queue for offline writes - user types, refresh, lost.",
+        "Conflict resolution as an afterthought - corruption when two devices write."
       ],
       "followUps": [
         {
@@ -107,14 +113,16 @@
       "difficulty": "Hard",
       "frequency": 2,
       "timeToComplete": 9,
-      "tags": ["push"],
-      "answer": "Steps: ask permission (only on user gesture), subscribe to PushManager → get an endpoint, send endpoint to your server, server signs and posts to the endpoint via VAPID. Service worker's `push` event fires; you call `showNotification`. Click handler navigates the user. iOS finally supports it (16.4+, requires home-screen install). Easy to misuse — be conservative.",
+      "tags": [
+        "push"
+      ],
+      "answer": "Steps: ask permission (only on user gesture), subscribe to PushManager → get an endpoint, send endpoint to your server, server signs and posts to the endpoint via VAPID. Service worker's `push` event fires; you call `showNotification`. Click handler navigates the user. iOS finally supports it (16.4+, requires home-screen install). Easy to misuse - be conservative.",
       "codeSnippet": "// Client subscribe\nconst sub = await swReg.pushManager.subscribe({\n  userVisibleOnly: true,\n  applicationServerKey: VAPID_PUBLIC_KEY,\n});\n// Send sub.endpoint + keys to your server\n\n// SW push event\nself.addEventListener('push', e => {\n  const data = e.data.json();\n  e.waitUntil(self.registration.showNotification(data.title, { body: data.body }));\n});",
-      "realWorldUsage": "Messaging apps, calendar reminders, news, e-commerce abandoned cart.",
+      "realWorldUsage": "Shopify uses Web Push notifications to alert merchants when new orders arrive - eliminating the need to check the dashboard constantly. The Washington Post sends push notifications for breaking news via their PWA. Vercel's deployment notifications can be sent via Web Push to subscribed developers.",
       "commonMistakes": [
-        "Asking for permission on page load — denied, then you can't ask again.",
-        "Spamming notifications — users disable.",
-        "Missing required `userVisibleOnly: true` — no silent push on web."
+        "Asking for permission on page load - denied, then you can't ask again.",
+        "Spamming notifications - users disable.",
+        "Missing required `userVisibleOnly: true` - no silent push on web."
       ],
       "followUps": [
         {
@@ -138,23 +146,25 @@
       "difficulty": "Medium",
       "frequency": 2,
       "timeToComplete": 6,
-      "tags": ["install"],
-      "answer": "Chrome/Edge fire `beforeinstallprompt` event when criteria are met (manifest + SW + HTTPS + engagement). Capture it, show your own 'Install' button. Call `prompt()` on click. Track outcome (`userChoice`). iOS shows manual install via Share menu — no automatic prompt; document the steps in UI.",
+      "tags": [
+        "install"
+      ],
+      "answer": "Chrome/Edge fire `beforeinstallprompt` event when criteria are met (manifest + SW + HTTPS + engagement). Capture it, show your own 'Install' button. Call `prompt()` on click. Track outcome (`userChoice`). iOS shows manual install via Share menu - no automatic prompt; document the steps in UI.",
       "codeSnippet": "let deferredPrompt;\nwindow.addEventListener('beforeinstallprompt', e => {\n  e.preventDefault();\n  deferredPrompt = e;\n  showInstallButton();\n});\n\ninstallBtn.onclick = async () => {\n  if (!deferredPrompt) return;\n  deferredPrompt.prompt();\n  const { outcome } = await deferredPrompt.userChoice;\n  console.log('installed:', outcome);\n};",
       "realWorldUsage": "Promoting installs from PWA-friendly sites, engagement boosts on repeat visits.",
       "commonMistakes": [
-        "Showing install button without checking PWA criteria — browser ignores.",
-        "Prompting on first visit — too early; users dismiss.",
+        "Showing install button without checking PWA criteria - browser ignores.",
+        "Prompting on first visit - too early; users dismiss.",
         "Forgetting iOS users entirely."
       ],
       "followUps": [
         {
           "question": "Criteria for the install prompt?",
-          "answer": "Valid manifest with required fields, registered service worker that handles fetch, HTTPS, user engagement (Chrome's heuristic). No definitive checklist — varies by browser."
+          "answer": "Valid manifest with required fields, registered service worker that handles fetch, HTTPS, user engagement (Chrome's heuristic). No definitive checklist - varies by browser."
         },
         {
           "question": "How to detect already-installed?",
-          "answer": "`window.matchMedia('(display-mode: standalone)').matches` — running in installed mode. Hide the install button if true."
+          "answer": "`window.matchMedia('(display-mode: standalone)').matches` - running in installed mode. Hide the install button if true."
         },
         {
           "question": "How to track installs?",
@@ -169,10 +179,12 @@
       "difficulty": "Easy",
       "frequency": 3,
       "timeToComplete": 6,
-      "tags": ["strategy"],
+      "tags": [
+        "strategy"
+      ],
       "answer": "PWA: one codebase, web stack, install from browser, no app store. Native: per-platform, top performance, full device APIs. Hybrid (React Native, Capacitor, Flutter): native shell + web/native UI. PWAs work great for content + simple interactive apps. Native still wins for heavy media, deep OS integration, app-store discovery. Many products ship both.",
       "codeSnippet": "// Capacitor wraps a PWA in a native shell\nnpx cap init MyApp com.example.myapp\nnpx cap add ios\nnpx cap add android\n// Then build web → cap copy → open in Xcode/Android Studio",
-      "realWorldUsage": "Twitter PWA (now X), Pinterest, Starbucks — all built PWAs that drove engagement.",
+      "realWorldUsage": "Twitter PWA (now X), Pinterest, Starbucks - all built PWAs that drove engagement.",
       "commonMistakes": [
         "PWA when you needed native APIs (Bluetooth on iOS, deep camera control).",
         "Native when web would have shipped 10× faster.",
@@ -200,14 +212,16 @@
       "difficulty": "Medium",
       "frequency": 3,
       "timeToComplete": 7,
-      "tags": ["caching"],
+      "tags": [
+        "caching"
+      ],
       "answer": "Cache-first: check cache; fallback to network. Best for static assets. Network-first: try network; fallback to cache. Best for APIs that should be fresh. Stale-while-revalidate: serve cache immediately, refresh in background. Best for moderately-fresh content (avatars, content cards). Cache-only / Network-only: edge cases. Workbox provides these out of the box.",
       "codeSnippet": "// Workbox\nimport { registerRoute } from 'workbox-routing';\nimport { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';\n\nregisterRoute(/\\.(?:png|jpg|svg)$/, new CacheFirst({ cacheName: 'images' }));\nregisterRoute(/\\/api\\//, new NetworkFirst({ cacheName: 'api' }));\nregisterRoute(/\\/avatars\\//, new StaleWhileRevalidate({ cacheName: 'avatars' }));",
       "realWorldUsage": "Every PWA. The mix dictates the offline + perceived-performance experience.",
       "commonMistakes": [
-        "Cache-first on APIs — users see stale data forever.",
-        "Network-first without cache — no offline.",
-        "No cache size limits — fills the disk over time."
+        "Cache-first on APIs - users see stale data forever.",
+        "Network-first without cache - no offline.",
+        "No cache size limits - fills the disk over time."
       ],
       "followUps": [
         {
@@ -231,19 +245,21 @@
       "difficulty": "Hard",
       "frequency": 1,
       "timeToComplete": 6,
-      "tags": ["offline"],
-      "answer": "Lets you defer mutations until network connectivity returns. SW registers a sync tag; browser fires it when online. Useful for queuing offline writes (form submissions, likes). Chromium-only. Periodic Background Sync (separate API) for fetching new content periodically — even rarer support.",
-      "codeSnippet": "// Client — register a sync\nawait swReg.sync.register('upload-photo');\n\n// SW — handle when online\nself.addEventListener('sync', event => {\n  if (event.tag === 'upload-photo') {\n    event.waitUntil(\n      uploadQueuedPhotos() // reads from IndexedDB\n    );\n  }\n});",
+      "tags": [
+        "offline"
+      ],
+      "answer": "Lets you defer mutations until network connectivity returns. SW registers a sync tag; browser fires it when online. Useful for queuing offline writes (form submissions, likes). Chromium-only. Periodic Background Sync (separate API) for fetching new content periodically - even rarer support.",
+      "codeSnippet": "// Client - register a sync\nawait swReg.sync.register('upload-photo');\n\n// SW - handle when online\nself.addEventListener('sync', event => {\n  if (event.tag === 'upload-photo') {\n    event.waitUntil(\n      uploadQueuedPhotos() // reads from IndexedDB\n    );\n  }\n});",
       "realWorldUsage": "Note-taking apps, social posting, anywhere users hit submit and might lose connection.",
       "commonMistakes": [
-        "Relying on it as the only sync mechanism — Safari has no support.",
+        "Relying on it as the only sync mechanism - Safari has no support.",
         "Forgetting that sync may be deferred for hours.",
         "Putting business logic in the SW that should be in the app."
       ],
       "followUps": [
         {
           "question": "Why is iOS not supported?",
-          "answer": "Apple's stance on background work is conservative — battery, privacy. No timeline for Background Sync. Workaround: queue in IndexedDB, retry on next app open."
+          "answer": "Apple's stance on background work is conservative - battery, privacy. No timeline for Background Sync. Workaround: queue in IndexedDB, retry on next app open."
         },
         {
           "question": "Difference from Push?",

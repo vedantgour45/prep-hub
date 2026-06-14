@@ -2,7 +2,7 @@
   "id": "networking",
   "title": "Networking",
   "icon": "wifi",
-  "description": "HTTP, REST, GraphQL, WebSockets, CORS — how the frontend talks to the world.",
+  "description": "HTTP, REST, GraphQL, WebSockets, CORS - how the frontend talks to the world.",
   "color": "from-blue-400 to-indigo-500",
   "accent": "blue",
   "defaultPlayground": "javascript",
@@ -21,16 +21,16 @@
       "commonMistakes": [
         "Multiple DNS lookups to many third-party origins (preconnect helps).",
         "Mixing HTTP/1.1 (max 6 connections per origin) with many small requests.",
-        "No keep-alive — TLS handshake per request."
+        "No keep-alive - TLS handshake per request."
       ],
       "followUps": [
         {
           "question": "HTTP/1.1 vs HTTP/2 vs HTTP/3?",
-          "answer": "1.1: text protocol, one request per connection (6 max per origin). 2: binary, multiplexed (many requests share one connection), header compression. 3: same as 2 over QUIC (UDP) — faster connection, no head-of-line blocking."
+          "answer": "1.1: text protocol, one request per connection (6 max per origin). 2: binary, multiplexed (many requests share one connection), header compression. 3: same as 2 over QUIC (UDP) - faster connection, no head-of-line blocking."
         },
         {
           "question": "What is TTFB?",
-          "answer": "Time to First Byte — time from request start to first byte of response. Combines network + server processing. Optimize server-side (caching, fast DB) and use CDN edges close to users."
+          "answer": "Time to First Byte - time from request start to first byte of response. Combines network + server processing. Optimize server-side (caching, fast DB) and use CDN edges close to users."
         },
         {
           "question": "When use preconnect?",
@@ -51,14 +51,14 @@
       "codeSnippet": "// REST\nGET /users/123          → { id, name, email, ... }\nGET /users/123/posts   → [...]\n\n// GraphQL\nPOST /graphql\nquery { user(id: 123) { name posts { title } } }\n// returns exactly what was asked, in one round trip",
       "realWorldUsage": "REST: most public APIs (Stripe, GitHub). GraphQL: Shopify, GitHub v4, internal at large orgs.",
       "commonMistakes": [
-        "Choosing GraphQL because trendy — overkill for small CRUD.",
-        "REST with many round-trips for one screen — should batch or co-design.",
-        "GraphQL without depth limits — DoS via deep queries."
+        "Choosing GraphQL because trendy - overkill for small CRUD.",
+        "REST with many round-trips for one screen - should batch or co-design.",
+        "GraphQL without depth limits - DoS via deep queries."
       ],
       "followUps": [
         {
           "question": "What is tRPC?",
-          "answer": "TypeScript RPC — server defines procedures, client gets typed calls. No schema language. Great DX for full-TS teams. Locks you to TS on both ends."
+          "answer": "TypeScript RPC - server defines procedures, client gets typed calls. No schema language. Great DX for full-TS teams. Locks you to TS on both ends."
         },
         {
           "question": "REST conventions?",
@@ -66,7 +66,7 @@
         },
         {
           "question": "GraphQL caching?",
-          "answer": "Harder than REST — single POST endpoint, response varies by query. Solutions: Apollo Client / Relay normalize cache by ID. CDN caching needs persisted queries (hash the query, send hash)."
+          "answer": "Harder than REST - single POST endpoint, response varies by query. Solutions: Apollo Client / Relay normalize cache by ID. CDN caching needs persisted queries (hash the query, send hash)."
         }
       ]
     },
@@ -78,13 +78,13 @@
       "frequency": 3,
       "timeToComplete": 8,
       "tags": ["realtime"],
-      "answer": "Polling: HTTP request every N seconds — simple, wasteful. Long polling: server holds the request until data — workable, complex. Server-Sent Events (SSE): one-way streaming over HTTP — great for read-only realtime. WebSockets: bidirectional, full-duplex over single TCP connection — chat, multiplayer. Pick based on direction and update frequency.",
-      "codeSnippet": "// WebSocket\nconst ws = new WebSocket('wss://api.example.com/ws');\nws.onmessage = e => handle(JSON.parse(e.data));\nws.send(JSON.stringify({ type: 'subscribe', channel: 'updates' }));\n\n// SSE — server pushes\nconst es = new EventSource('/api/stream');\nes.onmessage = e => handle(JSON.parse(e.data));",
+      "answer": "Polling: HTTP request every N seconds - simple, wasteful. Long polling: server holds the request until data - workable, complex. Server-Sent Events (SSE): one-way streaming over HTTP - great for read-only realtime. WebSockets: bidirectional, full-duplex over single TCP connection - chat, multiplayer. Pick based on direction and update frequency.",
+      "codeSnippet": "// WebSocket\nconst ws = new WebSocket('wss://api.example.com/ws');\nws.onmessage = e => handle(JSON.parse(e.data));\nws.send(JSON.stringify({ type: 'subscribe', channel: 'updates' }));\n\n// SSE - server pushes\nconst es = new EventSource('/api/stream');\nes.onmessage = e => handle(JSON.parse(e.data));",
       "realWorldUsage": "Chat (WS), live dashboards (SSE), collaborative editors (WS + CRDT), notifications (SSE).",
       "commonMistakes": [
-        "WebSocket for one-way notification stream — SSE simpler.",
-        "No reconnection logic — drops happen.",
-        "Sending massive payloads — WS allows any size; networks have limits."
+        "WebSocket for one-way notification stream - SSE simpler.",
+        "No reconnection logic - drops happen.",
+        "Sending massive payloads - WS allows any size; networks have limits."
       ],
       "followUps": [
         {
@@ -114,9 +114,9 @@
       "codeSnippet": "// Server preflight response\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Credentials: true\nAccess-Control-Max-Age: 86400  // cache 24h",
       "realWorldUsage": "Any frontend on different origin than its API. Stripe, third-party APIs, multi-domain enterprises.",
       "commonMistakes": [
-        "`Access-Control-Allow-Origin: *` with credentials — browsers reject combo.",
+        "`Access-Control-Allow-Origin: *` with credentials - browsers reject combo.",
         "Forgetting to handle OPTIONS in your API.",
-        "Setting Allow-Origin dynamically without proper Vary header — cache pollution."
+        "Setting Allow-Origin dynamically without proper Vary header - cache pollution."
       ],
       "followUps": [
         {
@@ -146,7 +146,7 @@
       "codeSnippet": "// API response patterns\nif (res.status === 401) await refreshToken();\nif (res.status === 429) {\n  const retry = res.headers.get('Retry-After');\n  await wait(retry * 1000);\n}",
       "realWorldUsage": "Every API integration. Picking the right code matters for client error handling.",
       "commonMistakes": [
-        "Returning 200 with `{ error: ... }` body — clients have to inspect every response.",
+        "Returning 200 with `{ error: ... }` body - clients have to inspect every response.",
         "401 vs 403 confusion.",
         "500 for client errors (invalid input should be 400/422)."
       ],
@@ -157,7 +157,7 @@
         },
         {
           "question": "When 422?",
-          "answer": "Validation errors — request well-formed but semantically invalid (e.g., 'age must be > 0'). 400 is the broader 'bad request'. Pick by convention; most APIs treat them similarly."
+          "answer": "Validation errors - request well-formed but semantically invalid (e.g., 'age must be > 0'). 400 is the broader 'bad request'. Pick by convention; most APIs treat them similarly."
         },
         {
           "question": "What is 304?",
@@ -174,17 +174,17 @@
       "timeToComplete": 8,
       "tags": ["caching"],
       "answer": "Browser cache (per user), CDN edge cache (per region), origin cache (server-side). Headers: `Cache-Control` (max-age, s-maxage, immutable, no-cache, no-store), `ETag`/`Last-Modified` for conditional requests, `Vary` to key cache by header. Pattern: hash filenames (`app.a3f.js`) + `immutable, max-age=31536000`. HTML: `no-cache` so updates ship fast.",
-      "codeSnippet": "// Static asset with hashed name\nCache-Control: public, max-age=31536000, immutable\n\n// HTML — must revalidate\nCache-Control: no-cache\n\n// API responses — short TTL with stale-while-revalidate\nCache-Control: max-age=60, stale-while-revalidate=300",
+      "codeSnippet": "// Static asset with hashed name\nCache-Control: public, max-age=31536000, immutable\n\n// HTML - must revalidate\nCache-Control: no-cache\n\n// API responses - short TTL with stale-while-revalidate\nCache-Control: max-age=60, stale-while-revalidate=300",
       "realWorldUsage": "Every web asset. Hosting platforms (Vercel, Netlify) handle most defaults; understanding lets you tune.",
       "commonMistakes": [
-        "Caching HTML for hours — stuck deploys.",
-        "max-age without immutable on hashed assets — browsers revalidate unnecessarily.",
-        "No Vary: Accept-Encoding — serves wrong compression to clients."
+        "Caching HTML for hours - stuck deploys.",
+        "max-age without immutable on hashed assets - browsers revalidate unnecessarily.",
+        "No Vary: Accept-Encoding - serves wrong compression to clients."
       ],
       "followUps": [
         {
           "question": "What is stale-while-revalidate?",
-          "answer": "`max-age=60, stale-while-revalidate=300` — serve from cache for 60s; for next 300s, serve stale + refresh in background. Users always get fast response; content stays fresh within 5 min."
+          "answer": "`max-age=60, stale-while-revalidate=300` - serve from cache for 60s; for next 300s, serve stale + refresh in background. Users always get fast response; content stays fresh within 5 min."
         },
         {
           "question": "ETag vs Last-Modified?",
@@ -192,7 +192,7 @@
         },
         {
           "question": "Service Worker caching?",
-          "answer": "Programmatic — Cache API + fetch interception. Different from HTTP cache. Used for offline PWAs. Workbox helps."
+          "answer": "Programmatic - Cache API + fetch interception. Different from HTTP cache. Used for offline PWAs. Workbox helps."
         }
       ],
       "relatedVisualizer": "/visualizer/web-api/caching"
@@ -205,13 +205,13 @@
       "frequency": 3,
       "timeToComplete": 7,
       "tags": ["fetch"],
-      "answer": "Cancellation: AbortController, pass signal to fetch. Timeout: AbortController + setTimeout. Retry: exponential backoff with jitter for 5xx and network errors; don't retry 4xx (client's fault). Don't retry POST without idempotency — server may have processed it. React Query and ky / ofetch handle these well; rolling your own is doable but tedious.",
+      "answer": "Cancellation: AbortController, pass signal to fetch. Timeout: AbortController + setTimeout. Retry: exponential backoff with jitter for 5xx and network errors; don't retry 4xx (client's fault). Don't retry POST without idempotency - server may have processed it. React Query and ky / ofetch handle these well; rolling your own is doable but tedious.",
       "codeSnippet": "async function withRetry(fn, max = 3) {\n  for (let i = 0; ; i++) {\n    try { return await fn(); }\n    catch (e) {\n      if (i >= max) throw e;\n      const wait = (2 ** i) * 1000 + Math.random() * 200;\n      await new Promise(r => setTimeout(r, wait));\n    }\n  }\n}",
       "realWorldUsage": "Every production fetch path. React Query embeds these patterns; manual code if you don't use a fetcher.",
       "commonMistakes": [
-        "Retrying POST/PUT without idempotency keys — double charges, double records.",
-        "Retrying 400/401/404 — wastes calls, harasses APIs.",
-        "Exponential backoff without jitter — thundering herd."
+        "Retrying POST/PUT without idempotency keys - double charges, double records.",
+        "Retrying 400/401/404 - wastes calls, harasses APIs.",
+        "Exponential backoff without jitter - thundering herd."
       ],
       "followUps": [
         {
@@ -224,7 +224,7 @@
         },
         {
           "question": "Circuit breakers?",
-          "answer": "After N consecutive failures, stop trying for a window — let the downstream service recover. Common on server; less common but valuable on client too."
+          "answer": "After N consecutive failures, stop trying for a window - let the downstream service recover. Common on server; less common but valuable on client too."
         }
       ]
     },
@@ -240,8 +240,8 @@
       "codeSnippet": "// Client\nconst es = new EventSource('/api/notifications');\nes.onmessage = e => console.log(e.data);\nes.addEventListener('alert', e => alert(e.data));\nes.onerror = () => console.log('reconnecting…');\n\n// Server response\nContent-Type: text/event-stream\n\ndata: hello\\n\\n\nevent: alert\\ndata: warning!\\n\\n",
       "realWorldUsage": "ChatGPT-style streaming responses, dashboards, Sentry-like log streams.",
       "commonMistakes": [
-        "Using SSE for bidirectional — wrong tool, use WS.",
-        "Sending binary — SSE is text only; use base64 or switch to WS.",
+        "Using SSE for bidirectional - wrong tool, use WS.",
+        "Sending binary - SSE is text only; use base64 or switch to WS.",
         "Not handling reconnection state on server (client reconnects, server has no memory)."
       ],
       "followUps": [
@@ -251,7 +251,7 @@
         },
         {
           "question": "How does SSE work behind proxies?",
-          "answer": "Long-lived HTTP connection. Some proxies/CDNs cap connection duration; configure or use 'heartbeat' events. CDN may not support — check with provider."
+          "answer": "Long-lived HTTP connection. Some proxies/CDNs cap connection duration; configure or use 'heartbeat' events. CDN may not support - check with provider."
         },
         {
           "question": "Last-Event-ID?",

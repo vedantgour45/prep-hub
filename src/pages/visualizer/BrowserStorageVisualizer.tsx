@@ -82,7 +82,7 @@ export function BrowserStorageVisualizer() {
   return (
     <VisualizerShell
       title="Browser storage"
-      subtitle="Cookies, localStorage, sessionStorage, IndexedDB — each has its own size, scope, and superpower."
+      subtitle="Cookies, localStorage, sessionStorage, IndexedDB - each has its own size, scope, and superpower."
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-4">

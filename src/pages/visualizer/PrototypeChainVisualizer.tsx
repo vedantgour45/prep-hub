@@ -95,7 +95,7 @@ function buildTimeline(): Frame[] {
   });
 
   // Lookup d.bark
-  push({ line: 10, searching: 0, caption: 'Looking up d.bark — check own properties first.' });
+  push({ line: 10, searching: 0, caption: 'Looking up d.bark - check own properties first.' });
   push({ searching: 1, caption: 'Not on d. Walk up to Dog.prototype.' });
   push({
     searching: 1,
@@ -109,7 +109,7 @@ function buildTimeline(): Frame[] {
     line: 11,
     searching: 0,
     chain: CHAIN_BASE,
-    caption: 'Looking up d.speak — check own properties first.',
+    caption: 'Looking up d.speak - check own properties first.',
   });
   push({ searching: 1, caption: 'Not on d. Walk to Dog.prototype.' });
   push({ searching: 2, caption: 'Not on Dog.prototype. Walk to Animal.prototype.' });
@@ -125,7 +125,7 @@ function buildTimeline(): Frame[] {
     line: 12,
     searching: 0,
     chain: CHAIN_BASE,
-    caption: 'Looking up d.toString — own check first.',
+    caption: 'Looking up d.toString - own check first.',
   });
   push({ searching: 1, caption: 'Not on d.' });
   push({ searching: 2, caption: 'Not on Dog.prototype.' });

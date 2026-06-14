@@ -89,7 +89,7 @@ export function PropDrillingVisualizer() {
   return (
     <VisualizerShell
       title="Prop drilling vs Context"
-      subtitle="Watch the prop travel through every layer — then watch Context skip them all."
+      subtitle="Watch the prop travel through every layer - then watch Context skip them all."
       actions={
         <StepControls
           step={step}
@@ -123,7 +123,7 @@ export function PropDrillingVisualizer() {
                   >
                     <span>{n.label}</span>
                     {isReader && (
-                      <span className="text-[10px] uppercase tracking-wider text-emerald-700 ml-2">
+                      <span className="text-[10px] uppercase tracking-wider text-[hsl(var(--success))] ml-2">
                         reads user
                       </span>
                     )}
@@ -133,7 +133,7 @@ export function PropDrillingVisualizer() {
                       </span>
                     )}
                     {n.passThrough && frame.strategy === 'context' && (
-                      <span className="text-[10px] uppercase tracking-wider text-emerald-700 ml-2">
+                      <span className="text-[10px] uppercase tracking-wider text-[hsl(var(--success))] ml-2">
                         no longer involved
                       </span>
                     )}

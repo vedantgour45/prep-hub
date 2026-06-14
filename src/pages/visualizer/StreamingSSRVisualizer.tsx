@@ -22,7 +22,7 @@ interface Frame {
 
 const ALL_CHUNKS: Omit<Chunk, 'arrived'>[] = [
   { id: 'shell', html: '<header>Site shell · Logo · Nav</header>' },
-  { id: 'hero', html: '<section>Hero (no data — instant)</section>' },
+  { id: 'hero', html: '<section>Hero (no data - instant)</section>' },
   { id: 'feed', html: '<section><Suspense fallback="Loading feed…"/></section>' },
   { id: 'comments', html: '<section><Suspense fallback="Loading comments…"/></section>' },
   { id: 'feed-data', html: '<section>Feed loaded · 12 posts</section>' },
@@ -31,7 +31,7 @@ const ALL_CHUNKS: Omit<Chunk, 'arrived'>[] = [
 
 function buildTimeline(): Frame[] {
   return [
-    { chunks: ALL_CHUNKS.map((c) => ({ ...c, arrived: false })), ttfb: null, fcp: null, fullyLoaded: null, caption: 'Request hits the Node server. With streaming SSR, we don\'t wait to finish — we start sending bytes ASAP.' },
+    { chunks: ALL_CHUNKS.map((c) => ({ ...c, arrived: false })), ttfb: null, fcp: null, fullyLoaded: null, caption: 'Request hits the Node server. With streaming SSR, we don\'t wait to finish - we start sending bytes ASAP.' },
     {
       chunks: ALL_CHUNKS.map((c) => ({ ...c, arrived: c.id === 'shell' })),
       ttfb: 60,
@@ -58,7 +58,7 @@ function buildTimeline(): Frame[] {
       ttfb: 60,
       fcp: 90,
       fullyLoaded: null,
-      caption: 'Slow sections emit their <Suspense fallback> markup. Loading skeletons render — better than a blank page.',
+      caption: 'Slow sections emit their <Suspense fallback> markup. Loading skeletons render - better than a blank page.',
     },
     {
       chunks: ALL_CHUNKS.map((c) => ({
@@ -79,7 +79,7 @@ function buildTimeline(): Frame[] {
       ttfb: 60,
       fcp: 90,
       fullyLoaded: 700,
-      caption: 'Comments resolve at 700ms. Stream closes. Page is fully done — but user has been able to read since 90ms.',
+      caption: 'Comments resolve at 700ms. Stream closes. Page is fully done - but user has been able to read since 90ms.',
     },
   ];
 }
@@ -124,11 +124,12 @@ export function StreamingSSRVisualizer() {
                       key={c.id}
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
                       className={cn(
                         'p-3 rounded-md border font-mono text-[12.5px]',
                         c.loading
-                          ? 'bg-amber-50 border-amber-200'
-                          : 'bg-white border-[hsl(var(--border))]',
+                          ? 'bg-[hsl(var(--warning)/0.1)] border-[hsl(var(--warning)/0.35)]'
+                          : 'bg-[hsl(var(--surface))] border-[hsl(var(--border))]',
                       )}
                     >
                       {c.html}
@@ -168,7 +169,7 @@ function Metric({ label, value, unit }: { label: string; value: number | null; u
         animate={{ scale: 1 }}
         className="mt-1 font-mono text-base"
       >
-        {value !== null ? `${value}${unit}` : '—'}
+        {value !== null ? `${value}${unit}` : '-'}
       </motion.p>
     </div>
   );

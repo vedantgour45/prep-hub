@@ -47,7 +47,7 @@ function buildTimeline(): Frame[] {
         { id: 'li-2', type: '<li>', text: 'Walk dog', status: 'same' },
       ],
       patch: [],
-      caption: 'User edits item 1. State changes — React builds a new virtual DOM tree.',
+      caption: 'User edits item 1. State changes - React builds a new virtual DOM tree.',
     },
     {
       prev: baseList,
@@ -57,7 +57,7 @@ function buildTimeline(): Frame[] {
         { id: 'li-2', type: '<li>', text: 'Walk dog', status: 'same' },
       ],
       patch: ['diff <h1> Todos … unchanged'],
-      caption: 'Reconciliation begins. Diff <h1> first — same type, same children. Skip.',
+      caption: 'Reconciliation begins. Diff <h1> first - same type, same children. Skip.',
     },
     {
       prev: baseList,
@@ -96,7 +96,7 @@ function buildTimeline(): Frame[] {
         'diff <li#li-2>: unchanged',
         'COMMIT: 1 DOM mutation (textContent on first li)',
       ],
-      caption: 'Commit phase. ONE real DOM mutation — not three. The rest of the page is untouched.',
+      caption: 'Commit phase. ONE real DOM mutation - not three. The rest of the page is untouched.',
     },
   ];
 }
@@ -179,15 +179,15 @@ function TreePanel({
             className={cn(
               'flex items-center gap-2 p-2 rounded-md border font-mono text-[12.5px]',
               n.status === 'same' && 'bg-[hsl(var(--surface-muted))] border-[hsl(var(--border-soft))]',
-              n.status === 'updated' && 'bg-amber-50 border-amber-200',
-              n.status === 'new' && 'bg-emerald-50 border-emerald-200',
-              n.status === 'removed' && 'bg-rose-50 border-rose-200 line-through',
+              n.status === 'updated' && 'bg-[hsl(var(--warning)/0.1)] border-[hsl(var(--warning)/0.35)]',
+              n.status === 'new' && 'bg-[hsl(var(--success)/0.1)] border-[hsl(var(--success)/0.35)]',
+              n.status === 'removed' && 'bg-[hsl(var(--danger)/0.1)] border-[hsl(var(--danger)/0.35)] line-through',
             )}
           >
             <span className="text-[hsl(var(--muted-foreground))]">{n.type}</span>
             <span>{n.text}</span>
             {!ghost && n.status !== 'same' && (
-              <span className="ml-auto text-[10px] uppercase tracking-wider text-amber-700">
+              <span className="ml-auto text-[10px] uppercase tracking-wider text-[hsl(var(--warning))]">
                 {n.status}
               </span>
             )}

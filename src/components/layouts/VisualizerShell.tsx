@@ -18,7 +18,7 @@ export function VisualizerShell({
   const navigate = useNavigate();
 
   return (
-    <div className="pb-12 pt-6 px-2 max-w-7xl mx-auto">
+    <article className="pb-12 pt-6 px-2 max-w-7xl mx-auto">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -43,6 +43,6 @@ export function VisualizerShell({
       </header>
 
       {children}
-    </div>
+    </article>
   );
 }
